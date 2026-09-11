@@ -1,0 +1,73 @@
+# ═══════════════════════════════════════════════════════════════════
+# pipeline_v4 configuration
+# Single place to tune orientation, priors, search bounds, gates.
+# ═══════════════════════════════════════════════════════════════════
+
+# ── Stage 0: discrete orientation ─────────────────────────────────
+# The in-plane orientation is a DISCRETE choice (k * 90°, k ∈ {0,1,2,3}),
+# determined once on the reference slice by NMI against the atlas crop.
+# Mirrors are excluded (they would flip brain laterality). The continuous
+# rotation/scale search is bounded to small refinements around k*90°.
+# Set force_rotation_k to skip auto-detection (e.g. force_rotation_k: 2).
+orientation:
+  reference_slice: "3_MIA_vetrino3_s000"
+  # force_rotation_k: 0
+
+# ── Stage 1: AP prior + coarse rigid search ───────────────────────
+ap_prior:
+  # Known section order: consecutive 100 um sections, s000 most anterior.
+  first_slice_ap_mm: 2.5        # s000 = +2.5 mm from Bregma
+  slice_spacing_mm: 0.1         # 100 um sections -> 0.1 mm per slice
+  per_slice_ap_offset_mm:       # optional manual AP correction per slice
+    # s002: 0.0
+  ap_refinement_search_mm: 0.2  # max |AP correction| allowed around the prior
+  ap_refinement_step_mm: 0.0390625  # one atlas voxel
+
+rigid_search:
+  # Coarse pass (Stage 0 orientation choice + Stage 1 initial search)
+  coarse_rotations_deg: [-14, -7, 0, 7, 14]
+  coarse_scales: [0.85, 1.0, 1.15]
+  coarse_translation_range_mm: 0.75
+  coarse_translation_step_mm: 0.25
+  # Fine pass (Stage 1 final search, around coarse best +/- 1 step)
+  rotations_deg: [-16, -8, -4, -2, 0, 2, 4, 8, 16]
+  scales: [0.8, 0.85, 0.9, 1.0, 1.1, 1.2, 1.25]
+  translation_range_mm: 1.0
+  translation_step_mm: 0.1
+  working_pixel_um: 10.0        # registration working resolution
+  gradient_sigma_um: 100.0      # anatomical-scale gradient feature
+
+# ── Stage 2: bounded affine ───────────────────────────────────────
+affine:
+  max_iterations: 300
+  histogram_bins: 40
+  # Hard plausibility bounds (also used by gates)
+  max_rotation_deg: 15.0
+  min_scale: 0.7
+  max_scale: 1.4
+  max_shear_deg: 10.0
+  # Gate: affine must improve weighted NMI by at least this over Stage 1
+  min_improvement_frac: 0.05
+
+# ── Stage 3: bounded elastic (B-spline) ───────────────────────────
+elastic:
+  grid_spacing_um: 300.0        # B-spline control point spacing over ROI
+  max_displacement_um: 150.0    # hard clamp on deformation amplitude
+  max_iterations: 200
+  convergence_minimum_value: 1.0e-6
+  # Gate: weighted NMI must improve by this fraction over Stage 2
+  # (0.0 = accept any non-degrading result; Jacobian gate always applies)
+  min_improvement_frac: 0.0
+  min_jacobian: 0.05            # |J| must be > this everywhere in tissue
+
+# ── Stage 4: parcel extraction ────────────────────────────────────
+parcels:
+  boundary_band_um: 78.0        # 2 atlas voxels; < this distance to a parcel
+                                # boundary = low-confidence shell
+  min_region_pct: 0.5           # regions smaller than this % of tissue are
+                                # listed in the CSV but flagged "minor"
+
+# ── QA ────────────────────────────────────────────────────────────
+qa:
+  save_montages: true
+  montage_dpi: 130

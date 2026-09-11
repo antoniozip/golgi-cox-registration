@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golgi-Cox Registration Pipeline — Codebase Graph</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #0d1117; color: #c9d1d9;
+  font-family: 'Segoe UI', -apple-system, sans-serif;
+  overflow: hidden; height: 100vh;
+}
+#header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: #161b22; border-bottom: 1px solid #30363d;
+  padding: 12px 24px; display: flex; align-items: center; gap: 20px;
+}
+#header h1 { font-size: 18px; color: #58a6ff; white-space: nowrap; }
+#header .subtitle { font-size: 13px; color: #8b949e; }
+#controls { margin-left: auto; display: flex; gap: 8px; }
+#controls button {
+  background: #21262d; border: 1px solid #30363d; color: #c9d1d9;
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
+  transition: all 0.2s;
+}
+#controls button:hover { background: #30363d; border-color: #58a6ff; }
+#controls button.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+#graph { width: 100%; height: 100%; }
+svg { display: block; }
+#legend {
+  position: fixed; bottom: 16px; left: 16px; z-index: 50;
+  background: #161b22ee; border: 1px solid #30363d; border-radius: 8px;
+  padding: 14px 18px; font-size: 12px; min-width: 200px;
+}
+#legend h3 { font-size: 13px; margin-bottom: 10px; color: #58a6ff; }
+.legend-item { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+.legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.legend-dot.rect { border-radius: 3px; }
+.legend-dot.diamond { border-radius: 0; transform: rotate(45deg); width: 12px; height: 12px; }
+#info-panel {
+  position: fixed; bottom: 16px; right: 16px; z-index: 50;
+  background: #161b22ee; border: 1px solid #30363d; border-radius: 8px;
+  padding: 16px 20px; font-size: 13px; max-width: 420px;
+  display: none;
+}
+#info-panel h3 { color: #58a6ff; margin-bottom: 8px; font-size: 15px; }
+#info-panel .info-row { margin: 4px 0; color: #8b949e; }
+#info-panel .info-row b { color: #c9d1d9; }
+#info-panel .info-desc { color: #b1bac4; margin-top: 8px; line-height: 1.5; }
+#info-panel .close-btn {
+  position: absolute; top: 8px; right: 12px; cursor: pointer;
+  color: #8b949e; font-size: 18px;
+}
+#info-panel .close-btn:hover { color: #f85149; }
+.node-label {
+  font-size: 11px; fill: #c9d1d9; pointer-events: none;
+  text-anchor: middle; font-family: 'Segoe UI', sans-serif;
+  text-shadow: 0 0 6px #0d1117;
+}
+.link { stroke-opacity: 0.4; }
+.node { cursor: pointer; stroke: #0d1117; stroke-width: 2; }
+.node:hover { stroke: #58a6ff; stroke-width: 3; }
+.node.selected { stroke: #f0883e; stroke-width: 3; }
+#stats {
+  position: fixed; top: 62px; right: 16px; z-index: 50;
+  background: #161b22ee; border: 1px solid #30363d; border-radius: 8px;
+  padding: 10px 16px; font-size: 12px; color: #8b949e;
+}
+#stats b { color: #58a6ff; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Golgi-Cox → Waxholm Atlas Registration</h1>
+  <span class="subtitle">Codebase Graph — pipeline.py (2311 LOC) + explore_atlas.py (328 LOC)</span>
+  <div id="controls">
+    <button id="btn-all" class="active">All</button>
+    <button id="btn-phases">Phases</button>
+    <button id="btn-functions">Functions</button>
+    <button id="btn-data">Data Flow</button>
+  </div>
+</div>
+
+<div id="stats">
+  Nodes: <b id="node-count">0</b> | Links: <b id="link-count">0</b>
+</div>
+
+<div id="graph"></div>
+
+<div id="legend">
+  <h3>Node Types</h3>
+  <div class="legend-item"><div class="legend-dot" style="background:#f0883e"></div> Pipeline Phase</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div> Core Function</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div> Feature / Algorithm</div>
+  <div class="legend-item"><div class="legend-dot rect" style="background:#d2a8ff"></div> Input Data</div>
+  <div class="legend-item"><div class="legend-dot rect" style="background:#f778ba"></div> Output Data</div>
+  <div class="legend-item"><div class="legend-dot rect" style="background:#ffa657"></div> QA / Report</div>
+  <div class="legend-item"><div class="legend-dot diamond" style="background:#79c0ff"></div> External Library</div>
+  <div style="margin-top:8px; border-top:1px solid #30363d; padding-top:8px; font-size:11px; color:#8b949e;">
+    Click node for details | Scroll to zoom | Drag to pan
+  </div>
+</div>
+
+<div id="info-panel">
+  <span class="close-btn" onclick="document.getElementById('info-panel').style.display='none'">&times;</span>
+  <h3 id="info-title"></h3>
+  <div id="info-content"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// NODE DEFINITIONS
+// ═══════════════════════════════════════════════════════════════════
+const nodes = [
+  // ── Pipeline Phases ──────────────────────────────────────────────
+  {id:"p1", label:"Phase 1\nAtlas Prep", type:"phase", group:"phase",
+   desc:"Load WHS NIfTI volumes, extract coronal slices (AP 1.0–3.5mm), resample to histology pixel size (1.614µm/px), compute MIND + gradient features. Outputs: atlas_slices/, atlas_slices_full/, atlas_metadata.json"},
+  {id:"p2", label:"Phase 2\nTissue Masking", type:"phase", group:"phase",
+   desc:"4-layer tissue mask: L1 binary threshold → L2 hole classification (tear/void/ambiguous) → L3 edge confidence falloff → L4 saliency weight. Outputs: masks/ (mask+weight TIFFs, QA PNGs)"},
+  {id:"p3", label:"Phase 3\nAP Match + Affine", type:"phase", group:"phase",
+   desc:"ROI calibration (NMI grid search R,S), re-extract atlas at calibrated center, NMI-based AP slice matching, 2D Similarity2D affine registration (SimpleITK Mattes MI). Outputs: transforms/ (affine.txt, registration_summary.json)"},
+  {id:"p4", label:"Phase 4\nElastic B-spline", type:"phase", group:"phase",
+   desc:"Pre-warp histology with affine, then B-spline FFD elastic registration (grid 1.0mm, 20×20). Compute DVF + Jacobian determinant. Outputs: transforms/elastic/ (bspline.txt, composite.h5, dvf.npy, QA PNGs)"},
+
+  // ── Phase 1 Functions ────────────────────────────────────────────
+  {id:"load_atlas_volume", label:"load_atlas_volume", type:"func", group:"p1",
+   desc:"Load NIfTI volume (.nii.gz) via nibabel. Returns (data array, 4x4 affine)."},
+  {id:"load_brainmask", label:"load_brainmask", type:"func", group:"p1",
+   desc:"Load + threshold brainmask NIfTI. Returns binary float32 mask."},
+  {id:"world_to_voxel", label:"world_to_voxel", type:"func", group:"p1",
+   desc:"Convert mm world coords → voxel indices using inverse NIfTI affine."},
+  {id:"voxel_to_world", label:"voxel_to_world", type:"func", group:"p1",
+   desc:"Convert voxel indices → mm world coords using NIfTI affine."},
+  {id:"extract_coronal", label:"extract_coronal_slices", type:"func", group:"p1",
+   desc:"Extract coronal slices from atlas volume over AP range. WHS R-A-S orientation."},
+  {id:"resample_slice", label:"resample_slice_to_target", type:"func", group:"p1",
+   desc:"Resample 2D atlas slice to histology pixel size via scipy.ndimage.zoom."},
+  {id:"resample_centered", label:"resample_slice_centered", type:"func", group:"p1",
+   desc:"Resample centered at specific world coordinate, matching histology FOV."},
+  {id:"resample_full", label:"resample_full_coronal", type:"func", group:"p1",
+   desc:"Extract full coronal slice, transpose S-row R-col, apply brainmask."},
+  {id:"precompute_features", label:"precompute_features", type:"func", group:"p1",
+   desc:"Compute feature maps: gradient_magnitude, MIND, NGF, or raw."},
+  {id:"mind_2d", label:"_compute_mind_2d", type:"feature", group:"p1",
+   desc:"2D MIND descriptor (Heinrich 2012). Local self-similarity, 4 directional offsets, radius=4, dilation=2. Multi-modal invariant."},
+  {id:"ngf_2d", label:"_compute_ngf_2d", type:"feature", group:"p1",
+   desc:"Normalized Gradient Field for multi-modal registration. Gaussian-smoothed Sobel gradients, normalized to unit length."},
+  {id:"run_phase1", label:"run_phase1", type:"func", group:"p1",
+   desc:"Main Phase 1 runner: [1/5] Load atlas → [2/5] Extract+resample slices → [2b/5] Full coronal → [3/5] MIND → [4/5] Gradient → [5/5] Save metadata"},
+
+  // ── Phase 2 Functions ────────────────────────────────────────────
+  {id:"load_histology", label:"load_histology_slices", type:"func", group:"p2",
+   desc:"Load all histology TIFF paths from slices/ dir, sorted by filename."},
+  {id:"mask_l1", label:"mask_layer1_binary", type:"func", group:"p2",
+   desc:"L1: Binary tissue mask from zero-threshold. Morphological close (r=5) + open (r=3). Keep largest connected region."},
+  {id:"mask_l2", label:"mask_layer2_holes", type:"func", group:"p2",
+   desc:"L2: Classify interior holes by shape: solidity<0.7→tear, circularity>0.6→void, aspect>3→tear. Uses ConvexHull."},
+  {id:"mask_l3", label:"mask_layer3_edge_confidence", type:"func", group:"p2",
+   desc:"L3: Edge confidence W_edge = 1-exp(-D/sigma). Distance transform from tissue boundary, sigma=50px."},
+  {id:"mask_l4", label:"mask_layer4_saliency", type:"func", group:"p2",
+   desc:"L4: Saliency weight from smoothed gradient magnitude. sigma=80px. Captures anatomical boundaries."},
+  {id:"combine_weight", label:"combine_weight_map", type:"func", group:"p2",
+   desc:"Combine: W_total = M_tissue * W_edge * (0.5 + 0.5*W_structure). Range [0,1]."},
+  {id:"mask_qa", label:"generate_mask_qa_figure", type:"func", group:"p2",
+   desc:"6-panel QA figure: original, tissue overlay, hole classification, weight map, histogram, summary text."},
+  {id:"process_masking", label:"process_slice_masking", type:"func", group:"p2",
+   desc:"Full masking pipeline for one slice: L1→L2→L3→L4→combine. Returns (M_tissue, W_total, stats)."},
+  {id:"run_phase2", label:"run_phase2", type:"func", group:"p2",
+   desc:"Main Phase 2 runner: Load slices → 4-layer masking per slice → Save masks, weights, QA, summary JSON."},
+
+  // ── Phase 3 Functions ────────────────────────────────────────────
+  {id:"calibrate_roi", label:"calibrate_roi_position_2d", type:"func", group:"p3",
+   desc:"Auto-calibrate (R,S) atlas center via 2-stage NMI grid search. Coarse 0.5mm step → refine 0.1mm. Bug C fix: replaces hardcoded (0,0)."},
+  {id:"extract_calibrated", label:"extract_coronal_slices_calibrated", type:"func", group:"p3",
+   desc:"Re-extract atlas coronal slices at calibrated (R,S) center. Mirrors resample_slice_centered."},
+  {id:"load_atlas_slices", label:"load_atlas_slices", type:"func", group:"p3",
+   desc:"Load all resampled atlas crop slices with AP coordinates from atlas_slices/."},
+  {id:"load_full_coronal", label:"load_full_coronal_slices", type:"func", group:"p3",
+   desc:"Load all full coronal atlas slices from atlas_slices_full/."},
+  {id:"load_histo_data", label:"load_histology_data", type:"func", group:"p3",
+   desc:"Load histology slices + masks + weight maps into dict array."},
+  {id:"nmi_score", label:"nmi_score", type:"func", group:"p3",
+   desc:"Normalized Mutual Information via joint histogram. Downsampled for speed. scipy.stats.entropy normalizer."},
+  {id:"ap_matching", label:"ap_slice_matching", type:"func", group:"p3",
+   desc:"Find best-matching atlas AP slice per histology slice via NMI curve. Downsample factor 4."},
+  {id:"affine_reg", label:"affine_registration_2d", type:"func", group:"p3",
+   desc:"2D Similarity2D affine registration via SimpleITK. Mattes MI, 3-level pyramid (8,4,1), 200 iterations. Bug A fix: explicit mm spacing."},
+  {id:"sitk_to_matrix", label:"sitk_affine_to_matrix", type:"func", group:"p3",
+   desc:"Extract 2x3 matrix from SimpleITK Similarity2D or Affine transform."},
+  {id:"sitk_to_params", label:"sitk_affine_to_rigid_params", type:"func", group:"p3",
+   desc:"Decompose transform into tx, ty, rotation_deg, scale_x, scale_y, determinant."},
+  {id:"reg_qa", label:"generate_registration_qa", type:"func", group:"p3",
+   desc:"4-panel QA: fixed, moving, warped, atlas-edges overlay. SimpleITK Resample with correct spacing."},
+  {id:"plot_nmi", label:"_plot_nmi_profiles", type:"func", group:"p3",
+   desc:"Plot NMI vs AP position curves for all slices. Viridis colormap, best-match markers."},
+  {id:"run_phase3", label:"run_phase3", type:"func", group:"p3",
+   desc:"Main Phase 3 runner: Load data → Calibrate ROI → Extract calibrated atlas → AP matching → Affine registration → Save summary + QA"},
+
+  // ── Phase 4 Functions ────────────────────────────────────────────
+  {id:"elastic_bspline", label:"elastic_registration_bspline", type:"func", group:"p4",
+   desc:"B-spline FFD elastic registration via SimpleITK. Grid 1.0mm (20×20), Mattes MI, 30 iterations, ds=4. Bug B fix: mm spacing."},
+  {id:"jacobian", label:"jacobian_determinant", type:"func", group:"p4",
+   desc:"Compute Jacobian determinant of transform via DVF. Checks for folding (|J|≤0)."},
+  {id:"elastic_qa", label:"generate_elastic_qa", type:"func", group:"p4",
+   desc:"6-panel QA: fixed, affine-warped, elastic-warped, difference map, Jacobian determinant, summary stats."},
+  {id:"run_phase4", label:"run_phase4", type:"func", group:"p4",
+   desc:"Main Phase 4 runner: Load data+affine → Pre-warp → B-spline per slice → Save bspline.txt, composite.h5, dvf.npy, QA"},
+
+  // ── explore_atlas.py ─────────────────────────────────────────────
+  {id:"explore", label:"explore_atlas.py", type:"func", group:"tool",
+   desc:"Interactive matplotlib atlas viewer. Slider for AP position, click for region names, axial+sagittal reference views, label contour overlay, histology FOV crop box."},
+
+  // ── Input Data ───────────────────────────────────────────────────
+  {id:"t2s", label:"WHS T2* MRI\n(943MB .nii.gz)", type:"input", group:"data",
+   desc:"Waxholm Space T2* MRI template, 39.0625µm isotropic, R-A-S orientation. atlas/WHS_SD_rat_T2star_v1.01.nii.gz"},
+  {id:"labels", label:"WHS Labels\n(3.9MB .nii.gz)", type:"input", group:"data",
+   desc:"Waxholm Space annotation volume v4, 223 brain regions. atlas/WHS_SD_rat_atlas_v4.nii.gz + .label file"},
+  {id:"brainmask", label:"WHS Brainmask\n(5.4MB .nii.gz)", type:"input", group:"data",
+   desc:"Binary brain mask, excludes non-nervous tissue. atlas/WHS_SD_rat_brainmask_v1.01.nii.gz"},
+  {id:"histo", label:"Histology Slices\n(6 TIFF, 1566×2050)", type:"input", group:"data",
+   desc:"Golgi-Cox stained coronal brain slices, 1.6141µm/px. slices/3_MIA_vetrino3_s000–s005.tif"},
+
+  // ── Output Data ──────────────────────────────────────────────────
+  {id:"out_atlas_slices", label:"atlas_slices/\n(196 files)", type:"output", group:"data",
+   desc:"65 raw resampled slices + 65 MIND multi-channel + 65 gradient + 1 metadata JSON. 1.614µm/px, 1566×2050."},
+  {id:"out_full_coronal", label:"atlas_slices_full/\n(65 TIFF)", type:"output", group:"data",
+   desc:"Full brain coronal slices at 5µm/px, brainmasked, S-row R-col. Used as fixed image in registration."},
+  {id:"out_metadata", label:"atlas_metadata.json", type:"output", group:"data",
+   desc:"Geometry: pixel size, AP range, orientation, Bregma voxel, per-slice AP coords + crop boxes."},
+  {id:"out_masks", label:"masks/ (19 files)", type:"output", group:"data",
+   desc:"6 tissue mask TIFFs + 6 weight map TIFFs + 6 QA PNGs + 1 masking_summary.json."},
+  {id:"out_affine", label:"transforms/ (41 files)", type:"output", group:"data",
+   desc:"6 affine.txt + 6 affine QA PNGs + NMI profile plot + roi_calibration.json + registration_summary.json + before-calibration backup."},
+  {id:"out_elastic", label:"transforms/elastic/\n(25 files)", type:"output", group:"data",
+   desc:"6 bspline.txt + 6 composite.h5 + 6 dvf.npy + 6 elastic QA PNGs + 1 elastic_summary.json."},
+
+  // ── QA / Reports ─────────────────────────────────────────────────
+  {id:"qa_mask", label:"Mask QA\n(6 PNGs)", type:"qa", group:"data",
+   desc:"6-panel tissue mask QA per slice: original, tissue overlay, hole classification, weight map, histogram, stats."},
+  {id:"qa_affine", label:"Affine QA\n(6 PNGs)", type:"qa", group:"data",
+   desc:"4-panel affine registration QA: fixed, moving, warped, atlas-edges overlay. + NMI profile plot."},
+  {id:"qa_elastic", label:"Elastic QA\n(6 PNGs)", type:"qa", group:"data",
+   desc:"6-panel elastic QA: fixed, affine-warped, elastic, difference, Jacobian det, summary."},
+
+  // ── External Libraries ───────────────────────────────────────────
+  {id:"nibabel", label:"nibabel", type:"ext", group:"ext",
+   desc:"NIfTI volume I/O + affine coordinate transforms. aff2axcodes, load, get_fdata."},
+  {id:"scipy", label:"scipy.ndimage", type:"ext", group:"ext",
+   desc:"Image processing: zoom, Sobel, gaussian_filter, binary morphology, distance_transform, ConvexHull, uniform_filter."},
+  {id:"tifffile", label:"tifffile", type:"ext", group:"ext",
+   desc:"TIFF I/O for multi-page and single-page images. imwrite, imread."},
+  {id:"sitk", label:"SimpleITK", type:"ext", group:"ext",
+   desc:"2D image registration: ImageRegistrationMethod, BSplineTransform, Similarity2D, Mattes MI, Resample, DVF, Jacobian."},
+  {id:"matplotlib", label:"matplotlib", type:"ext", group:"ext",
+   desc:"QA figure generation (Agg backend) + interactive atlas viewer (TkAgg)."},
+  {id:"tqdm", label:"tqdm", type:"ext", group:"ext",
+   desc:"Progress bars for slice processing loops."},
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// LINK DEFINITIONS (edges)
+// ═══════════════════════════════════════════════════════════════════
+const links = [
+  // Phase orchestration
+  {source:"p1", target:"p2", label:"seq"},
+  {source:"p2", target:"p3", label:"seq"},
+  {source:"p3", target:"p4", label:"seq"},
+
+  // Phase 1 internal
+  {source:"run_phase1", target:"load_atlas_volume"},
+  {source:"run_phase1", target:"load_brainmask"},
+  {source:"run_phase1", target:"extract_coronal"},
+  {source:"run_phase1", target:"resample_centered"},
+  {source:"run_phase1", target:"resample_full"},
+  {source:"run_phase1", target:"precompute_features"},
+  {source:"extract_coronal", target:"world_to_voxel"},
+  {source:"extract_coronal", target:"voxel_to_world"},
+  {source:"resample_slice", target:"resample_centered", label:"alt"},
+  {source:"precompute_features", target:"mind_2d"},
+  {source:"precompute_features", target:"ngf_2d"},
+  {source:"load_atlas_volume", target:"nibabel"},
+  {source:"world_to_voxel", target:"nibabel"},
+  {source:"voxel_to_world", target:"nibabel"},
+  {source:"resample_slice", target:"scipy"},
+  {source:"resample_centered", target:"scipy"},
+  {source:"mind_2d", target:"scipy"},
+  {source:"ngf_2d", target:"scipy"},
+  {source:"run_phase1", target:"tqdm"},
+  {source:"run_phase1", target:"tifffile"},
+
+  // Phase 1 data I/O
+  {source:"t2s", target:"load_atlas_volume"},
+  {source:"brainmask", target:"load_brainmask"},
+  {source:"run_phase1", target:"out_atlas_slices"},
+  {source:"run_phase1", target:"out_full_coronal"},
+  {source:"run_phase1", target:"out_metadata"},
+
+  // Phase 2 internal
+  {source:"run_phase2", target:"load_histology"},
+  {source:"run_phase2", target:"process_masking"},
+  {source:"run_phase2", target:"mask_qa"},
+  {source:"process_masking", target:"mask_l1"},
+  {source:"process_masking", target:"mask_l2"},
+  {source:"process_masking", target:"mask_l3"},
+  {source:"process_masking", target:"mask_l4"},
+  {source:"process_masking", target:"combine_weight"},
+  {source:"mask_l1", target:"scipy"},
+  {source:"mask_l2", target:"scipy"},
+  {source:"mask_l3", target:"scipy"},
+  {source:"mask_l4", target:"scipy"},
+  {source:"mask_qa", target:"matplotlib"},
+  {source:"run_phase2", target:"tqdm"},
+  {source:"run_phase2", target:"tifffile"},
+
+  // Phase 2 data I/O
+  {source:"histo", target:"load_histology"},
+  {source:"run_phase2", target:"out_masks"},
+  {source:"mask_qa", target:"qa_mask"},
+
+  // Phase 3 internal
+  {source:"run_phase3", target:"load_histo_data"},
+  {source:"run_phase3", target:"calibrate_roi"},
+  {source:"run_phase3", target:"extract_calibrated"},
+  {source:"run_phase3", target:"ap_matching"},
+  {source:"run_phase3", target:"affine_reg"},
+  {source:"run_phase3", target:"reg_qa"},
+  {source:"run_phase3", target:"plot_nmi"},
+  {source:"load_histo_data", target:"load_histology"},
+  {source:"calibrate_roi", target:"nmi_score"},
+  {source:"calibrate_roi", target:"load_atlas_volume"},
+  {source:"calibrate_roi", target:"load_brainmask"},
+  {source:"calibrate_roi", target:"world_to_voxel"},
+  {source:"calibrate_roi", target:"voxel_to_world"},
+  {source:"extract_calibrated", target:"world_to_voxel"},
+  {source:"extract_calibrated", target:"voxel_to_world"},
+  {source:"ap_matching", target:"nmi_score"},
+  {source:"ap_matching", target:"load_atlas_slices"},
+  {source:"affine_reg", target:"sitk"},
+  {source:"affine_reg", target:"scipy"},
+  {source:"sitk_to_matrix", target:"sitk"},
+  {source:"sitk_to_params", target:"sitk"},
+  {source:"reg_qa", target:"sitk"},
+  {source:"reg_qa", target:"scipy"},
+  {source:"reg_qa", target:"matplotlib"},
+  {source:"plot_nmi", target:"matplotlib"},
+  {source:"run_phase3", target:"tqdm"},
+  {source:"run_phase3", target:"tifffile"},
+  {source:"run_phase3", target:"load_full_coronal"},
+
+  // Phase 3 data I/O
+  {source:"out_masks", target:"load_histo_data"},
+  {source:"out_full_coronal", target:"load_full_coronal"},
+  {source:"out_atlas_slices", target:"load_atlas_slices"},
+  {source:"run_phase3", target:"out_affine"},
+  {source:"reg_qa", target:"qa_affine"},
+  {source:"plot_nmi", target:"qa_affine"},
+
+  // Phase 4 internal
+  {source:"run_phase4", target:"load_histo_data"},
+  {source:"run_phase4", target:"load_full_coronal"},
+  {source:"run_phase4", target:"elastic_bspline"},
+  {source:"run_phase4", target:"jacobian"},
+  {source:"run_phase4", target:"elastic_qa"},
+  {source:"elastic_bspline", target:"sitk"},
+  {source:"elastic_bspline", target:"scipy"},
+  {source:"jacobian", target:"sitk"},
+  {source:"elastic_qa", target:"sitk"},
+  {source:"elastic_qa", target:"matplotlib"},
+  {source:"run_phase4", target:"tqdm"},
+  {source:"run_phase4", target:"tifffile"},
+
+  // Phase 4 data I/O
+  {source:"out_affine", target:"run_phase4", label:"reads"},
+  {source:"run_phase4", target:"out_elastic"},
+  {source:"elastic_qa", target:"qa_elastic"},
+
+  // explore_atlas.py
+  {source:"explore", target:"nibabel"},
+  {source:"explore", target:"matplotlib"},
+  {source:"explore", target:"scipy"},
+  {source:"t2s", target:"explore"},
+  {source:"labels", target:"explore"},
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// COLOR MAP
+// ═══════════════════════════════════════════════════════════════════
+const colors = {
+  phase:    "#f0883e",
+  func:     "#58a6ff",
+  feature:  "#3fb950",
+  input:    "#d2a8ff",
+  output:   "#f778ba",
+  qa:       "#ffa657",
+  ext:      "#79c0ff",
+};
+const shapes = {
+  phase:   "circle",
+  func:    "circle",
+  feature: "circle",
+  input:   "rect",
+  output:  "rect",
+  qa:      "rect",
+  ext:     "diamond",
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// BUILD GRAPH
+// ═══════════════════════════════════════════════════════════════════
+const width = window.innerWidth;
+const height = window.innerHeight;
+
+const svg = d3.select("#graph").append("svg")
+  .attr("width", width).attr("height", height)
+  .attr("viewBox", [0, 0, width, height]);
+
+// Arrow markers
+const defs = svg.append("defs");
+["#58a6ff","#8b949e","#3fb950","#f778ba"].forEach((c, i) => {
+  defs.append("marker")
+    .attr("id", `arrow-${i}`)
+    .attr("viewBox", "0 -5 10 10")
+    .attr("refX", 18).attr("refY", 0)
+    .attr("markerWidth", 6).attr("markerHeight", 6)
+    .attr("orient", "auto")
+    .append("path")
+    .attr("d", "M0,-5L10,0L0,5")
+    .attr("fill", c);
+});
+
+// Zoom
+const g = svg.append("g");
+const zoom = d3.zoom()
+  .scaleExtent([0.2, 5])
+  .on("zoom", (e) => g.attr("transform", e.transform));
+svg.call(zoom);
+
+// Force simulation
+const sim = d3.forceSimulation(nodes)
+  .force("link", d3.forceLink(links).id(d => d.id)
+    .distance(d => d.label === "seq" ? 120 : 60)
+    .strength(d => d.label === "seq" ? 0.8 : 0.3))
+  .force("charge", d3.forceManyBody().strength(d =>
+    d.type === "phase" ? -800 : d.type === "ext" ? -200 : -400))
+  .force("center", d3.forceCenter(width/2, height/2 + 30))
+  .force("collide", d3.forceCollide().radius(d =>
+    d.type === "phase" ? 45 : d.type === "ext" ? 30 : 38))
+  .force("x", d3.forceX(width/2).strength(0.05))
+  .force("y", d3.forceY(height/2 + 30).strength(0.05));
+
+// Links
+const link = g.append("g").selectAll("line")
+  .data(links).join("line")
+  .attr("class", "link")
+  .attr("stroke", d => d.label === "seq" ? "#58a6ff" : "#30363d")
+  .attr("stroke-width", d => d.label === "seq" ? 2.5 : 1.2)
+  .attr("stroke-dasharray", d => d.label === "seq" ? "none" : "3,2");
+
+// Nodes
+const node = g.append("g").selectAll("g")
+  .data(nodes).join("g")
+  .attr("class", "node")
+  .call(drag(sim));
+
+node.each(function(d) {
+  const sel = d3.select(this);
+  const r = d.type === "phase" ? 28 : d.type === "ext" ? 20 : 22;
+  const c = colors[d.type];
+  const s = shapes[d.type];
+
+  if (s === "rect") {
+    const w = d.label.includes("\n") ? 90 : 80;
+    const h = d.label.includes("\n") ? 36 : 24;
+    sel.append("rect")
+      .attr("x", -w/2).attr("y", -h/2)
+      .attr("width", w).attr("height", h)
+      .attr("rx", 5).attr("fill", c).attr("fill-opacity", 0.75);
+  } else if (s === "diamond") {
+    sel.append("rect")
+      .attr("x", -16).attr("y", -16)
+      .attr("width", 32).attr("height", 32)
+      .attr("transform", "rotate(45)")
+      .attr("fill", c).attr("fill-opacity", 0.75);
+  } else {
+    sel.append("circle")
+      .attr("r", r)
+      .attr("fill", c)
+      .attr("fill-opacity", d.type === "phase" ? 0.9 : 0.7);
+  }
+});
+
+// Labels
+node.append("text")
+  .attr("class", "node-label")
+  .attr("dy", d => {
+    const s = shapes[d.type];
+    if (s === "rect") return d.label.includes("\n") ? 22 : 28;
+    if (s === "diamond") return 32;
+    return d.type === "phase" ? 44 : 34;
+  })
+  .each(function(d) {
+    const parts = d.label.split("\n");
+    const sel = d3.select(this);
+    parts.forEach((p, i) => {
+      sel.append("tspan")
+        .attr("x", 0)
+        .attr("dy", i === 0 ? 0 : 13)
+        .text(p);
+    });
+  });
+
+// Click handler
+node.on("click", (event, d) => {
+  d3.selectAll(".node").classed("selected", false);
+  d3.select(event.currentTarget).classed("selected", true);
+  showInfo(d);
+});
+
+// Tooltip on hover
+node.append("title").text(d => d.label.replace("\n", " ") + " — " + d.type);
+
+// Simulation tick
+sim.on("tick", () => {
+  link
+    .attr("x1", d => d.source.x).attr("y1", d => d.source.y)
+    .attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+  node.attr("transform", d => `translate(${d.x},${d.y})`);
+});
+
+document.getElementById("node-count").textContent = nodes.length;
+document.getElementById("link-count").textContent = links.length;
+
+// ═══════════════════════════════════════════════════════════════════
+// DRAG
+// ═══════════════════════════════════════════════════════════════════
+function drag(sim) {
+  return d3.drag()
+    .on("start", (e, d) => { if (!e.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+    .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+    .on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INFO PANEL
+// ═══════════════════════════════════════════════════════════════════
+function showInfo(d) {
+  const panel = document.getElementById("info-panel");
+  document.getElementById("info-title").textContent = d.label.replace("\n", " ");
+  const inLinks = links.filter(l => l.target.id === d.id).map(l => l.source.label.replace("\n"," "));
+  const outLinks = links.filter(l => l.source.id === d.id).map(l => l.target.label.replace("\n"," "));
+  let html = `<div class="info-row"><b>Type:</b> ${d.type}</div>`;
+  html += `<div class="info-row"><b>Group:</b> ${d.group}</div>`;
+  html += `<div class="info-desc">${d.desc}</div>`;
+  if (inLinks.length) {
+    html += `<div class="info-row" style="margin-top:10px"><b>← Inputs (${inLinks.length}):</b></div>`;
+    html += `<div class="info-desc" style="font-size:12px;color:#8b949e">${inLinks.slice(0,8).join(", ")}${inLinks.length>8?"…":""}</div>`;
+  }
+  if (outLinks.length) {
+    html += `<div class="info-row" style="margin-top:6px"><b>→ Outputs (${outLinks.length}):</b></div>`;
+    html += `<div class="info-desc" style="font-size:12px;color:#8b949e">${outLinks.slice(0,8).join(", ")}${outLinks.length>8?"…":""}</div>`;
+  }
+  document.getElementById("info-content").innerHTML = html;
+  panel.style.display = "block";
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// FILTER BUTTONS
+// ═══════════════════════════════════════════════════════════════════
+function filterGraph(mode) {
+  d3.selectAll("#controls button").classed("active", false);
+  document.getElementById("btn-" + mode).classed = true;
+  event.target.classList.add("active");
+
+  let visibleNodes = new Set();
+  let visibleLinks = [];
+
+  if (mode === "all") {
+    visibleNodes = new Set(nodes.map(n => n.id));
+    visibleLinks = links;
+  } else if (mode === "phases") {
+    visibleNodes = new Set(["p1","p2","p3","p4","t2s","labels","brainmask","histo",
+      "out_atlas_slices","out_full_coronal","out_metadata","out_masks","out_affine","out_elastic",
+      "qa_mask","qa_affine","qa_elastic"]);
+    visibleLinks = links.filter(l =>
+      visibleNodes.has(l.source.id) && visibleNodes.has(l.target.id));
+  } else if (mode === "functions") {
+    nodes.forEach(n => {
+      if (n.type === "func" || n.type === "feature" || n.type === "phase")
+        visibleNodes.add(n.id);
+    });
+    // Also include ext libs that functions call
+    links.forEach(l => {
+      if (visibleNodes.has(l.source.id) && l.target.type === "ext")
+        visibleNodes.add(l.target.id);
+    });
+    visibleLinks = links.filter(l =>
+      visibleNodes.has(l.source.id) && visibleNodes.has(l.target.id) &&
+      (l.source.type === "func" || l.source.type === "feature" || l.source.type === "phase" ||
+       l.target.type === "func" || l.target.type === "feature" || l.target.type === "ext"));
+  } else if (mode === "data") {
+    nodes.forEach(n => {
+      if (n.type === "input" || n.type === "output" || n.type === "qa" || n.type === "phase")
+        visibleNodes.add(n.id);
+    });
+    visibleLinks = links.filter(l =>
+      visibleNodes.has(l.source.id) && visibleNodes.has(l.target.id) &&
+      (l.source.type !== "func" || l.target.type !== "func"));
+    // Only keep links where at least one end is data/phase
+    visibleLinks = visibleLinks.filter(l =>
+      (l.source.type === "input" || l.source.type === "output" || l.source.type === "qa" ||
+       l.source.type === "phase" || l.target.type === "phase") &&
+      (l.target.type === "input" || l.target.type === "output" || l.target.type === "qa" ||
+       l.target.type === "phase"));
+  }
+
+  node.attr("opacity", d => visibleNodes.has(d.id) ? 1 : 0.08);
+  link.attr("opacity", d => visibleLinks.includes(d) ? 0.4 : 0.03)
+      .attr("stroke-width", d => visibleLinks.includes(d) ? (d.label === "seq" ? 2.5 : 1.2) : 0.5);
+
+  document.getElementById("node-count").textContent = visibleNodes.size;
+  document.getElementById("link-count").textContent = visibleLinks.length;
+}
+
+document.getElementById("btn-all").onclick = (e) => filterGraph("all");
+document.getElementById("btn-phases").onclick = (e) => filterGraph("phases");
+document.getElementById("btn-functions").onclick = (e) => filterGraph("functions");
+document.getElementById("btn-data").onclick = (e) => filterGraph("data");
+
+// ═══════════════════════════════════════════════════════════════════
+// INITIAL LAYOUT: cluster by group
+// ═══════════════════════════════════════════════════════════════════
+const clusterCenters = {
+  phase:   {x: width*0.5, y: height*0.5},
+  p1:      {x: width*0.18, y: height*0.25},
+  p2:      {x: width*0.18, y: height*0.55},
+  p3:      {x: width*0.55, y: height*0.3},
+  p4:      {x: width*0.82, y: height*0.4},
+  data:    {x: width*0.85, y: height*0.7},
+  tool:    {x: width*0.45, y: height*0.8},
+  ext:     {x: width*0.5, y: height*0.88},
+};
+
+nodes.forEach(n => {
+  const c = clusterCenters[n.group] || clusterCenters.phase;
+  n.x = c.x + (Math.random() - 0.5) * 120;
+  n.y = c.y + (Math.random() - 0.5) * 80;
+});
+
+sim.alpha(1).restart();
+</script>
+</body>
+</html>

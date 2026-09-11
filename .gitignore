@@ -1,0 +1,16 @@
+# --- data (kept out of version control; pipeline inputs/outputs) ---
+slices/
+atlas/
+atlas_slices/
+atlas_slices_full/
+masks/
+transforms/
+transforms_v2/
+transforms_v3/
+v4/
+WHS_SD_rat_atlas_v4_pack.zip
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.freebuff/
