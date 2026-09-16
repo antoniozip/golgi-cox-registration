@@ -116,11 +116,32 @@ instead of regressing as in v2/v3.
 ## Data layout expected by the pipeline
 
 ```
-slices/                  # 6 Golgi-Cox TIFFs (2050x1566, 1.6141 um/px)
+slices/                  # 6 Golgi-Cox TIFFs (2050x1566)
 atlas/                   # WHS SD rat atlas v4 NIfTIs (T2*, labels, brain mask)
 masks/                   # per-slice tissue masks (4-layer masking, pipeline.py)
 config_v4.yaml           # all knobs: orientation, priors, bounds, gates
 ```
+
+## Pixel-size calibration (important)
+
+The scan TIFFs carry **no resolution metadata**. The nominal 1.6141 um/px
+was measured to be ~3.9x too small, which silently shrank the histology
+FOV to a 2.5 x 3.3 mm sliver and made the pipeline register it onto a
+correspondingly magnified atlas patch (the "magnified atlas" failure
+mode). v4 therefore MEASURES the pixel size at runtime by area
+conservation (`pixel_calibration.json`):
+
+    n_histology_pixels * p_um^2 = n_atlas_brainmask_pixels * atlas_px^2
+
+Sections clipped by the camera FOV are excluded from the estimate, a
+sanity window guards against pathological masks, and the fine working
+grid is capped at `pixel_calibration.max_working_px` (config) with a
+~450 px coarse level for the Stage 0/1 searches. On this dataset:
+**6.28 um/px**, working grid 900 x 688 at 14.3 um/px.
+
+`make_overlay.py --relabel` refreshes the Stage-4 parcel outputs
+(labels TIF, CSV, report fields) from the saved transforms without
+re-running registration - useful after any geometry-code fix.
 
 Note: `pipeline.py`'s `LABELS_PATH` points at `WHS_SD_rat_atlas_v4.01.nii.gz`
 while this repo ships `WHS_SD_rat_atlas_v4.nii.gz` — v4 resolves the filename

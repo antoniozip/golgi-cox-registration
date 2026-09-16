@@ -3,6 +3,22 @@
 # Single place to tune orientation, priors, search bounds, gates.
 # ═══════════════════════════════════════════════════════════════════
 
+# ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
+# failure mode) ──────────────────────────────────────────────────
+# The scan TIFFs carry no resolution metadata, and the nominal
+# 1.6141 um/px was ~3.8x too small: the pipeline saw a 2.5 x 3.3 mm FOV
+# and matched it against a magnified atlas patch. The true pixel size is
+# now MEASURED by area conservation: histology tissue pixels must equal
+# atlas brainmask pixels at the prior AP level.
+pixel_calibration:
+  method: auto            # auto | fixed
+  nominal_p_um: 1.6141    # legacy value, used only as fallback
+  min_p_um: 2.0           # sanity window for the area-based estimate
+  max_p_um: 30.0
+  max_working_px: 900     # cap the fine working-grid long side (px)
+  coarse_long_side_px: 450  # Stage 0/1 search grid long side
+  # fixed_p_um: 6.18       # uncomment to bypass measurement
+
 # ── Stage 0: discrete orientation ─────────────────────────────────
 # The in-plane orientation is a DISCRETE choice (k * 90°, k ∈ {0,1,2,3}),
 # determined once on the reference slice by NMI against the atlas crop.

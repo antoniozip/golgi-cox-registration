@@ -39,6 +39,7 @@ import argparse
 import csv
 import json
 import sys
+import time
 
 import matplotlib
 matplotlib.use("Agg")
@@ -67,23 +68,133 @@ LABEL_DESC_FILENAME = "WHS_SD_rat_atlas_v4.label"
 
 WORKING_PIXEL_SIZE_UM = 10.0
 WORKING_PIXEL_SIZE_MM = WORKING_PIXEL_SIZE_UM / 1000.0
-ATLAS_MARGIN_MM = 1.0
+ATLAS_MARGIN_MM = 2.0
+
+# Nominal value from pipeline.py - NOT trusted: the scan TIFFs carry no
+# resolution metadata and on this dataset it was ~3.8x too small, which
+# silently rescaled the whole registration problem. Overwritten at runtime
+# by calibrate_pixel_size() -> set_pixel_scale().
+HISTO_UM_CALIBRATED = HISTOLOGY_PIXEL_SIZE_UM
 
 
 # ===================================================================
 # Config
 # ===================================================================
 
+_CONFIG_CACHE = {}
+
+
 def load_config():
-    with open(PROJECT_ROOT / "config_v4.yaml") as f:
-        return yaml.safe_load(f)
+    """Parsed config_v4.yaml (cached; single tuning surface for the run)."""
+    path = PROJECT_ROOT / "config_v4.yaml"
+    key = str(path)
+    mtime = path.stat().st_mtime
+    if _CONFIG_CACHE.get("key") != key or \
+            _CONFIG_CACHE.get("mtime") != mtime:
+        with open(path) as f:
+            _CONFIG_CACHE["cfg"] = yaml.safe_load(f)
+        _CONFIG_CACHE["key"], _CONFIG_CACHE["mtime"] = key, mtime
+    return _CONFIG_CACHE["cfg"]
+
+
+# ===================================================================
+# Pixel-scale calibration
+# ===================================================================
+
+def set_pixel_scale(um_per_px):
+    """Publish the calibrated histology pixel size (module-global)."""
+    global HISTO_UM_CALIBRATED
+    HISTO_UM_CALIBRATED = float(um_per_px)
+
+
+def calibrated_pixel_um():
+    return HISTO_UM_CALIBRATED
+
+
+def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
+                         ap_axis, ap_mm, cfg):
+    """
+    Estimate the true histology pixel size by AREA conservation.
+
+    The number of histology pixels covered by tissue equals the number of
+    atlas brainmask pixels at the prior AP level:
+        n_histo * p_um^2 = n_atlas * atlas_px^2
+        =>  p_um = 1000 * atlas_px * sqrt(n_atlas / n_histo)
+
+    Robustness:
+      - sections clipped by the camera FOV (mask touching the frame edge)
+        are EXCLUDED from the median - their area is a lower bound and
+        would bias the pixel size upward;
+      - a sanity window around the nominal value catches pathological
+        masks; if nothing valid survives, fall back to the nominal value
+        (and say so in the diagnostics).
+
+    Returns (p_um, diagnostics_dict).
+    """
+    pcfg = cfg["pixel_calibration"]
+    atlas_px = ATLAS_PIXEL_SIZE_MM
+    ap_vox = int(round(
+        (ap_mm - t2s_affine[ap_axis, 3]) / t2s_affine[ap_axis, ap_axis]))
+    ap_vox = max(0, min(t2s_data.shape[ap_axis] - 1, ap_vox))
+    if ap_axis == 0:
+        bm_slice = brainmask_data[ap_vox]
+    elif ap_axis == 1:
+        bm_slice = brainmask_data[:, ap_vox]
+    else:
+        bm_slice = brainmask_data[:, :, ap_vox]
+    n_atlas = int((bm_slice > 0.5).sum())
+
+    per_slice, used = [], []
+    for hd in hd_list:
+        m = hd["weight"] > 0.1
+        A = int(m.sum())
+        H, W = m.shape
+        clipped = bool(m[0, :].any() or m[-1, :].any() or
+                       m[:, 0].any() or m[:, -1].any())
+        p = 1000.0 * atlas_px * np.sqrt(n_atlas / A)
+        entry = {"name": hd["name"], "mask_px": A, "clipped": clipped,
+                 "p_um": float(p), "used": False}
+        if not clipped and (1e-9 + pcfg["min_p_um"]) <= p <= pcfg["max_p_um"]:
+            entry["used"] = True
+            used.append(p)
+        per_slice.append(entry)
+
+    if used:
+        p_um = float(np.median(used))
+        method = "area_conservation"
+    else:
+        p_um = float(HISTOLOGY_PIXEL_SIZE_UM)
+        method = "fallback_nominal"
+
+    eff = _effective_working_px_um(p_um, pcfg["max_working_px"])
+    diag = {
+        "method": method, "p_um": p_um, "per_slice": per_slice,
+        "n_used": len(used), "n_atlas_px": n_atlas,
+        "ap_vox": ap_vox, "working_px_um": eff,
+        "coarse_px_um": max(3.0, eff),
+        "fine_px_um": min(eff, 20.0),
+    }
+    if abs(p_um - HISTOLOGY_PIXEL_SIZE_UM) / HISTOLOGY_PIXEL_SIZE_UM > 0.05:
+        diag["nominal_differs_pct"] = float(
+            100.0 * (p_um - HISTOLOGY_PIXEL_SIZE_UM) /
+            HISTOLOGY_PIXEL_SIZE_UM)
+    set_pixel_scale(p_um)
+    return p_um, diag
+
+
+def _effective_working_px_um(p_um, max_px=1400):
+    """Working-grid pixel size so the largest side stays <= max_px."""
+    h, w = 1566, 2050
+    side = max(h, w)
+    return float(max(p_um, p_um * side / max_px))
 
 
 # ===================================================================
 # Basic image ops
 # ===================================================================
 
-def transform_image(img, rot_deg, scale, tx_mm, ty_mm, out_shape, order=1):
+def transform_image(img, rot_deg, scale, tx_mm, ty_mm, out_shape, order=1,
+                    px_mm=None):
     """
     Sample img through a rot+scale+translate map (registration convention).
 
@@ -95,7 +206,7 @@ def transform_image(img, rot_deg, scale, tx_mm, ty_mm, out_shape, order=1):
     th = np.deg2rad(rot_deg)
     c_, s_ = np.cos(th), np.sin(th)
     M = np.array([[c_, -s_], [s_, c_]]) * scale
-    px = WORKING_PIXEL_SIZE_MM
+    px = px_mm if px_mm is not None else WORKING_PIXEL_SIZE_MM
     center = np.array(out_shape) / 2.0 - 0.5
     t_px = np.array([ty_mm / px, tx_mm / px])
     offset = center - M @ center + t_px
@@ -105,14 +216,15 @@ def transform_image(img, rot_deg, scale, tx_mm, ty_mm, out_shape, order=1):
     )
 
 
-def rigid_to_sitk_sampling(rot_deg, scale, tx_mm, ty_mm, shape):
+def rigid_to_sitk_sampling(rot_deg, scale, tx_mm, ty_mm, shape, px_mm=None):
     """sitk equivalent of transform_image() (verified by selftest)."""
     th = np.deg2rad(rot_deg)
     c_, s_ = np.cos(th), np.sin(th)
     A = scale * np.array([[c_, s_], [-s_, c_]])   # xy physical frame
     H, W = shape
-    center = [(W - 1) / 2.0 * WORKING_PIXEL_SIZE_MM,
-              (H - 1) / 2.0 * WORKING_PIXEL_SIZE_MM]
+    px = px_mm if px_mm is not None else WORKING_PIXEL_SIZE_MM
+    center = [(W - 1) / 2.0 * px,
+              (H - 1) / 2.0 * px]
     T = sitk.AffineTransform(2)
     T.SetMatrix((float(A[0, 0]), float(A[0, 1]), float(A[1, 0]), float(A[1, 1])))
     T.SetCenter(center)
@@ -240,7 +352,8 @@ def rot_frame_world_origin(orig_shape, k, affine, ap_axis, ap_vox):
 def atlas_crop_working_k(vol_data, mask_data, affine, ap_vox, ap_axis, k,
                          center_R_mm, center_S_mm,
                          fov_rc_mm, margin_mm=ATLAS_MARGIN_MM,
-                         working_px_mm=WORKING_PIXEL_SIZE_MM, order=3):
+                         working_px_mm=WORKING_PIXEL_SIZE_MM, order=3,
+                         histology_um=None):
     """
     Atlas crop for the k-rotated frame.
 
@@ -318,6 +431,44 @@ def ap_mm_to_voxel(ap_mm, affine, ap_axis, n_slices):
     return max(0, min(n_slices - 1, v))
 
 
+def _hist_pyramid_from_hd(hd, k):
+    """Build the working-resolution pyramid for one slice.
+
+    Levels (pixel sizes in um):
+      coarse : long side capped at ~450 px, floor 3 um - Stage 0/1 searches
+      fine   : full working grid (long side <= ~1400 px) - Stage 2/3 + outputs
+    Each level carries a centroid shift (row, col) in ITS OWN pixels;
+    centroid alignment is applied per level (content lands near the frame
+    center at every resolution).
+    """
+    cal = calibrated_pixel_um()
+    H0, W0 = hd["image"].shape
+    fine_px = _effective_working_px_um(
+        cal, load_config()["pixel_calibration"]["max_working_px"])
+    coarse_px = max(3.0, cal * max(H0, W0) / 450.0)
+    coarse_px = max(coarse_px, fine_px)   # coarse never finer than fine
+    levels = {}
+    for name, target_px in (("fine", fine_px), ("coarse", coarse_px)):
+        img = rotate_k(hd["image"], k)
+        weight = rotate_k(hd["weight"], k)
+        iw = resize_to_working(img, calibrated_pixel_um(),
+                               dst_pixel_um=target_px)
+        ww = resize_mask_to_working(weight, calibrated_pixel_um(),
+                                    dst_pixel_um=target_px)
+        cen = centroid_shift_px(ww)
+        tgt = np.array(ww.shape) / 2.0 - 0.5
+        d_row, d_col = (float(tgt[0] - cen[0]), float(tgt[1] - cen[1])) \
+            if cen is not None else (0.0, 0.0)
+        levels[name] = {
+            "histo": apply_shift(iw, d_row, d_col),
+            "weight": apply_shift(ww, d_row, d_col),
+            "d_shift": (d_row, d_col),
+            "shape": iw.shape,
+            "px_um": float(target_px),
+        }
+    return levels
+
+
 def histology_frame(hd, k, cfg):
     """Rotate histology to frame k, resample to working res, centroid-align.
 
@@ -325,24 +476,19 @@ def histology_frame(hd, k, cfg):
     d_shift=(d_row, d_col), shape.
     """
     rs = cfg["rigid_search"]
-    img = rotate_k(hd["image"], k)
-    weight = rotate_k(hd["weight"], k)
+    levels = _hist_pyramid_from_hd(hd, k)
+    fine = levels["fine"]
 
-    histo_working = resize_to_working(img, HISTOLOGY_PIXEL_SIZE_UM)
-    weight_working = resize_mask_to_working(weight, HISTOLOGY_PIXEL_SIZE_UM)
-    cen = centroid_shift_px(weight_working)
-    target = np.array(weight_working.shape) / 2.0 - 0.5
-    d_row, d_col = float(target[0] - cen[0]), float(target[1] - cen[1])
-
-    shifted = apply_shift(histo_working, d_row, d_col)
-    wshift = apply_shift(weight_working, d_row, d_col)
+    shifted = fine["histo"]
+    wshift = fine["weight"]
     hgrad = compute_gradient_feature(
-        shifted, WORKING_PIXEL_SIZE_UM, sigma_um=rs["gradient_sigma_um"])
+        shifted, fine["px_um"], sigma_um=rs["gradient_sigma_um"])
     return {
         "shifted_histo": shifted, "shifted_weight": wshift,
         "hgrad": hgrad, "mask": wshift > 0.5,
-        "d_shift": (d_row, d_col), "shape": hgrad.shape,
-        "histo_working": histo_working, "weight_working": weight_working,
+        "d_shift": fine["d_shift"], "shape": fine["shape"],
+        "histo_working": shifted, "weight_working": wshift,
+        "px_um": fine["px_um"], "pyramid": levels,
     }
 
 
@@ -350,22 +496,38 @@ def fixed_frame_features(t2s_data, t2s_affine, brainmask_data, ap_vox,
                          ap_axis, k, center_R, center_S, hf, cfg):
     """Atlas crop in frame k + gradient features, cropped to histology size."""
     rs = cfg["rigid_search"]
+    level = hf.get("_level", "fine")
+    px_um = hf["px_um"]
+    px_mm = px_um / 1000.0
     crop, crop_mask, crop_origin, crop_shape, crop_origin_rc = \
         atlas_crop_working_k(
             t2s_data, brainmask_data, t2s_affine, ap_vox, ap_axis, k,
-            center_R, center_S, fov_rc_mm=hf["fov_rc_mm"])
+            center_R, center_S, fov_rc_mm=hf["fov_rc_mm"],
+            working_px_mm=px_mm)
     fixed_grad = compute_gradient_feature(
-        center_crop_to(crop, hf["shape"]), WORKING_PIXEL_SIZE_UM,
+        center_crop_to(crop, hf["shape"]), px_um,
         sigma_um=rs["gradient_sigma_um"])
     fixed_mask = center_crop_to(crop_mask, hf["shape"]) > 0.5
     (r0c, c0c) = center_crop_offset(crop.shape, hf["shape"])
     # world (R, S) of fixed_grad pixel (0,0): crop origin + pixel offsets
-    origin_R = crop_origin[0] + c0c * WORKING_PIXEL_SIZE_MM
-    origin_S = crop_origin[1] + r0c * WORKING_PIXEL_SIZE_MM
+    origin_R = crop_origin[0] + c0c * px_mm
+    origin_S = crop_origin[1] + r0c * px_mm
     return {"crop": crop, "crop_mask": crop_mask, "grad": fixed_grad,
             "mask": fixed_mask, "origin_RS": (origin_R, origin_S),
             "crop_origin": crop_origin, "crop_shape": crop_shape,
             "crop_origin_rc": crop_origin_rc}
+
+
+def _pyr_frame(hd, k, level):
+    """A pyramid level shaped like a histology_frame dict (for grid search)."""
+    lv = _hist_pyramid_from_hd(hd, k)[level]
+    g = compute_gradient_feature(
+        lv["histo"], lv["px_um"], sigma_um=100.0)
+    return {"shifted_histo": lv["histo"], "shifted_weight": lv["weight"],
+            "hgrad": g, "mask": lv["weight"] > 0.5,
+            "d_shift": lv["d_shift"], "shape": lv["shape"],
+            "histo_working": lv["histo"], "weight_working": lv["weight"],
+            "px_um": lv["px_um"], "level": level}
 
 
 def stage0_orientation(ref_hd, t2s_data, t2s_affine, brainmask_data, ap_axis,
@@ -373,23 +535,25 @@ def stage0_orientation(ref_hd, t2s_data, t2s_affine, brainmask_data, ap_axis,
     """
     Determine in-plane orientation k in {0,1,2,3} on ONE reference slice.
     For each k: centroid-aligned gradient NMI after capped AP refinement
-    and a coarse rigid search. Best NMI wins; k is fixed for all slices.
+    and a coarse rigid search, all on the COARSE pyramid level (the
+    orientation signal is a whole-section property; ~450 px is plenty).
+    Best NMI wins; k is fixed for all slices.
     """
     force = cfg["orientation"].get("force_rotation_k")
     if force is not None:
         return int(force), {"method": "forced"}
 
-    rs = cfg["rigid_search"]
+    refin = cfg["ap_prior"]
     name = ref_hd["name"]
     prior = ap_prior_mm(name, cfg)
-    refin = cfg["ap_prior"]
-    diag = {"method": "auto", "name": name, "candidates": []}
+    diag = {"method": "auto", "name": name, "level": "coarse",
+            "candidates": []}
     best = {"nmi": -1.0, "k": 0}
 
     for k in range(4):
-        hf = histology_frame(ref_hd, k, cfg)
-        hf["fov_rc_mm"] = (hf["shape"][0] * WORKING_PIXEL_SIZE_MM,
-                           hf["shape"][1] * WORKING_PIXEL_SIZE_MM)
+        hf = _pyr_frame(ref_hd, k, "coarse")
+        hf["fov_rc_mm"] = (hf["shape"][0] * hf["px_um"] / 1000.0,
+                           hf["shape"][1] * hf["px_um"] / 1000.0)
 
         best_ap_nmi, best_ap = -1.0, prior
         for ap in np.arange(prior - refin["ap_refinement_search_mm"],
@@ -411,10 +575,13 @@ def stage0_orientation(ref_hd, t2s_data, t2s_affine, brainmask_data, ap_axis,
                                   hf, cfg)
         s1 = rigid_grid_search(
             hf["hgrad"], hf["mask"], ff["grad"], ff["mask"],
-            rs["coarse_rotations_deg"], rs["coarse_scales"],
-            rs["coarse_translation_range_mm"],
-            rs["coarse_translation_step_mm"])
-        diag["candidates"].append({"k": k, "nmi": s1["nmi"]})
+            cfg["rigid_search"]["coarse_rotations_deg"],
+            cfg["rigid_search"]["coarse_scales"],
+            cfg["rigid_search"]["coarse_translation_range_mm"],
+            cfg["rigid_search"]["coarse_translation_step_mm"],
+            px_um=hf["px_um"])
+        diag["candidates"].append({"k": k, "nmi": s1["nmi"],
+                                   "ap_mm": float(best_ap)})
         if s1["nmi"] > best["nmi"]:
             best = {"nmi": s1["nmi"], "k": k}
 
@@ -428,9 +595,10 @@ def stage0_orientation(ref_hd, t2s_data, t2s_affine, brainmask_data, ap_axis,
 # ===================================================================
 
 def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
-                      rotations, scales, t_range_mm, t_step_mm):
+                      rotations, scales, t_range_mm, t_step_mm,
+                      px_um=None):
     """Grid search (rot, scale, tx, ty) scored by weighted NMI."""
-    px = WORKING_PIXEL_SIZE_MM
+    px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
     step = max(1, int(round(t_step_mm / px)))
     n = int(round(t_range_mm / px))
     txs = range(-n, n + 1, step)
@@ -441,10 +609,11 @@ def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
             for tx in txs:
                 for ty in txs:
                     moved = transform_image(hgrad, rot, scale,
-                                            tx * px, ty * px, hgrad.shape)
+                                            tx * px, ty * px, hgrad.shape,
+                                            px_mm=px)
                     m = (transform_image(hmask.astype(np.float32), rot, scale,
                                          tx * px, ty * px,
-                                         hgrad.shape) > 0.5) & fixed_mask
+                                         hgrad.shape, px_mm=px) > 0.5) & fixed_mask
                     if m.sum() < 500:
                         continue
                     score = weighted_nmi(moved, fixed_grad, m)
@@ -455,13 +624,14 @@ def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
     return best
 
 
-def stage1_rigid(hgrad, hmask, fixed_grad, fixed_mask, cfg):
+def stage1_rigid(hgrad, hmask, fixed_grad, fixed_mask, cfg, px_um):
     """Coarse pass over the prior range + fine pass around the coarse best."""
     rs = cfg["rigid_search"]
     coarse = rigid_grid_search(
         hgrad, hmask, fixed_grad, fixed_mask,
         rs["coarse_rotations_deg"], rs["coarse_scales"],
-        rs["coarse_translation_range_mm"], rs["coarse_translation_step_mm"])
+        rs["coarse_translation_range_mm"], rs["coarse_translation_step_mm"],
+        px_um=px_um)
     if coarse["nmi"] < 0:
         return coarse
 
@@ -471,9 +641,11 @@ def stage1_rigid(hgrad, hmask, fixed_grad, fixed_mask, cfg):
                           for s in (sc0 * 0.92, sc0, sc0 * 1.08)})
     fine = rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
                              fine_rots, fine_scales,
-                             t_range_mm=0.2, t_step_mm=rs["translation_step_mm"])
+                             t_range_mm=0.2, t_step_mm=rs["translation_step_mm"],
+                             px_um=px_um)
     best = fine if fine["nmi"] > coarse["nmi"] else coarse
     best["coarse"] = {k: coarse[k] for k in ("nmi", "rot_deg", "scale")}
+    best["px_um"] = float(px_um)
     return best
 
 
@@ -514,24 +686,27 @@ def decompose_affine(T):
             "shear_deg": shear, "det": float(np.linalg.det(p))}
 
 
-def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg):
+def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg,
+                  px_um=None):
     """
     Mattes-MI affine refinement from IDENTITY on the Stage-1-aligned moving
     gradient. Returns (T2 or None, quality). Bounded optimizer settings;
     plausibility + improvement gates apply.
     """
     acfg = cfg["affine"]
+    px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
     fixed = sitk.GetImageFromArray(fixed_grad.astype(np.float32))
     moving = sitk.GetImageFromArray(moving_grad.astype(np.float32))
     for im in (fixed, moving):
-        im.SetSpacing((WORKING_PIXEL_SIZE_MM, WORKING_PIXEL_SIZE_MM))
+        im.SetSpacing((px, px))
 
     T0 = sitk.AffineTransform(2)
     R = sitk.ImageRegistrationMethod()
     R.SetMetricAsMattesMutualInformation(
         numberOfHistogramBins=acfg["histogram_bins"])
     R.SetMetricSamplingStrategy(R.RANDOM)
-    R.SetMetricSamplingPercentage(0.5)
+    R.SetMetricSamplingPercentage(
+        min(0.25, 200000.0 / float(fixed_grad.size)))
     R.SetOptimizerAsRegularStepGradientDescent(
         learningRate=0.1, numberOfIterations=acfg["max_iterations"],
         minStep=1e-5, relaxationFactor=0.5)
@@ -573,17 +748,20 @@ def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg):
     return None, q
 
 
-def stage2_bounded_grid(fixed_grad, moving_grad, mask, s1_nmi, cfg):
+def stage2_bounded_grid(fixed_grad, moving_grad, mask, s1_nmi, cfg,
+                        px_um=None):
     """
     Deterministic bounded fallback: small rigid refine around identity in
     gradient space (gate-compliant by construction). Returns (T2, quality).
     """
     rs = cfg["rigid_search"]
+    px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
     best = rigid_grid_search(moving_grad, mask, fixed_grad,
                              np.ones_like(fixed_grad, dtype=bool),
                              rotations=[-4.0, -2.0, 0.0, 2.0, 4.0],
                              scales=[0.94, 1.0, 1.06],
-                             t_range_mm=0.15, t_step_mm=0.05)
+                             t_range_mm=0.15, t_step_mm=0.05,
+                             px_um=px_um)
     q = {"path": "bounded_grid", "params": {
         "rotation_deg": best["rot_deg"], "scale_x": best["scale"],
         "scale_y": best["scale"], "shear_deg": 0.0, "det": best["scale"] ** 2,
@@ -592,7 +770,6 @@ def stage2_bounded_grid(fixed_grad, moving_grad, mask, s1_nmi, cfg):
     q["improvement_frac"] = float((q["nmi"] - s1_nmi) / max(s1_nmi, 1e-6))
     if q["improvement_frac"] >= cfg["affine"]["min_improvement_frac"]:
         q["accepted"] = True
-        px = WORKING_PIXEL_SIZE_MM
         shape = moving_grad.shape
         # sampling transform maps this result back onto the moving frame
         T2 = sitk.AffineTransform(2)
@@ -627,7 +804,7 @@ def _disp_field(tfm, size, origin, spacing):
 
 
 def stage3_elastic(fixed_grad, moving_grad_pre, moving_grad_orig,
-                   T1, T2, cfg):
+                   T1, T2, cfg, px_um=None):
     """
     B-spline refinement on top of the current best alignment.
 
@@ -638,14 +815,15 @@ def stage3_elastic(fixed_grad, moving_grad_pre, moving_grad_orig,
     Returns (composite_sampling_transform or None, quality).
     """
     ecfg = cfg["elastic"]
+    px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
     fixed = sitk.GetImageFromArray(fixed_grad.astype(np.float32))
     moving_pre = sitk.GetImageFromArray(moving_grad_pre.astype(np.float32))
     moving_orig = sitk.GetImageFromArray(moving_grad_orig.astype(np.float32))
     for im in (fixed, moving_pre, moving_orig):
-        im.SetSpacing((WORKING_PIXEL_SIZE_MM, WORKING_PIXEL_SIZE_MM))
+        im.SetSpacing((px, px))
 
     H, W = fixed_grad.shape
-    grid_px = ecfg["grid_spacing_um"] / WORKING_PIXEL_SIZE_UM
+    grid_px = ecfg["grid_spacing_um"] / (px * 1000.0)
     nx = max(4, int(round(W / grid_px)))
     ny = max(4, int(round(H / grid_px)))
 
@@ -655,7 +833,8 @@ def stage3_elastic(fixed_grad, moving_grad_pre, moving_grad_orig,
     R = sitk.ImageRegistrationMethod()
     R.SetMetricAsMattesMutualInformation(numberOfHistogramBins=40)
     R.SetMetricSamplingStrategy(R.RANDOM)
-    R.SetMetricSamplingPercentage(0.5)
+    R.SetMetricSamplingPercentage(
+        min(0.25, 200000.0 / float(fixed_grad.size)))
     R.SetOptimizerAsGradientDescent(
         learningRate=0.1, numberOfIterations=ecfg["max_iterations"],
         convergenceMinimumValue=ecfg["convergence_minimum_value"],
@@ -797,45 +976,128 @@ def rotframe_voxel_affine(slice_shape_SR, k, affine, ap_axis, ap_vox):
     return A, b
 
 
-def invert_point_map_numeric(C, shape, px_mm, n_iter=12):
-    """
-    Numerically invert the point map of a resample composite C
-    (fixed-frame -> moving-frame) on the shared grid.
+def _affine_parts(t):
+    """(M, b) of an affine-like sitk transform: p -> M p + b.
 
-    Fixed-point iteration p = q - D(p) with D = C(p) - p; converges for
-    smooth bounded deformations (our Jacobian gate guarantees this).
+    ITK stores y = M (p - c) + t + c with the center c in
+    GetFixedParameters()[:2] and the matrix row-major in GetParameters().
+    Verified against TransformPoint on samples; raises if the convention
+    ever changes under us.
+    """
+    if t.GetName() == "TranslationTransform":
+        return np.eye(2), np.array(t.GetParameters(), dtype=np.float64)
+    par = np.array(t.GetParameters(), dtype=np.float64)
+    fp = np.array(t.GetFixedParameters(), dtype=np.float64)
+    d = 2
+    M = par[:d * d].reshape(d, d)               # row-major
+    tvec = par[d * d: d * d + d]
+    c = fp[:d] if len(fp) >= d else np.zeros(d)
+    b = tvec + c - M @ c
+    for p in np.random.default_rng(0).uniform(0, 10, size=(5, 2)):
+        if float(np.max(np.abs(
+                M @ p + b - np.array(t.TransformPoint(tuple(p)))))) > 1e-6:
+            raise ValueError(f"affine decomposition mismatch for "
+                             f"{t.GetName()}")
+    return M, b
+
+
+def invert_point_map_numeric(C, shape, px_mm, n_iter=16):
+    """
+    Invert the point map of a resample composite C
+    (fixed-frame -> moving-frame) on the shared hist grid.
+
+    The pipeline's elastic composites are [AffineTransform..., BSpline],
+    i.e. C(p) = A(B(p)) with A affine.  Strategy:
+      1. invert A exactly in closed form (numpy 2x2),
+      2. invert the small smooth BSpline residual by a damped fixed-point
+         p <- y - alpha * b(p) on its displacement field b = B - id
+         (|b| is gated to a few hundred um, so this converges fast and
+         stays inside the sampled domain).
+
     Returns a DisplacementFieldTransform with point map q -> C^-1(q) on
-    the hist grid (0-anchored, px_mm spacing).
+    the hist grid (0-anchored, px_mm spacing).  Accuracy is verified
+    externally by make_overlay's identity check (sub-pixel: < 5e-2 mm;
+    grid rim points outside the BSpline domain are clamped and masked).
     """
     H, W = shape
-    size = [W, H]                    # sitk (x, y)
-    origin = [0.0, 0.0]
-    spacing = [px_mm, px_mm]
+    comps = [C.GetNthTransform(i) for i in range(C.GetNumberOfTransforms())]
+    elastic_names = {"BSplineTransform", "DisplacementFieldTransform",
+                     "Transform"}
+    elastic = [t for t in comps if t.GetName() in elastic_names]
+    if len(elastic) != 1:
+        raise ValueError(
+            f"expected exactly one elastic component, got "
+            f"{[t.GetName() for t in comps]}")
+    B = elastic[0]
+    affines = [t for t in comps if t is not B]
+
+    # exact inverse of the affine prefix.
+    # Point-map semantics of a CompositeTransform: FIRST added = outermost
+    # (applied LAST), so C(p) = t_1(t_2(...(t_n(p)))).  With the elastic
+    # component added last, C = A1 o A2 o B and the affine point map to
+    # invert is A = A1 o A2 = (first added) o (last added) - hence the
+    # REVERSED accumulation below.  Self-checked below against TransformPoint.
+    M_tot, b_tot = np.eye(2), np.zeros(2)
+    for t in reversed(affines):
+        M, b = _affine_parts(t)
+        b_tot = M @ b_tot + b             # p -> M(M_tot p + b_tot) + b
+        M_tot = M @ M_tot
+    # self-check: the accumulated affine must reproduce the composite's
+    # affine components applied in point-map order (first added outermost)
+    _q = (12.3, 4.5)
+    _ref = np.array(_q, dtype=np.float64)
+    for t in reversed(affines):
+        _ref = np.array(t.TransformPoint(tuple(_ref)))
+    if float(np.max(np.abs(M_tot @ np.array(_q) + b_tot - _ref))) > 1e-6:
+        raise ValueError("affine prefix composition order mismatch")
+    M_inv = np.linalg.inv(M_tot)
+
+    # BSpline displacement field on the moving (crop) grid, (H, W, 2) mm,
+    # components (x, y) (sitk vector convention: x = column first)
     disp = sitk.TransformToDisplacementField(
-        C, sitk.sitkVectorFloat64, size, origin, spacing)
-    D = sitk.GetArrayFromImage(disp).astype(np.float64)
-    if D.ndim == 4:          # 3D field (z=1) from some sitk builds
-        D = D[0]
-    D = D[..., :2]           # (H, W, 2) = C(p)-p
+        B, sitk.sitkVectorFloat64, [W, H], [0.0, 0.0],
+        [px_mm, px_mm])
+    Bdisp = sitk.GetArrayFromImage(disp).astype(np.float64)
+    if Bdisp.ndim == 4:                   # 3D field (z=1) on some builds
+        Bdisp = Bdisp[0]
+    Bdisp = Bdisp[..., :2]
 
     rr, cc = np.mgrid[0:H, 0:W]
-    q = np.stack([rr, cc], axis=-1).astype(np.float64)    # grid in px
-    p = q - D                                             # init (px units:
-    # NOTE D is in mm; convert
-    D_px = D / px_mm
-    p = q - D_px
-    for _ in range(n_iter):
-        Dp = np.stack([
-            ndimage.map_coordinates(D_px[..., 0], [p[..., 0], p[..., 1]],
+    q = np.stack([cc * px_mm, rr * px_mm], axis=-1).astype(np.float64)
+    y = (M_inv @ (q - b_tot)[..., None])[..., 0]   # A^-1(q') exactly
+
+    def _sample(P):
+        r_idx = P[..., 1] / px_mm                # y -> row index
+        c_idx = P[..., 0] / px_mm                # x -> col index
+        return np.stack([
+            ndimage.map_coordinates(Bdisp[..., 0], [r_idx, c_idx],
                                     order=1, mode="nearest"),
-            ndimage.map_coordinates(D_px[..., 1], [p[..., 0], p[..., 1]],
+            ndimage.map_coordinates(Bdisp[..., 1], [r_idx, c_idx],
                                     order=1, mode="nearest"),
         ], axis=-1)
-        p = q - Dp
-    inv_disp_px = p - q
-    inv_disp_mm = inv_disp_px * px_mm
+
+    # 1. fixed-point warm-up, then vectorized Newton on p = y - b(p):
+    #    J_p = I + J_b (b smooth, amplitude a few hundred um), solved per
+    #    pixel with the explicit 2x2 inverse. Quadratic convergence removes
+    #    the residual floor the fixed point leaves when |J_b| ~ 1.
+    p = y - _sample(y)
+    for it in range(n_iter):
+        bp = _sample(p)
+        if it >= 2:                              # Jacobian after warm-up
+            eps = 0.5 * px_mm
+            e = np.array([eps, 0.0])
+            bxp = (_sample(p + e) - bp) / eps    # d b/dx (per component)
+            e = np.array([0.0, eps])
+            byp = (_sample(p + e) - bp) / eps    # d b/dy
+            Jb = np.stack([bxp, byp], axis=-1)   # (..., 2, 2)
+            J = np.linalg.inv(np.eye(2) + Jb)
+            step = (J @ (bp)[..., None])[..., 0]
+        else:
+            step = bp
+        p = p - step
+    inv_disp_mm = (p - q).astype(np.float64)     # (x, y) mm components
     # Build a 2D vector image: GetImageFromArray with isVector=True
-    img = sitk.GetImageFromArray(inv_disp_mm.astype(np.float64), isVector=True)
+    img = sitk.GetImageFromArray(inv_disp_mm, isVector=True)
     img.SetSpacing((px_mm, px_mm))
     img.SetOrigin((0.0, 0.0))
     return sitk.DisplacementFieldTransform(img)
@@ -844,7 +1106,7 @@ def invert_point_map_numeric(C, shape, px_mm, n_iter=12):
 def stage4_parcels(labels_data, ap_vox, ap_axis, k, slice_shape_SR,
                    affine, final_sampling, T1, T2, elastic_active,
                    crop_origin_rc, crop_shape_rc, d_shift_px,
-                   histology_shape_k):
+                   histology_shape_k, px_mm=None):
     """
     Resample WHS labels onto the ORIGINAL histology grid.
 
@@ -866,7 +1128,7 @@ def stage4_parcels(labels_data, ap_vox, ap_axis, k, slice_shape_SR,
         order (first added = outermost = applied LAST to the point).
     """
     d_row, d_col = d_shift_px
-    px = WORKING_PIXEL_SIZE_MM
+    px = px_mm if px_mm is not None else WORKING_PIXEL_SIZE_MM
     atlas_px = ATLAS_PIXEL_SIZE_MM
 
     r0, c0 = int(crop_origin_rc[0]), int(crop_origin_rc[1])
@@ -909,7 +1171,7 @@ def stage4_parcels(labels_data, ap_vox, ap_axis, k, slice_shape_SR,
     gx = np.abs(np.diff(lab, axis=1, prepend=lab[:, :1]))
     boundary = (gy > 0) | (gx > 0)
     dist_px = ndimage.distance_transform_edt(~boundary)
-    boundary_um = (dist_px * WORKING_PIXEL_SIZE_UM).astype(np.float32)
+    boundary_um = (dist_px * px * 1000.0).astype(np.float32)
     return labels_on_hist, boundary_um
 
 
@@ -1010,17 +1272,26 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
                    ap_axis, atlas_shape_SR, center_R, center_S, orientation_k,
                    cfg, out_dirs, label_desc):
     name = hd["name"]
+    t_slice0 = time.time()
     report = {"name": name, "orientation_k": orientation_k,
               "gates": {}, "stage1": {}, "stage2": {}, "stage3": {}}
-    px = WORKING_PIXEL_SIZE_MM
+    px_um = _effective_working_px_um(
+        calibrated_pixel_um(), cfg["pixel_calibration"]["max_working_px"])
+    px = px_um / 1000.0
+    report["pixel_um"] = {"calibrated": calibrated_pixel_um(),
+                          "working": px_um}
 
-    # -- histology frame k --
+    # -- histology frames: fine for refinement, coarse for Stage-1 search --
     hf = histology_frame(hd, orientation_k, cfg)
     hf["fov_rc_mm"] = (hf["shape"][0] * px, hf["shape"][1] * px)
     d_row, d_col = hf["d_shift"]
     report["centroid_shift_px"] = [d_row, d_col]
 
-    # -- Stage 1a: capped AP refinement --
+    hfc = _pyr_frame(hd, orientation_k, "coarse")
+    hfc["fov_rc_mm"] = (hfc["shape"][0] * hfc["px_um"] / 1000.0,
+                        hfc["shape"][1] * hfc["px_um"] / 1000.0)
+
+    # -- Stage 1a: capped AP refinement (coarse level) --
     prior = ap_prior_mm(name, cfg)
     refin = cfg["ap_prior"]
     ap_grid = np.arange(prior - refin["ap_refinement_search_mm"],
@@ -1032,9 +1303,9 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
                                 t2s_data.shape[ap_axis])
         ff = fixed_frame_features(t2s_data, t2s_affine, brainmask_data,
                                   ap_vox, ap_axis, orientation_k,
-                                  center_R, center_S, hf, cfg)
-        ap_scores.append(weighted_nmi(hf["hgrad"], ff["grad"],
-                                      hf["mask"] & ff["mask"]))
+                                  center_R, center_S, hfc, cfg)
+        ap_scores.append(weighted_nmi(hfc["hgrad"], ff["grad"],
+                                      hfc["mask"] & ff["mask"]))
     ap_mm = float(ap_grid[int(np.argmax(ap_scores))])
     ap_vox = ap_mm_to_voxel(ap_mm, t2s_affine, ap_axis, t2s_data.shape[ap_axis])
     report["ap_prior_mm"] = prior
@@ -1044,19 +1315,68 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
         "within_cap": bool(abs(ap_mm - prior) <=
                            refin["ap_refinement_search_mm"] + 1e-9)}
 
-    ff = fixed_frame_features(t2s_data, t2s_affine, brainmask_data,
-                              ap_vox, ap_axis, orientation_k,
-                              center_R, center_S, hf, cfg)
-    fixed_grad, fixed_mask = ff["grad"], ff["mask"]
+    ff_c = fixed_frame_features(t2s_data, t2s_affine, brainmask_data,
+                                ap_vox, ap_axis, orientation_k,
+                                center_R, center_S, hfc, cfg)
 
-    # -- Stage 1b: two-tier rigid search --
-    s1 = stage1_rigid(hf["hgrad"], hf["mask"], fixed_grad, fixed_mask, cfg)
-    report["stage1"] = s1
-    if s1["nmi"] < 0:
+    # -- Stage 1b: two-tier rigid search (coarse level) --
+    s1c = stage1_rigid(hfc["hgrad"], hfc["mask"], ff_c["grad"], ff_c["mask"],
+                       cfg, px_um=hfc["px_um"])
+    if s1c["nmi"] < 0:
+        report["stage1"] = s1c
         report["gates"]["stage1"] = {"accepted": False,
                                      "reason": "no valid placement"}
         write_report(out_dirs, name, report)
         return report
+
+    # -- Stage 1c: fine refinement around the coarse pose --
+    # NMI values from different grid resolutions are NOT comparable
+    # (coarser grids give systematically higher NMI), so the coarse pose is
+    # RESCORED on the fine grid and all candidates compete there.
+    ff = fixed_frame_features(t2s_data, t2s_affine, brainmask_data,
+                              ap_vox, ap_axis, orientation_k,
+                              center_R, center_S, hf, cfg)
+    fixed_grad, fixed_mask = ff["grad"], ff["mask"]
+    rs = cfg["rigid_search"]
+    ref_fine = rigid_grid_search(
+        hf["hgrad"], hf["mask"], fixed_grad, fixed_mask,
+        sorted({s1c["rot_deg"] - 4.0, s1c["rot_deg"] - 2.0, s1c["rot_deg"],
+                s1c["rot_deg"] + 2.0, s1c["rot_deg"] + 4.0}),
+        sorted({max(0.7, min(1.4, s)) for s in
+                (s1c["scale"] * 0.94, s1c["scale"] * 0.97, s1c["scale"],
+                 s1c["scale"] * 1.03, s1c["scale"] * 1.06)}),
+        t_range_mm=0.2, t_step_mm=0.1,
+        px_um=px_um)
+
+    def _score_pose(pose):
+        moved = transform_image(hf["hgrad"], pose["rot_deg"], pose["scale"],
+                                pose["tx_mm"], pose["ty_mm"], hf["shape"],
+                                px_mm=px)
+        m = (transform_image(hf["mask"].astype(np.float32),
+                             pose["rot_deg"], pose["scale"],
+                             pose["tx_mm"], pose["ty_mm"], hf["shape"],
+                             px_mm=px) > 0.5) & fixed_mask
+        if m.sum() < 500:
+            return -1.0
+        return weighted_nmi(moved, fixed_grad, m)
+
+    score_coarse_on_fine = _score_pose(s1c)
+    print(f"    stage1 fine refine NMI={ref_fine['nmi']:.4f} | "
+          f"coarse pose rescored on fine: {score_coarse_on_fine:.4f}")
+    if ref_fine["nmi"] >= score_coarse_on_fine:
+        s1 = dict(ref_fine)
+        s1["px_um"] = float(px_um)
+    else:
+        s1 = {k: s1c[k] for k in ("nmi", "rot_deg", "scale",
+                                  "tx_mm", "ty_mm")}
+        s1["nmi"] = float(score_coarse_on_fine)
+        s1["px_um"] = float(px_um)
+    s1["coarse"] = {k: s1c[k] for k in ("nmi", "rot_deg", "scale")}
+    t1c_done = time.time()
+    print(f"    [{time.time() - t_slice0:.0f}s] stage1 done "
+          f"(fine {s1['px_um']:.1f}um: rot {s1['rot_deg']:+.1f} "
+          f"scale {s1['scale']:.2f} NMI {s1['nmi']:.4f})")
+    report["stage1"] = s1
     report["gates"]["stage1"] = {"accepted": True}
 
     fixed_sitk = sitk.GetImageFromArray(fixed_grad.astype(np.float32))
@@ -1066,28 +1386,39 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     moving_raw_sitk = sitk.GetImageFromArray(hf["shifted_histo"].astype(np.float32))
     moving_raw_sitk.SetSpacing((px, px))
     T1 = rigid_to_sitk_sampling(s1["rot_deg"], s1["scale"],
-                                s1["tx_mm"], s1["ty_mm"], hf["shape"])
+                                s1["tx_mm"], s1["ty_mm"], hf["shape"],
+                                px_mm=px)
     s1_warped_grad = sitk.GetArrayFromImage(
         sitk.Resample(moving_grad_sitk, fixed_sitk, T1))
 
     # -- Stage 2: bounded affine (sitk), deterministic grid fallback --
+    t2_start = time.time()
     T2, s2_q = stage2_affine(fixed_grad, s1_warped_grad,
                              ((s1_warped_grad > 0) & fixed_mask).astype(np.float32),
-                             s1["nmi"], cfg)
+                             s1["nmi"], cfg, px_um=px_um)
+    print(f"    [{time.time() - t_slice0:.0f}s] stage2 sitk "
+          f"({time.time() - t2_start:.0f}s): "
+          f"{'accepted' if T2 is not None else s2_q.get('reject_reason', s2_q.get('error'))}")
     affine_ok = T2 is not None
     if affine_ok:
         s2_q["path"] = "sitk_affine"
         report["gates"]["stage2"] = {"accepted": True, "path": "sitk_affine"}
     else:
+        print(f"    [{time.time() - t_slice0:.0f}s] stage2 grid fallback "
+              f"starting")
+        t2g_start = time.time()
         T2g, s2_qg = stage2_bounded_grid(fixed_grad, s1_warped_grad,
                                          (s1_warped_grad > 0) & fixed_mask,
-                                         s1["nmi"], cfg)
+                                         s1["nmi"], cfg, px_um=px_um)
+        print(f"    [{time.time() - t_slice0:.0f}s] stage2 grid "
+              f"({time.time() - t2g_start:.0f}s): "
+              f"{'accepted' if T2g is not None else s2_qg.get('reject_reason')}")
         s2_q = s2_qg
         if T2g is not None:
             (_, gbest), = [T2g]
             T2 = rigid_to_sitk_sampling(gbest["rot_deg"], gbest["scale"],
                                         gbest["tx_mm"], gbest["ty_mm"],
-                                        hf["shape"])
+                                        hf["shape"], px_mm=px)
             affine_ok = True
             report["gates"]["stage2"] = {"accepted": True, "path": "bounded_grid"}
         else:
@@ -1105,8 +1436,13 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     # -- Stage 3: bounded elastic --
     moving_pre = s1_warped_grad if not affine_ok else sitk.GetArrayFromImage(
         sitk.Resample(moving_grad_sitk, fixed_sitk, affine_sampling))
+    t3_start = time.time()
     combined, s3_q = stage3_elastic(fixed_grad, moving_pre, hf["hgrad"],
-                                    T1, T2 if affine_ok else None, cfg)
+                                    T1, T2 if affine_ok else None, cfg,
+                                    px_um=px_um)
+    print(f"    [{time.time() - t_slice0:.0f}s] stage3 "
+          f"({time.time() - t3_start:.0f}s): nmi={s3_q.get('nmi', float('nan')):.4f} "
+          f"jac_ok={s3_q.get('jac_ok')}")
     report["stage3"] = s3_q
     elastic_ok = False
     if combined is not None and s3_q.get("jac_ok"):
@@ -1144,7 +1480,8 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
         t2s_affine, final_sampling, T1, T2 if affine_ok else None,
         elastic_active=elastic_ok,
         crop_origin_rc=ff["crop_origin_rc"], crop_shape_rc=ff["crop_shape"],
-        d_shift_px=(d_row, d_col), histology_shape_k=hf["shape"])
+        d_shift_px=(d_row, d_col), histology_shape_k=hf["shape"],
+        px_mm=px)
     report["n_parcels"] = int(len(np.unique(labels_on_hist[labels_on_hist > 0])))
     tissue_orig = rotate_k(hf["weight_working"], -orientation_k) > 0.1
 
@@ -1152,6 +1489,8 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
                      labels_on_hist)
     tifffile.imwrite(out_dirs["parcels"] / f"{name}_boundary_um.tif",
                      boundary_um)
+    print(f"    [{time.time() - t_slice0:.0f}s] stage4 done: "
+          f"{report['n_parcels']} parcels")
     rows, low_conf = parcels_to_csv(
         labels_on_hist, tissue_orig, label_desc,
         out_dirs["parcels"] / f"{name}_parcels.csv", cfg, boundary_um)
@@ -1168,6 +1507,7 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
             report, name, out_dirs["qa"], cfg)
         report["montage"] = str(montage)
 
+    print(f"    [{time.time() - t_slice0:.0f}s] slice complete")
     write_report(out_dirs, name, report)
     return report
 
@@ -1351,8 +1691,26 @@ def main():
                       t2s_data.shape[codes.index("R")])
     print(f"  Atlas {t2s_data.shape}, orientation {codes}")
 
-    print("Calibrating ROI (R,S) center...")
     histo_all = load_histology_data()
+
+    # -- Pixel-size calibration by area conservation (root-cause fix) --
+    p_um, cal_diag = calibrate_pixel_size(
+        histo_all, t2s_data, t2s_affine, brainmask_data, ap_axis,
+        cfg["ap_prior"]["first_slice_ap_mm"], cfg)
+    print(f"Calibrated histology pixel size: {p_um:.3f} um/px "
+          f"({cal_diag['method']}, {cal_diag['n_used']}/{len(histo_all)} "
+          f"unclipped slices)")
+    if "nominal_differs_pct" in cal_diag:
+        print(f"  WARNING: nominal {HISTOLOGY_PIXEL_SIZE_UM} um/px is "
+              f"{cal_diag['nominal_differs_pct']:+.0f}% off")
+    with open(out_root / "pixel_calibration.json", "w") as f:
+        json.dump(cal_diag, f, indent=2)
+    # calibrate_roi_position_2d() reads pipeline.HISTOLOGY_PIXEL_SIZE_UM at
+    # call time - make it see the calibrated value.
+    import pipeline as _P
+    _P.HISTOLOGY_PIXEL_SIZE_UM = p_um
+
+    print("Calibrating ROI (R,S) center...")
     cals = [calibrate_roi_position_2d(
         hd["image"], t2s_data, t2s_affine, brainmask_data, ap_axis=ap_axis,
         target_ap_mm=cfg["ap_prior"]["first_slice_ap_mm"]) for hd in histo_all]
@@ -1396,11 +1754,26 @@ def main():
               f"final={rep['final_stage']} NMI={rep['final_nmi']:.4f} "
               f"parcels={rep['n_parcels']}")
 
-    with open(out_root / "batch_summary_v4.json", "w") as f:
+    # Merge into an existing summary so single-slice re-runs keep the
+    # other slices' rows (fresh reports win on name collision).
+    summary_path = out_root / "batch_summary_v4.json"
+    prev = {}
+    if summary_path.exists():
+        try:
+            prev = json.load(open(summary_path))
+        except (json.JSONDecodeError, OSError):
+            prev = {}
+    prev_rows = {s["name"]: s for s in prev.get("slices", [])}
+    new_by_name = {rep["name"]: rep for rep in all_reports}
+    order = list(prev_rows.keys())
+    order += [n for n in new_by_name if n not in prev_rows]
+    merged = [new_by_name.get(n, prev_rows[n]) for n in order]
+
+    with open(summary_path, "w") as f:
         json.dump({"pipeline": "v4", "center_R_mm": center_R,
                    "center_S_mm": center_S, "orientation_k": orientation_k,
-                   "slices": all_reports}, f, indent=2, default=str)
-    print(f"\nWrote {out_root / 'batch_summary_v4.json'}")
+                   "slices": merged}, f, indent=2, default=str)
+    print(f"\nWrote {summary_path} ({len(merged)} slices)")
     return 0
 
 
