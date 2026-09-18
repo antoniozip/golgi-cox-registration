@@ -122,12 +122,14 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
         =>  p_um = 1000 * atlas_px * sqrt(n_atlas / n_histo)
 
     Robustness:
-      - sections clipped by the camera FOV (mask touching the frame edge)
-        are EXCLUDED from the median - their area is a lower bound and
-        would bias the pixel size upward;
-      - a sanity window around the nominal value catches pathological
-        masks; if nothing valid survives, fall back to the nominal value
-        (and say so in the diagnostics).
+      - sections clipped by the camera FOV contribute their ELLIPSE-COMPLETED
+        area (slice_detection reports area_ellipse_px), which estimates the
+        full-section area the atlas brainmask corresponds to; clipped
+        sections without a usable completion are EXCLUDED;
+      - unclipped sections contribute their measured area;
+      - a sanity window catches pathological masks; if nothing valid
+        survives, fall back to the nominal value (and say so in the
+        diagnostics).
 
     Returns (p_um, diagnostics_dict).
     """
@@ -149,12 +151,29 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
         m = hd["weight"] > 0.1
         A = int(m.sum())
         H, W = m.shape
-        clipped = bool(m[0, :].any() or m[-1, :].any() or
-                       m[:, 0].any() or m[:, -1].any())
-        p = 1000.0 * atlas_px * np.sqrt(n_atlas / A)
+        if "clipped_sides" in hd:
+            # robust criterion from slice_detection (band-span based; the
+            # scan-edge artifact line was already removed there)
+            clipped = any(hd["clipped_sides"].values())
+        else:
+            clipped = bool(m[0, :].any() or m[-1, :].any() or
+                           m[:, 0].any() or m[:, -1].any())
+        A_ell = hd.get("area_ellipse_px")
+        if clipped and A_ell:
+            A_eff, src = float(A_ell), "ellipse_completion"
+        elif clipped:
+            A_eff, src = None, "clipped_no_completion"
+        else:
+            A_eff, src = float(A), "measured"
+        if A_eff is not None:
+            p = 1000.0 * atlas_px * np.sqrt(n_atlas / A_eff)
+        else:
+            p = None
         entry = {"name": hd["name"], "mask_px": A, "clipped": clipped,
-                 "p_um": float(p), "used": False}
-        if not clipped and (1e-9 + pcfg["min_p_um"]) <= p <= pcfg["max_p_um"]:
+                 "area_used": A_eff, "area_source": src,
+                 "p_um": None if p is None else float(p), "used": False}
+        if (p is not None and
+                (1e-9 + pcfg["min_p_um"]) <= p <= pcfg["max_p_um"]):
             entry["used"] = True
             used.append(p)
         per_slice.append(entry)
@@ -429,6 +448,37 @@ def ap_prior_mm(slice_name, cfg):
 def ap_mm_to_voxel(ap_mm, affine, ap_axis, n_slices):
     v = int(round((ap_mm - affine[ap_axis, 3]) / affine[ap_axis, ap_axis]))
     return max(0, min(n_slices - 1, v))
+
+
+def apply_mask_source(histo_all, cfg=None):
+    """Swap in improved tissue masks (masks_v2/, from slice_detection.py)
+    when cfg mask_source.mode == 'v2'; per-slice fallback to the v1 mask
+    if the v2 file is missing. Weights are rebuilt as the mask itself so
+    that every downstream 'weight > 0.5' consumer sees the v2 contour."""
+    cfg = cfg or load_config()
+    ms = cfg.get("mask_source") or {}
+    if ms.get("mode", "v1") != "v2":
+        return histo_all
+    v2_dir = PROJECT_ROOT / ms.get("v2_dir", "masks_v2")
+    summary_p = v2_dir / "detection_summary.json"
+    det_summary = json.load(open(summary_p)) if summary_p.exists() else {}
+    n_swapped = 0
+    for hd in histo_all:
+        p = v2_dir / f"{hd['name']}_mask.tif"
+        if p.exists():
+            m2 = tifffile.imread(str(p)) > 0
+            if m2.shape == hd["image"].shape:
+                hd["mask"] = m2
+                hd["weight"] = m2.astype(np.float32)
+                cs = det_summary.get(hd["name"], {}).get("clipped_sides")
+                if cs is not None:
+                    hd["clipped_sides"] = cs
+                ae = det_summary.get(hd["name"], {}).get("area_ellipse_px")
+                if ae:
+                    hd["area_ellipse_px"] = ae
+                n_swapped += 1
+    print(f"Mask source v2: {n_swapped}/{len(histo_all)} slices from {v2_dir}")
+    return histo_all
 
 
 def _hist_pyramid_from_hd(hd, k):
@@ -1372,6 +1422,35 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
         s1["nmi"] = float(score_coarse_on_fine)
         s1["px_um"] = float(px_um)
     s1["coarse"] = {k: s1c[k] for k in ("nmi", "rot_deg", "scale")}
+
+    # -- Stage 1d: area-driven scale anchor --
+    # The area-conservation ratio (atlas brainmask pixels vs histology
+    # tissue pixels, both in the fine working frame) is a direct geometric
+    # scale estimate.  The gradient NMI signal for SCALE is weak at working
+    # resolution and can texture-lock onto magnified speckle (observed:
+    # scale running to the grid ceiling at 1.32 while geometry says 0.94),
+    # so the accepted pose is FORCED into a band around the geometric
+    # estimate; rotation and translation still come from the NMI search.
+    n_fixed = int(fixed_mask.sum())
+    n_hist = int(hf["mask"].sum())
+    s_area = float(np.sqrt(n_fixed / max(n_hist, 1)))
+    band_lo, band_hi = 0.88 * s_area, 1.12 * s_area
+    s1["area_scale_candidate"] = s_area
+    if not (band_lo <= s1["scale"] <= band_hi):
+        anchor_scales = sorted({round(s, 4) for s in
+                                (band_lo, s_area, band_hi)
+                                if 0.7 <= s <= 1.4})
+        anchored = rigid_grid_search(
+            hf["hgrad"], hf["mask"], fixed_grad, fixed_mask,
+            sorted({s1["rot_deg"] - 4.0, s1["rot_deg"], s1["rot_deg"] + 4.0}),
+            anchor_scales,
+            t_range_mm=0.5, t_step_mm=0.1, px_um=px_um)
+        print(f"    stage1 scale anchor: NMI pose scale {s1['scale']:.3f} "
+              f"outside geometric band [{band_lo:.3f}, {band_hi:.3f}] "
+              f"-> re-search in band (NMI {anchored['nmi']:.4f})")
+        s1 = dict(anchored)
+        s1["px_um"] = float(px_um)
+        s1["scale_anchored"] = True
     t1c_done = time.time()
     print(f"    [{time.time() - t_slice0:.0f}s] stage1 done "
           f"(fine {s1['px_um']:.1f}um: rot {s1['rot_deg']:+.1f} "
@@ -1691,7 +1770,7 @@ def main():
                       t2s_data.shape[codes.index("R")])
     print(f"  Atlas {t2s_data.shape}, orientation {codes}")
 
-    histo_all = load_histology_data()
+    histo_all = apply_mask_source(load_histology_data(), cfg)
 
     # -- Pixel-size calibration by area conservation (root-cause fix) --
     p_um, cal_diag = calibrate_pixel_size(
@@ -1699,7 +1778,7 @@ def main():
         cfg["ap_prior"]["first_slice_ap_mm"], cfg)
     print(f"Calibrated histology pixel size: {p_um:.3f} um/px "
           f"({cal_diag['method']}, {cal_diag['n_used']}/{len(histo_all)} "
-          f"unclipped slices)")
+          f"valid slices)")
     if "nominal_differs_pct" in cal_diag:
         print(f"  WARNING: nominal {HISTOLOGY_PIXEL_SIZE_UM} um/px is "
               f"{cal_diag['nominal_differs_pct']:+.0f}% off")

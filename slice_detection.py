@@ -1,0 +1,470 @@
+#!/usr/bin/env python3
+"""Slice/tissue contour detection for Golgi-Cox histology scans (v3).
+
+Redesign after visual QA of v2: the scan background around the section is
+BRIGHT mountant plus saturated hair/edge bands, and the scanner produces
+large BLACKOUT (zero-value) dropout fields at tile edges and frame corners.
+v2's ">0 + morphology" mask therefore swallowed ~20% of featureless bright
+margin, while real tissue beyond thin dropout gaps was left out.
+
+v3 principle: classification by ONE adaptive brightness cut, geometry does
+the rest.
+
+  C1  Bright cut from the nonzero histogram: tissue mode -> deepest valley
+      before the bright/margin peaks.  Tissue class = img < bright_cut.
+      This EXCLUDES the bright mountant margin and saturated edge bands, and
+      INCLUDES blackout dropout (zero < cut), so dropout fields inside the
+      section are treated as tissue-candidate and repaired by morphology,
+      never as holes.
+  C2  Component policy: keep the main object; keep frame-touching components
+      only if they contain real signal (nonzero fraction >= 0.3) and are big
+      enough (clipped tissue pieces); everything else - pure-blackout corner
+      fields, dust in the margin - is dropped.
+  C3  Closing applied to the union first (re-bridges sections split by
+      saturated midline vessels), then the dropped dropout fields are
+      subtracted again so closing can never annex them; per-component
+      closing afterwards smooths each part independently.
+  C4  Holes: everything enclosed after the above is tissue (vessels appear
+      as bright holes; tears are scanner-zero = tissue class by C1).
+  C5  Frame-edge artifact lines are cleared; genuinely clipped sides are
+      reported via a contiguous band-span test (used downstream to exclude
+      clipped sections from the pixel-size calibration).
+
+Outputs (masks_v2/): <slice>_mask.tif (uint8 0/255), <slice>_contour.json,
+<slice>_detect_qa.png, detection_summary.json.
+
+CLI:
+  python slice_detection.py            # process all slices in slices/
+  python slice_detection.py s000 ...   # only slices whose stem contains arg
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import tifffile
+import cv2
+from scipy import ndimage
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from skimage import morphology
+from skimage import measure
+
+ROOT = Path(__file__).resolve().parent
+SLICES_DIR = ROOT / "slices"
+OUT_DIR = ROOT / "masks_v2"
+QA_DIR = OUT_DIR / "qa"
+
+# ----------------------------- parameters ---------------------------------
+P = dict(
+    # C1 bright cut
+    hist_bins=512,
+    hist_top_pct=99.5,          # histogram range top percentile of nonzero
+    bright_peak_min_frac=0.15,  # bright peak must be >= 15% of tissue-mode height
+    valley_fallback_factor=1.8, # bright_cut = tissue_mode * this if no valley found
+    # C1b speckled bright-rim annexation
+    dark_speckle_frac=0.35,     # 'dark' = below this fraction of the tissue mode
+    speckle_sigma_px=6,         # speckle-density smoothing (~38 um)
+    speckle_thr=0.03,           # min dark-pixel density for bright-band annexation
+    sat_window=0.94,            # annex window top = this * saturation peak center
+    # C2 component policy
+    min_fragment_frac=0.01,     # detached signal components >= 1% of main are kept
+    frame_nonzero_frac=0.30,    # frame-touching comps need this nonzero fraction
+    # C3 morphology
+    close_union_px=30,          # union closing: bridges vessel-split hemispheres,
+                                # smooths blackout steps (~190 um)
+    open_px=6,                  # opening: dust specks
+    close_polish_px=12,         # per-component polish closing
+    frame_clear_px=2,           # scanner edge-artifact lines
+)
+
+
+# ------------------------------ helpers -----------------------------------
+def find_bright_cut(img):
+    """Adaptive brightness thresholds separating tissue from bright margin.
+
+    The nonzero histogram is multi-modal: tissue mode (~12.6k), a brightened
+    section-edge band (~24.7k, still carries neurons), and the saturated
+    featureless mountant margin (~26.6k).
+
+    Returns (bright_cut, sat_center, tissue_mode):
+      bright_cut : deepest smoothed-histogram valley between the tissue mode
+                   and the strongest bright peak - everything below is tissue
+                   class (blackout dropout included, bright margin excluded);
+      sat_center : center of the strongest high peak (saturated margin), used
+                   to bound the speckled bright-rim annexation; None if no
+                   bright peak exists.
+    """
+    nz = img[img > 0]
+    if nz.size == 0:
+        return np.inf, None, 0.0
+    top = np.percentile(nz, P["hist_top_pct"])
+    hist, edges = np.histogram(nz, bins=P["hist_bins"], range=(0, top))
+    k = np.array([1.0, 2, 3, 2, 1])
+    k /= k.sum()
+    sm = np.convolve(hist, k, mode="same")
+    centers = 0.5 * (edges[:-1] + edges[1:])
+
+    t_mode = int(np.argmax(sm))
+    # the saturation peak can outweigh the tissue mode -> restrict the
+    # tissue-mode search to the low-intensity mass (below the 60th pct of
+    # nonzero values, which always lies inside the tissue mode for these
+    # scans)
+    p60 = float(np.percentile(nz, 60))
+    low_sel = centers <= p60
+    if low_sel.any():
+        t_mode = int(np.argmax(np.where(low_sel, sm, -1.0)))
+    # strong local maxima above the tissue mode
+    height_min = P["bright_peak_min_frac"] * sm[t_mode]
+    peaks = [j for j in range(1, len(sm) - 1)
+             if sm[j] >= sm[j - 1] and sm[j] >= sm[j + 1]
+             and centers[j] > centers[t_mode] + 0.25 * centers[t_mode]
+             and sm[j] >= height_min]
+    sat_center = None
+    if peaks:
+        j_bright = max(peaks, key=lambda j: sm[j])
+        sat_center = float(centers[j_bright])
+        lo, hi = sorted((t_mode, j_bright))
+        seg = sm[lo + 2:hi - 1] if hi - lo > 5 else sm[lo:hi + 1]
+        j_valley = lo + 2 + int(np.argmin(seg)) if hi - lo > 5 else lo + int(np.argmin(seg))
+        cut = float(centers[j_valley])
+        method = "valley"
+    else:
+        cut = float(centers[t_mode] * P["valley_fallback_factor"])
+        method = "fallback_mode_mult"
+    return cut, sat_center, float(centers[t_mode])
+
+
+def _longest_true_run(v):
+    best = cur = 0
+    for x in v:
+        cur = cur + 1 if x else 0
+        best = max(best, cur)
+    return best
+
+
+def clipped_sides(m, img, t_mode, sat_lo, band_px=6, min_span_frac=0.05,
+                  mid_frac_min=0.20):
+    """Which frame sides does the tissue genuinely run into?
+
+    A side counts as clipped only when the mask is present within `band_px`
+    of that side over a long contiguous span AND the contact carries real
+    tissue signal: >= mid_frac_min of the contact pixels below the saturation
+    boundary (mid-intensity tissue, blackout, or the speckled bright rim -
+    everything except the featureless saturated margin).
+    """
+    H, W = m.shape
+    spans = {}
+    bands_m = {"top": m[:band_px], "bottom": m[-band_px:],
+               "left": m[:, :band_px], "right": m[:, -band_px:]}
+    if img is None:
+        bands_img = {s: None for s in bands_m}
+    else:
+        bands_img = {"top": img[:band_px], "bottom": img[-band_px:],
+                     "left": img[:, :band_px], "right": img[:, -band_px:]}
+    for side, band_m in bands_m.items():
+        axis_len = W if side in ("top", "bottom") else H
+        cols = band_m.any(axis=0 if side in ("top", "bottom") else 1)
+        span = _longest_true_run(cols)
+        if span / axis_len < min_span_frac:
+            spans[side] = False
+            continue
+        band_img = bands_img[side]
+        if band_img is None or not band_m.any():
+            spans[side] = band_m.any()
+            continue
+        vals = band_img[band_m]
+        if sat_lo is not None:
+            good = float((vals < sat_lo).mean())
+        else:
+            good = float((vals >= 0.5 * t_mode).mean())
+        spans[side] = good >= mid_frac_min
+    return spans
+
+
+def side_margins(m):
+    """Distance in px from the mask bounding box to each frame side."""
+    rows = np.where(m.any(axis=1))[0]
+    cols = np.where(m.any(axis=0))[0]
+    if rows.size == 0:
+        return dict(top=-1, bottom=-1, left=-1, right=-1)
+    H, W = m.shape
+    return dict(top=int(rows[0]), bottom=int(H - 1 - rows[-1]),
+                left=int(cols[0]), right=int(W - 1 - cols[-1]))
+
+
+def ellipse_area_px(m):
+    """Full-ellipse area fitted to the outer contour (for clipped sections
+    where the measured area is only a lower bound).  None if unstable."""
+    cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL,
+                             cv2.CHAIN_APPROX_NONE)
+    if not cs:
+        return None
+    c = max(cs, key=cv2.contourArea)
+    if len(c) < 20:
+        return None
+    try:
+        (_cx, _cy), (d1, d2), _ang = cv2.fitEllipse(c)
+        area = float(np.pi * d1 * d2 / 4.0)
+    except cv2.error:
+        return None
+    measured = float(m.sum())
+    # a fit wildly LARGER than measured means the section is not clipped and
+    # the ellipse is meaningless; keep only plausible completions
+    if area < measured or area > 3.0 * measured:
+        return None
+    return area
+
+
+def select_components(m, nonzero_img=None):
+    """C2: main object + policy-filtered secondary components.
+
+    Keeps the main object, plus:
+      - non-frame components >= min_fragment_frac of main (severed tissue),
+      - frame-touching components with enough real signal (nonzero fraction
+        >= frame_nonzero_frac) and >= min_fragment_frac of main (clipped
+        tissue pieces); pure-blackout corner fields and margin dust drop.
+    Returns (mask, dropped_mask, kept_sizes).
+    """
+    lab, n = ndimage.label(m)
+    if n <= 1:
+        return m, np.zeros_like(m), []
+    sizes = np.bincount(lab.ravel())
+    sizes[0] = 0
+    main = int(np.argmax(sizes))
+    frame_ids = np.unique(np.concatenate(
+        [lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    frame_ids = set(frame_ids[frame_ids > 0])
+
+    # sanity: the main component must be real tissue, not a blackout field
+    if nonzero_img is not None:
+        main_nz = float((nonzero_img[lab == main]).mean())
+        if main_nz < 0.3:
+            order = np.argsort(sizes)[::-1]
+            for cand in order[1:]:
+                if sizes[cand] == 0:
+                    break
+                if float((nonzero_img[lab == cand]).mean()) >= 0.3:
+                    main = int(cand)
+                    break
+
+    kept, dropped = [main], []
+    for i in range(1, len(sizes)):
+        if i == main or sizes[i] == 0:
+            continue
+        comp_frame = i in frame_ids
+        big_enough = sizes[i] >= P["min_fragment_frac"] * sizes[main]
+        if comp_frame:
+            nz_frac = 1.0 if nonzero_img is None else float(
+                (nonzero_img[lab == i]).mean())
+            if big_enough and nz_frac >= P["frame_nonzero_frac"]:
+                kept.append(i)
+            else:
+                dropped.append(i)
+        elif big_enough:
+            kept.append(i)
+        else:
+            dropped.append(i)
+    out = np.isin(lab, kept)
+    dropped_m = np.isin(lab, dropped) if dropped else np.zeros_like(m)
+    return out, dropped_m, [int(sizes[i]) for i in kept[1:]]
+
+
+def drop_thin_frame_components(m, img, sat_lo, max_thick_px=8):
+    """Remove frame-touching components thinner than max_thick_px (scanner
+    edge lines / thin bright bands that closing may have re-attached).
+    Genuinely clipped tissue is always much thicker than this."""
+    lab, n = ndimage.label(m)
+    if n <= 1:
+        return m
+    frame_ids = set(np.unique(np.concatenate(
+        [lab[0], lab[-1], lab[:, 0], lab[:, -1]])).tolist()) - {0}
+    if not frame_ids:
+        return m
+    drop = np.zeros_like(m)
+    for i in frame_ids:
+        comp = lab == i
+        dist = ndimage.distance_transform_edt(comp)
+        if dist.max() < max_thick_px:
+            drop |= comp
+    return m & ~drop
+
+
+def close_union_sub_dropped(m, dropped_m, radius):
+    """Close the union, then remove dropped dropout fields again so closing
+    cannot annex unknown-blackout regions in frame concavities."""
+    if radius <= 0:
+        return m & ~dropped_m
+    se = morphology.disk(radius)
+    closed = morphology.binary_closing(m, se)
+    return closed & ~dropped_m
+
+
+def per_component_close(m, radius):
+    """Close each component in isolation: smooths its own concavities and
+    blackout steps without bridging across gaps to anything else."""
+    lab, n = ndimage.label(m)
+    if n <= 1 or radius <= 0:
+        return m
+    se = morphology.disk(radius)
+    out = np.zeros_like(m)
+    for i in range(1, n + 1):
+        comp = lab == i
+        if comp.sum() >= 200:
+            out |= morphology.binary_closing(comp, se)
+        else:
+            out |= comp
+    return out
+
+
+def fill_all_holes(m):
+    """C4: everything enclosed is tissue (vessels are bright holes; tears
+    are scanner-zero and already inside the class)."""
+    return ndimage.binary_fill_holes(m)
+
+
+def clear_frame_border(m, px):
+    m = m.copy()
+    m[:px, :] = False
+    m[-px:, :] = False
+    m[:, :px] = False
+    m[:, -px:] = False
+    return m
+
+
+# ------------------------------ driver ------------------------------------
+def detect_slice(img):
+    """Full detector. Returns (mask, diagnostics dict)."""
+    img = img.astype(np.float32)
+    cut, sat_center, t_mode = find_bright_cut(img)
+    cls = img < cut
+
+    # C1b: annex the speckled bright rim (brightened section edge).  Bright
+    # bands around the section are tissue only where neuron speckle shows
+    # through; the featureless saturated margin stays excluded.
+    annex_px = 0
+    if sat_center is not None:
+        dark = (img < P["dark_speckle_frac"] * t_mode).astype(np.float32)
+        dark_frac = ndimage.gaussian_filter(dark, P["speckle_sigma_px"])
+        sat_lo = P["sat_window"] * sat_center
+        annex_band = (img >= cut) & (img < sat_lo) & (dark_frac > P["speckle_thr"])
+        if annex_band.any():
+            annex_px = int(annex_band.sum())
+            cls = cls | annex_band
+    else:
+        sat_lo = None
+
+    # scanner edge-artifact lines off before component analysis
+    fpx = P["frame_clear_px"]
+    cls[:fpx, :] = False
+    cls[-fpx:, :] = False
+    cls[:, :fpx] = False
+    cls[:, -fpx:] = False
+
+    nonzero_img = img > 0
+    m, dropped_m, fragments = select_components(cls, nonzero_img)
+    m = close_union_sub_dropped(m, dropped_m, P["close_union_px"])
+    if sat_lo is not None:
+        # cut closing bridges across the saturated margin: any mask pixel on
+        # a saturated value can only be a bridge (interior saturated vessels
+        # become holes and are refilled by fill_all_holes)
+        m = m & (img < sat_lo)
+    m = morphology.binary_opening(m, morphology.disk(P["open_px"]))
+    m, _dropped2, fragments = select_components(m, nonzero_img)
+    m = per_component_close(m, P["close_polish_px"])
+    m = fill_all_holes(m)
+    m = drop_thin_frame_components(m, img, sat_lo)
+
+    diag_clipped = clipped_sides(m, img, t_mode, sat_lo)
+    margins = side_margins(m)
+    m = clear_frame_border(m, P["frame_clear_px"])
+    m, _d3, fragments = select_components(m, nonzero_img)
+
+    diag = dict(
+        bright_cut=cut, tissue_mode=t_mode, sat_center=sat_center,
+        annex_px=annex_px,
+        area_px=int(m.sum()),
+        area_ellipse_px=ellipse_area_px(m),
+        fragments_px=fragments,
+        clipped_sides={k: bool(v) for k, v in diag_clipped.items()},
+        margins_px=margins,
+    )
+    return m, diag
+
+
+def save_outputs(name, img, m, diag):
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    QA_DIR.mkdir(parents=True, exist_ok=True)
+
+    tifffile.imwrite(str(OUT_DIR / f"{name}_mask.tif"), m.astype(np.uint8) * 255)
+
+    # contours as pixel polylines (0-based, closed lists of [x, y])
+    cs = measure.find_contours(m.astype(float), 0.5)
+    cs_sorted = sorted(cs, key=len, reverse=True)[:8]
+    payload = []
+    for c in cs_sorted:
+        payload.append(np.column_stack([c[:, 1], c[:, 0]]).round(2).tolist())
+    with open(OUT_DIR / f"{name}_contour.json", "w") as f:
+        json.dump(dict(slice=name, n_contours=len(payload),
+                       contours=payload), f)
+
+    # QA figure
+    fig, axes = plt.subplots(1, 3, figsize=(21, 7))
+    vmax = float(np.percentile(img[img > 0], 99.5)) or 1.0
+    axes[0].imshow(img, cmap="gray", vmax=vmax)
+    axes[0].set_title(f"{name}: raw")
+    axes[1].imshow(img, cmap="gray", vmax=vmax)
+    axes[1].contour(m, levels=[0.5], colors="r", linewidths=0.8)
+    axes[1].set_title(f"v3 mask (area {m.sum()/1e6:.2f} Mpx, "
+                      f"cut {diag['bright_cut']/1e3:.1f}k, "
+                      f"annex {diag['annex_px']/1e3:.0f}k, "
+                      f"{len(diag.get('fragments_px', []))} fragments)")
+    old = tifffile.imread(str(ROOT / "masks" / f"{name}_mask.tif")) > 0
+    diff = np.zeros(m.shape + (3,), dtype=np.uint8)
+    diff[m & ~old] = (0, 220, 0)     # new only: green
+    diff[old & ~m] = (220, 0, 0)     # old only: red
+    diff[old & m] = (90, 90, 90)
+    axes[2].imshow(diff)
+    green = int((m & ~old).sum()); red = int((old & ~m).sum())
+    axes[2].set_title(f"vs v1 mask: +{green/1e3:.0f}k green (v3 only), "
+                      f"{red/1e3:.0f}k red (v1 only)")
+    for ax in axes:
+        ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(QA_DIR / f"{name}_detect_qa.png", dpi=85)
+    plt.close(fig)
+
+
+def main():
+    args = [a for a in sys.argv[1:]]
+    paths = sorted(SLICES_DIR.glob("*.tif"))
+    if args:
+        paths = [p for p in paths if any(a in p.stem for a in args)]
+    if not paths:
+        print("no slices found")
+        return 1
+    summary = {}
+    for p in paths:
+        name = p.stem
+        img = tifffile.imread(str(p)).astype(np.float32)
+        m, diag = detect_slice(img)
+        save_outputs(name, img, m, diag)
+        summary[name] = diag
+        cl = "".join(k[0].upper() for k, v in diag["clipped_sides"].items() if v) or "-"
+        print(f"{name}: cut={diag['bright_cut']/1e3:.1f}k sat={diag['sat_center'] and round(diag['sat_center']/1e3, 1)}k "
+              f"annex={diag['annex_px']/1e3:.0f}k "
+              f"area={diag['area_px']/1e6:.2f}Mpx ellipse={diag['area_ellipse_px'] and round(diag['area_ellipse_px']/1e6, 2)}M "
+              f"clipped={cl} fragments={len(diag['fragments_px'])}")
+    with open(OUT_DIR / "detection_summary.json", "w") as f:
+        json.dump(summary, f, indent=2)
+    print(f"\noutputs -> {OUT_DIR}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

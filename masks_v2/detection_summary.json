@@ -1,0 +1,128 @@
+{
+  "3_MIA_vetrino3_s000": {
+    "bright_cut": 22586.404296875,
+    "tissue_mode": 12288.490234375,
+    "sat_center": 26726.802734375,
+    "annex_px": 35813,
+    "area_px": 2211950,
+    "area_ellipse_px": 2290071.26808245,
+    "fragments_px": [],
+    "clipped_sides": {
+      "top": true,
+      "bottom": false,
+      "left": true,
+      "right": false
+    },
+    "margins_px": {
+      "top": 0,
+      "bottom": 68,
+      "left": 0,
+      "right": 59
+    }
+  },
+  "3_MIA_vetrino3_s001": {
+    "bright_cut": 21757.30078125,
+    "tissue_mode": 12216.9501953125,
+    "sat_center": 24990.421875,
+    "annex_px": 15100,
+    "area_px": 1932302,
+    "area_ellipse_px": 1959041.365515325,
+    "fragments_px": [],
+    "clipped_sides": {
+      "top": false,
+      "bottom": false,
+      "left": false,
+      "right": false
+    },
+    "margins_px": {
+      "top": 56,
+      "bottom": 320,
+      "left": 105,
+      "right": 12
+    }
+  },
+  "3_MIA_vetrino3_s002": {
+    "bright_cut": 23128.638671875,
+    "tissue_mode": 13174.541015625,
+    "sat_center": 26801.541015625,
+    "annex_px": 25469,
+    "area_px": 2055407,
+    "area_ellipse_px": 2139594.8744799974,
+    "fragments_px": [],
+    "clipped_sides": {
+      "top": true,
+      "bottom": false,
+      "left": false,
+      "right": true
+    },
+    "margins_px": {
+      "top": 0,
+      "bottom": 220,
+      "left": 74,
+      "right": 0
+    }
+  },
+  "3_MIA_vetrino3_s003": {
+    "bright_cut": 25821.3125,
+    "tissue_mode": 12844.4482421875,
+    "sat_center": 26721.75,
+    "annex_px": 0,
+    "area_px": 2047834,
+    "area_ellipse_px": 2063929.0956175823,
+    "fragments_px": [],
+    "clipped_sides": {
+      "top": false,
+      "bottom": false,
+      "left": false,
+      "right": false
+    },
+    "margins_px": {
+      "top": 24,
+      "bottom": 321,
+      "left": 33,
+      "right": 39
+    }
+  },
+  "3_MIA_vetrino3_s004": {
+    "bright_cut": 23138.76171875,
+    "tissue_mode": 12430.7900390625,
+    "sat_center": 26743.42578125,
+    "annex_px": 18576,
+    "area_px": 2569364,
+    "area_ellipse_px": 2721638.4450218207,
+    "fragments_px": [],
+    "clipped_sides": {
+      "top": false,
+      "bottom": true,
+      "left": true,
+      "right": true
+    },
+    "margins_px": {
+      "top": 18,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    }
+  },
+  "3_MIA_vetrino3_s005": {
+    "bright_cut": 25658.2578125,
+    "tissue_mode": 13746.4443359375,
+    "sat_center": 26774.98828125,
+    "annex_px": 0,
+    "area_px": 2624037,
+    "area_ellipse_px": 2772707.5213800403,
+    "fragments_px": [],
+    "clipped_sides": {
+      "top": true,
+      "bottom": true,
+      "left": true,
+      "right": true
+    },
+    "margins_px": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    }
+  }
+}

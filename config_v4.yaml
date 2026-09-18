@@ -19,6 +19,15 @@ pixel_calibration:
   coarse_long_side_px: 450  # Stage 0/1 search grid long side
   # fixed_p_um: 6.18       # uncomment to bypass measurement
 
+# ── Histology tissue-mask source ──────────────────────────────────
+# 'v1' uses masks/ produced by pipeline.py Phase 2 (threshold>0 + closing).
+# 'v2' uses masks_v2/ produced by slice_detection.py (robust background
+# estimation, bridge-gated threshold, fragment retention, curvature-driven
+# contour regularization) - falls back to v1 per-slice if the file is missing.
+mask_source:
+  mode: v2                # v1 | v2
+  v2_dir: masks_v2        # <name>_mask.tif expected inside
+
 # ── Stage 0: discrete orientation ─────────────────────────────────
 # The in-plane orientation is a DISCRETE choice (k * 90°, k ∈ {0,1,2,3}),
 # determined once on the reference slice by NMI against the atlas crop.

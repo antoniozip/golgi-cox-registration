@@ -43,6 +43,7 @@ from pipeline_v4 import (
     invert_point_map_numeric, load_config, rotate_k, stage4_parcels,
     calibrate_pixel_size, set_pixel_scale, _effective_working_px_um,
     calibrated_pixel_um, parse_label_descriptions, LABEL_DESC_FILENAME,
+    apply_mask_source,
 )
 
 V4 = PROJECT_ROOT / "v4"
@@ -386,7 +387,7 @@ def main():
         "t2s": t2s,
         "brainmask": load_brainmask(),
         "labels": load_atlas_volume(ATLAS_DIR / LABELS_FILENAME)[0],
-        "histo": load_histology_data(),
+        "histo": apply_mask_source(load_histology_data()),
     }
 
     reports = sorted((V4 / "reports").glob("*_report.json"))
@@ -442,7 +443,7 @@ def selftest():
         "t2s": t2s,
         "brainmask": load_brainmask(),
         "labels": load_atlas_volume(ATLAS_DIR / LABELS_FILENAME)[0],
-        "histo": load_histology_data(),
+        "histo": apply_mask_source(load_histology_data()),
     }
     name = next(json.load(open(p))["name"]
                 for p in sorted((V4 / "reports").glob("*_report.json")))
