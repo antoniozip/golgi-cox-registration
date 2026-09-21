@@ -7,28 +7,33 @@ large BLACKOUT (zero-value) dropout fields at tile edges and frame corners.
 v2's ">0 + morphology" mask therefore swallowed ~20% of featureless bright
 margin, while real tissue beyond thin dropout gaps was left out.
 
-v3 principle: classification by ONE adaptive brightness cut, geometry does
+v3 principle: classification by TWO adaptive brightness cuts, geometry does
 the rest.
 
-  C1  Bright cut from the nonzero histogram: tissue mode -> deepest valley
-      before the bright/margin peaks.  Tissue class = img < bright_cut.
-      This EXCLUDES the bright mountant margin and saturated edge bands, and
-      INCLUDES blackout dropout (zero < cut), so dropout fields inside the
-      section are treated as tissue-candidate and repaired by morphology,
-      never as holes.
+  C1  Mid-gray tissue class = low_cut <= img < bright_cut.
+      bright_cut : deepest valley between the tissue mode and the bright
+                   margin/saturation peaks (excludes mountant margin).
+      low_cut    : valley between the near-black dropout spike and the tissue
+                   mode (excludes TOTAL-BLACK scanner dropout).
+      Visual QA (user feedback, s000): the section is surrounded by an
+      exterior total-black ring between the bright margin and the true
+      tissue edge; including black in the tissue class made the mask follow
+      the WHITE background contour instead of the real slice edge. Black
+      regions are therefore tissue only when ENCLOSED by tissue (C4).
+  C1b Speckled bright rim: the brightened section-edge band (between
+      bright_cut and the saturation peak) is annexed where neuron speckle
+      shows through; featureless saturated margin stays excluded.
   C2  Component policy: keep the main object; keep frame-touching components
       only if they contain real signal (nonzero fraction >= 0.3) and are big
       enough (clipped tissue pieces); everything else - pure-blackout corner
       fields, dust in the margin - is dropped.
   C3  Closing applied to the union first (re-bridges sections split by
-      saturated midline vessels), then the dropped dropout fields are
-      subtracted again so closing can never annex them; per-component
-      closing afterwards smooths each part independently.
+      saturated midline vessels); per-component closing afterwards smooths
+      each part independently.  Closing can only bridge between mid-gray
+      class pixels, never annex the black ring or white margin.
   C4  Holes: everything enclosed after the above is tissue (vessels appear
-      as bright holes; tears are scanner-zero = tissue class by C1).
-  C5  Frame-edge artifact lines are cleared; genuinely clipped sides are
-      reported via a contiguous band-span test (used downstream to exclude
-      clipped sections from the pixel-size calibration).
+      as bright holes; interior black tears are enclosed by tissue and
+      refilled).  Exterior black stays out.
 
 Outputs (masks_v2/): <slice>_mask.tif (uint8 0/255), <slice>_contour.json,
 <slice>_detect_qa.png, detection_summary.json.
@@ -62,11 +67,13 @@ QA_DIR = OUT_DIR / "qa"
 
 # ----------------------------- parameters ---------------------------------
 P = dict(
-    # C1 bright cut
+    # C1 cuts
     hist_bins=512,
     hist_top_pct=99.5,          # histogram range top percentile of nonzero
     bright_peak_min_frac=0.15,  # bright peak must be >= 15% of tissue-mode height
     valley_fallback_factor=1.8, # bright_cut = tissue_mode * this if no valley found
+    low_cut_search_frac=0.6,    # low-cut valley searched below this * tissue_mode
+    low_cut_fallback_frac=0.03, # low_cut = tissue_mode * this if no valley
     # C1b speckled bright-rim annexation
     dark_speckle_frac=0.35,     # 'dark' = below this fraction of the tissue mode
     speckle_sigma_px=6,         # speckle-density smoothing (~38 um)
@@ -86,23 +93,26 @@ P = dict(
 
 # ------------------------------ helpers -----------------------------------
 def find_bright_cut(img):
-    """Adaptive brightness thresholds separating tissue from bright margin.
+    """Adaptive brightness thresholds separating tissue from black and white
+    non-tissue.
 
-    The nonzero histogram is multi-modal: tissue mode (~12.6k), a brightened
+    The nonzero histogram is multi-modal: a near-black dropout spike (~0-400,
+    the scanner-black ring/tears), the tissue mode (~12.6k), a brightened
     section-edge band (~24.7k, still carries neurons), and the saturated
     featureless mountant margin (~26.6k).
 
-    Returns (bright_cut, sat_center, tissue_mode):
+    Returns (bright_cut, sat_center, tissue_mode, low_cut):
       bright_cut : deepest smoothed-histogram valley between the tissue mode
-                   and the strongest bright peak - everything below is tissue
-                   class (blackout dropout included, bright margin excluded);
+                   and the strongest bright peak - tissue class upper bound;
       sat_center : center of the strongest high peak (saturated margin), used
                    to bound the speckled bright-rim annexation; None if no
-                   bright peak exists.
+                   bright peak exists;
+      low_cut    : valley between the near-black spike and the tissue mode -
+                   tissue class lower bound (total black is NOT tissue).
     """
     nz = img[img > 0]
     if nz.size == 0:
-        return np.inf, None, 0.0
+        return np.inf, None, 0.0, 0.0
     top = np.percentile(nz, P["hist_top_pct"])
     hist, edges = np.histogram(nz, bins=P["hist_bins"], range=(0, top))
     k = np.array([1.0, 2, 3, 2, 1])
@@ -137,7 +147,20 @@ def find_bright_cut(img):
     else:
         cut = float(centers[t_mode] * P["valley_fallback_factor"])
         method = "fallback_mode_mult"
-    return cut, sat_center, float(centers[t_mode])
+
+    # low cut: valley between the near-black spike and the tissue mode.
+    # Search below 0.6 * tissue_mode so the main tissue->bright valley (if
+    # the bright peak is weak) cannot be mistaken for the black valley.
+    hi_j = max(4, int(P["low_cut_search_frac"] * t_mode))
+    if hi_j > 4:
+        j_low = 3 + int(np.argmin(sm[3:hi_j]))
+        if sm[j_low] <= 0.5 * sm[t_mode]:
+            low_cut = float(centers[j_low])
+        else:
+            low_cut = float(centers[t_mode] * P["low_cut_fallback_frac"])
+    else:
+        low_cut = float(centers[t_mode] * P["low_cut_fallback_frac"])
+    return cut, sat_center, float(centers[t_mode]), low_cut
 
 
 def _longest_true_run(v):
@@ -341,8 +364,10 @@ def clear_frame_border(m, px):
 def detect_slice(img):
     """Full detector. Returns (mask, diagnostics dict)."""
     img = img.astype(np.float32)
-    cut, sat_center, t_mode = find_bright_cut(img)
-    cls = img < cut
+    cut, sat_center, t_mode, low_cut = find_bright_cut(img)
+    # C1: mid-gray tissue class - excludes the total-black ring/dropout
+    # (below low_cut) and the bright mountant margin (above cut).
+    cls = (img >= low_cut) & (img < cut)
 
     # C1b: annex the speckled bright rim (brightened section edge).  Bright
     # bands around the section are tissue only where neuron speckle shows
@@ -387,7 +412,7 @@ def detect_slice(img):
 
     diag = dict(
         bright_cut=cut, tissue_mode=t_mode, sat_center=sat_center,
-        annex_px=annex_px,
+        low_cut=low_cut, annex_px=annex_px,
         area_px=int(m.sum()),
         area_ellipse_px=ellipse_area_px(m),
         fragments_px=fragments,
@@ -456,7 +481,8 @@ def main():
         save_outputs(name, img, m, diag)
         summary[name] = diag
         cl = "".join(k[0].upper() for k, v in diag["clipped_sides"].items() if v) or "-"
-        print(f"{name}: cut={diag['bright_cut']/1e3:.1f}k sat={diag['sat_center'] and round(diag['sat_center']/1e3, 1)}k "
+        print(f"{name}: cut={diag['bright_cut']/1e3:.1f}k low={diag['low_cut']/1e3:.2f}k "
+              f"sat={diag['sat_center'] and round(diag['sat_center']/1e3, 1)}k "
               f"annex={diag['annex_px']/1e3:.0f}k "
               f"area={diag['area_px']/1e6:.2f}Mpx ellipse={diag['area_ellipse_px'] and round(diag['area_ellipse_px']/1e6, 2)}M "
               f"clipped={cl} fragments={len(diag['fragments_px'])}")
