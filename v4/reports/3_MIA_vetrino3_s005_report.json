@@ -1,0 +1,108 @@
+{
+  "name": "3_MIA_vetrino3_s005",
+  "orientation_k": 1,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.03437499999999982,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "sitk_affine"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.007376197020263333,
+    "rot_deg": -15.0,
+    "scale": 1.1385,
+    "tx_mm": -0.5078261282980673,
+    "ty_mm": 0.4325926278094647,
+    "px_um": 18.80837512215064,
+    "scale_anchored": true
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": 7.750956003741396,
+      "scale_x": 1.02846215351288,
+      "scale_y": 1.0037818383247534,
+      "shear_deg": -7.750956003741396,
+      "det": 1.0323516311005931
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "nmi": 0.01928712387548092,
+    "improvement_frac": 1.6147788382681192,
+    "accepted": true,
+    "path": "sitk_affine"
+  },
+  "stage3": {
+    "nmi": 0.026742115902779515,
+    "jac_min": 1.334497661221153,
+    "jac_max": 1.3410385441933526,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      43,
+      56
+    ],
+    "accepted": false
+  },
+  "pixel_um": {
+    "calibrated": 8.257335419480768,
+    "working": 18.80837512215064
+  },
+  "centroid_shift_px": [
+    -29.66035359882102,
+    16.53819512061216
+  ],
+  "ap_prior_mm": -1.9,
+  "ap_mm": -1.865625,
+  "final_stage": "elastic",
+  "final_nmi": 0.018354585289195133,
+  "n_parcels": 71,
+  "parcel_top5": [
+    {
+      "label_id": 501,
+      "name": "Amygdaloid area, unspecified",
+      "pixels": 29977,
+      "pct_of_tissue": 7.63,
+      "minor": false
+    },
+    {
+      "label_id": 425,
+      "name": "Primary somatosensory area, barrel field",
+      "pixels": 29658,
+      "pct_of_tissue": 7.549,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 25067,
+      "pct_of_tissue": 6.38,
+      "minor": false
+    },
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 23433,
+      "pct_of_tissue": 5.964,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 19988,
+      "pct_of_tissue": 5.087,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 35.86881824429229,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s005_montage.png"
+}

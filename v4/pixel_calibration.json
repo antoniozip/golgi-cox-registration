@@ -1,0 +1,67 @@
+{
+  "method": "area_conservation",
+  "p_um": 8.257335419480768,
+  "per_slice": [
+    {
+      "name": "3_MIA_vetrino3_s000",
+      "mask_px": 2079878,
+      "clipped": false,
+      "area_used": 2079878.0,
+      "area_source": "measured",
+      "p_um": 8.199205967230881,
+      "used": true
+    },
+    {
+      "name": "3_MIA_vetrino3_s001",
+      "mask_px": 1932302,
+      "clipped": false,
+      "area_used": 1932302.0,
+      "area_source": "measured",
+      "p_um": 8.506545417288459,
+      "used": true
+    },
+    {
+      "name": "3_MIA_vetrino3_s002",
+      "mask_px": 1972254,
+      "clipped": false,
+      "area_used": 1972254.0,
+      "area_source": "measured",
+      "p_um": 8.419945956997125,
+      "used": true
+    },
+    {
+      "name": "3_MIA_vetrino3_s003",
+      "mask_px": 2047834,
+      "clipped": false,
+      "area_used": 2047834.0,
+      "area_source": "measured",
+      "p_um": 8.263106536116744,
+      "used": true
+    },
+    {
+      "name": "3_MIA_vetrino3_s004",
+      "mask_px": 2053567,
+      "clipped": false,
+      "area_used": 2053567.0,
+      "area_source": "measured",
+      "p_um": 8.251564302844793,
+      "used": true
+    },
+    {
+      "name": "3_MIA_vetrino3_s005",
+      "mask_px": 2029648,
+      "clipped": true,
+      "area_used": 2062471.5616576136,
+      "area_source": "ellipse_completion",
+      "p_um": 8.233732289185706,
+      "used": true
+    }
+  ],
+  "n_used": 6,
+  "n_atlas_px": 91635,
+  "ap_vox": 587,
+  "working_px_um": 18.80837512215064,
+  "coarse_px_um": 18.80837512215064,
+  "fine_px_um": 18.80837512215064,
+  "nominal_differs_pct": 411.5752072040621
+}
