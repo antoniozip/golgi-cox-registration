@@ -1,0 +1,558 @@
+{
+  "/media/antonio/data/golgi-cox-registration/slice_detection.py": {
+    "mtime": 1789985698.1218243,
+    "hash": "c9c3043fc901d62abe00e8e9a5f3c19c"
+  },
+  "/media/antonio/data/golgi-cox-registration/make_overlay.py": {
+    "mtime": 1789721553.6849234,
+    "hash": "c2538fa100c0926491f3a729c9a452d7"
+  },
+  "/media/antonio/data/golgi-cox-registration/pipeline_v3.py": {
+    "mtime": 1781882480.4057295,
+    "hash": "a921bd2147ac4112b853c841b8718d58"
+  },
+  "/media/antonio/data/golgi-cox-registration/extract_s1.py": {
+    "mtime": 1789987691.7992713,
+    "hash": "78c412da20293fc91884622f35d6bbd6"
+  },
+  "/media/antonio/data/golgi-cox-registration/pipeline_v2.py": {
+    "mtime": 1781875123.0132608,
+    "hash": "670b7a92163785f6e6fd52803630213b"
+  },
+  "/media/antonio/data/golgi-cox-registration/explore_atlas.py": {
+    "mtime": 1781725255.3237877,
+    "hash": "4a54e7b0198d070ec6b1558b5821c87d"
+  },
+  "/media/antonio/data/golgi-cox-registration/pipeline.py": {
+    "mtime": 1781799542.094965,
+    "hash": "6c33a80638ed04816071d6df1f981556"
+  },
+  "/media/antonio/data/golgi-cox-registration/render_rim_qa.py": {
+    "mtime": 1789722838.5854564,
+    "hash": "64d70647207030c8d323257919e72adf"
+  },
+  "/media/antonio/data/golgi-cox-registration/probe_ap_scan.py": {
+    "mtime": 1789985866.3161814,
+    "hash": "af7dc350a6145b7a7780cf2e8b8fa629"
+  },
+  "/media/antonio/data/golgi-cox-registration/pipeline_v4.py": {
+    "mtime": 1789733636.7424521,
+    "hash": "01863986cd2ccaff6db91c761f3f335f"
+  },
+  "/media/antonio/data/golgi-cox-registration/PLAN_v3.md": {
+    "mtime": 1781698903.5922885,
+    "hash": "6634864e84debe367c67abedc4ac87ed"
+  },
+  "/media/antonio/data/golgi-cox-registration/PLAN.md": {
+    "mtime": 1781695721.9852495,
+    "hash": "7778f80511622795c11ea62edccf66c3"
+  },
+  "/media/antonio/data/golgi-cox-registration/BUGS_AND_FIXES.md": {
+    "mtime": 1781873782.794162,
+    "hash": "1b36567fce09ddd1241b7715cd5b75a6"
+  },
+  "/media/antonio/data/golgi-cox-registration/STRATEGIC_PLAN.md": {
+    "mtime": 1781876067.45153,
+    "hash": "12233f4c24c15a3c9a022a728963e5d4"
+  },
+  "/media/antonio/data/golgi-cox-registration/PLAN_v2.md": {
+    "mtime": 1781695722.060251,
+    "hash": "59b4b23978e3f4d5d032f1e34e72775d"
+  },
+  "/media/antonio/data/golgi-cox-registration/environment.yml": {
+    "mtime": 1789155549.140859,
+    "hash": "31c46959d40f07780991cdab973004d1"
+  },
+  "/media/antonio/data/golgi-cox-registration/graphify.html": {
+    "mtime": 1781873046.8031633,
+    "hash": "268d1d9657ce29e12af94e03f74754f0"
+  },
+  "/media/antonio/data/golgi-cox-registration/config_v4.yaml": {
+    "mtime": 1789994524.3206308,
+    "hash": "49b4a48a6870ea5ab322bb4d0d98ef6e"
+  },
+  "/media/antonio/data/golgi-cox-registration/README.md": {
+    "mtime": 1789578480.0571034,
+    "hash": "c90ff55d5721512a2249124ea56af1b6"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/rim_qa.html": {
+    "mtime": 1789723923.0080934,
+    "hash": "2d9726314b9b898c484b88c9767310bb"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/3_MIA_vetrino3_s000_affine.txt": {
+    "mtime": 1781799640.923511,
+    "hash": "8087890a43b528c168fc2d4b6e6e98c6"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/3_MIA_vetrino3_s001_affine.txt": {
+    "mtime": 1781799644.2275963,
+    "hash": "21a445b280d0ccd3625afe12f5e8d1c3"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/3_MIA_vetrino3_s003_affine.txt": {
+    "mtime": 1781799650.58476,
+    "hash": "39f518ea5d6c430f0e3b9cddcfea315d"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/3_MIA_vetrino3_s004_affine.txt": {
+    "mtime": 1781799654.3228562,
+    "hash": "70391b5f8c790801165f8ef1d27cc72f"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/3_MIA_vetrino3_s002_affine.txt": {
+    "mtime": 1781799647.4916801,
+    "hash": "5d3ea29ffc6116246481773b6e01ece1"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/3_MIA_vetrino3_s005_affine.txt": {
+    "mtime": 1781799657.4539368,
+    "hash": "860bc0d58a46cc9b0120e27bde4fb4dc"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/3_MIA_vetrino3_s004_bspline.txt": {
+    "mtime": 1781772847.4730437,
+    "hash": "4ae8963a8543a7a1314907b3185d0f39"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/3_MIA_vetrino3_s002_bspline.txt": {
+    "mtime": 1781772842.8049233,
+    "hash": "e99ba1c58d48168b7ad10ac4b0c90fc5"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/3_MIA_vetrino3_s003_bspline.txt": {
+    "mtime": 1781772845.1409836,
+    "hash": "b10a6838d0cd2bbd6def7c15f571cd9a"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/3_MIA_vetrino3_s001_bspline.txt": {
+    "mtime": 1781772840.7108693,
+    "hash": "a76e86185c516f5893b7d60ddeb3d8ec"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/3_MIA_vetrino3_s005_bspline.txt": {
+    "mtime": 1781772849.8031037,
+    "hash": "603b528480fe64e0fd407e7c8c17f219"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/3_MIA_vetrino3_s000_bspline.txt": {
+    "mtime": 1781772837.8357954,
+    "hash": "76e2a48bfb54e5c72d72fc0054716212"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/3_MIA_vetrino3_s001_pseudonissl.png": {
+    "mtime": 1781882810.8941894,
+    "hash": "937248816f4170a637d601624e0bff68"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/3_MIA_vetrino3_s002_pseudonissl.png": {
+    "mtime": 1781882813.0882456,
+    "hash": "0672e983c3c027c3907102cd9ab3549d"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/3_MIA_vetrino3_s000_pseudonissl.png": {
+    "mtime": 1781882808.6381314,
+    "hash": "aed87527e3bb2c1c1318cdbcc6b78cc2"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/3_MIA_vetrino3_s003_pseudonissl.png": {
+    "mtime": 1781882815.3383033,
+    "hash": "cd21fc72730030f900b4577b6a454956"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/3_MIA_vetrino3_s004_pseudonissl.png": {
+    "mtime": 1781882817.5383599,
+    "hash": "d6ff859627cbdc1c288a438631bb99d0"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/3_MIA_vetrino3_s005_pseudonissl.png": {
+    "mtime": 1781882820.0464242,
+    "hash": "8ea50eaae502ded16c3f176e6664b66f"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/qa/3_MIA_vetrino3_s004_syn_v3_qa.png": {
+    "mtime": 1781882986.7957058,
+    "hash": "53f0039a0333caba397003120a6a8b54"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/qa/3_MIA_vetrino3_s000_syn_v3_qa.png": {
+    "mtime": 1781882859.5014367,
+    "hash": "58ddf9f1b34b3b68f628f5f67a094ad2"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/qa/3_MIA_vetrino3_s002_syn_v3_qa.png": {
+    "mtime": 1781882924.321101,
+    "hash": "06e2c6f7ba2e0f0e0fa97877bb1336ba"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/qa/3_MIA_vetrino3_s001_syn_v3_qa.png": {
+    "mtime": 1781882893.7903168,
+    "hash": "3e6ae60d4c1f2c40fac8a0bc38353b7b"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/qa/3_MIA_vetrino3_s005_syn_v3_qa.png": {
+    "mtime": 1781883018.6905253,
+    "hash": "e277d1decd334be0c66e34e99be547d0"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v3/qa/3_MIA_vetrino3_s003_syn_v3_qa.png": {
+    "mtime": 1781882954.4428744,
+    "hash": "88d67d7cb83164eed0e78a3e6a46edd8"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s000_montage.png": {
+    "mtime": 1789988677.5475106,
+    "hash": "b657eb973edd64baf2f0863db2673107"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s004_montage.png": {
+    "mtime": 1789995845.0056095,
+    "hash": "c651af887ce665dc7e92b723c057fc8c"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask2_3_MIA_vetrino3_s000.png": {
+    "mtime": 1789720160.3401942,
+    "hash": "2087380d1fc7f2a9a31db37b563ddba1"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s005_overlay.png": {
+    "mtime": 1789997261.922317,
+    "hash": "efb0afd2f582c94d8a1f0f58d7c36630"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask_3_MIA_vetrino3_s005.png": {
+    "mtime": 1789720027.5857134,
+    "hash": "06cbbd3e3c1e182d200947f08f3c1fe4"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s002_montage.png": {
+    "mtime": 1789990479.7241368,
+    "hash": "736249a8998c2587e4980397150edcd6"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s001_montage.png": {
+    "mtime": 1789989486.5016718,
+    "hash": "7635cd7d01a90a9970c6829a92b3b3b0"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s003_montage.png": {
+    "mtime": 1789991218.671255,
+    "hash": "31cd67ca18189d7c52fc75d6a86db5c2"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s000_overlay.png": {
+    "mtime": 1789997105.3202257,
+    "hash": "9164948f82d4e3cc2197b517be6eabcb"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask_3_MIA_vetrino3_s004.png": {
+    "mtime": 1789720025.1216488,
+    "hash": "deb5ebab135ca65e5ecadc883cd07a1b"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s005_montage.png": {
+    "mtime": 1789993492.874022,
+    "hash": "bb3d6d14680ee2f2d28d6d4d067d0869"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s001_overlay.png": {
+    "mtime": 1789997143.8412318,
+    "hash": "b981557d301bb01c500cbe397af3667b"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask2_3_MIA_vetrino3_s005.png": {
+    "mtime": 1789720179.4516957,
+    "hash": "7cae757d12046375bb36547aa5cbf2f8"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask2_3_MIA_vetrino3_s003.png": {
+    "mtime": 1789720171.6574912,
+    "hash": "890ab7f91fe8e7317c1f2b677e275230"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask2_3_MIA_vetrino3_s004.png": {
+    "mtime": 1789720175.611595,
+    "hash": "bf4c3300224bc52f4414854fc43306f9"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask_3_MIA_vetrino3_s002.png": {
+    "mtime": 1789720020.1455183,
+    "hash": "388964e11b339ad7c1930a87dbd125f9"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask_3_MIA_vetrino3_s000.png": {
+    "mtime": 1789720015.3023915,
+    "hash": "1d74fd06eee55d65a02d1474fc61756e"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/overlay_summary_all.png": {
+    "mtime": 1789996262.8413577,
+    "hash": "0b1309aab08dac995bfa66771f2801c2"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s004_overlay.png": {
+    "mtime": 1789997223.5143132,
+    "hash": "c7e9d12ed80dc1a0deaa6cce008392fc"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask_3_MIA_vetrino3_s003.png": {
+    "mtime": 1789720022.5965827,
+    "hash": "29af49e07a73ca91eedb75502d624a63"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s003_overlay.png": {
+    "mtime": 1789997184.8613033,
+    "hash": "87389654f33947e924840b6499cd59f9"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask2_3_MIA_vetrino3_s002.png": {
+    "mtime": 1789720167.8523912,
+    "hash": "ad122993a444ed5621a39db508ed0694"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s002_overlay.png": {
+    "mtime": 1789997178.0461252,
+    "hash": "97529c3ec9bba15c32843586d106022e"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask_3_MIA_vetrino3_s001.png": {
+    "mtime": 1789720017.805457,
+    "hash": "15f638c81e9c6638ed81a81658c96ce0"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/probe_mask2_3_MIA_vetrino3_s001.png": {
+    "mtime": 1789720164.0972927,
+    "hash": "ea9960d76bf45966fc189759e7b94b3e"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s002_right.png": {
+    "mtime": 1789723922.5230806,
+    "hash": "614f766a3177c3e399909cbc254d8ec9"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s000_full_v1_vs_v2.png": {
+    "mtime": 1789723922.1250703,
+    "hash": "9997ed5ccfb61c72e2bc6da5beb73c4a"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s000_classes.png": {
+    "mtime": 1789723239.5541008,
+    "hash": "c66f05f5735a0ed9c69804c996b56987"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s001_full_v1_vs_v2.png": {
+    "mtime": 1789723922.308075,
+    "hash": "68386183deac096843b6b9ff0aaa720e"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s002_left.png": {
+    "mtime": 1789723922.5080802,
+    "hash": "3c147d73a0b1c5c8e094bd3a0ec72630"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s004_classes.png": {
+    "mtime": 1789723240.247119,
+    "hash": "689fbacf49f46eadd8f5245226c9dc34"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s002_classes.png": {
+    "mtime": 1789723239.90511,
+    "hash": "cfcc7830f2fb3ec1dbc8dc93b60a4a15"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s004_top.png": {
+    "mtime": 1789723922.8130882,
+    "hash": "334ced925a41daa8826e29c4b3f14f06"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s003_left.png": {
+    "mtime": 1789723922.6690845,
+    "hash": "177d756099d03cc442492ea7dcb6d1dd"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s005_top.png": {
+    "mtime": 1789723922.9780927,
+    "hash": "c951dca027f5d9e762fccb85a25e70a7"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s003_right.png": {
+    "mtime": 1789723922.683085,
+    "hash": "adf3e1aef73c3d19bf0f8144508a8e73"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s001_right.png": {
+    "mtime": 1789723922.3600764,
+    "hash": "33b1f10337f0b7b233b04ff74e1323e9"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s005_right.png": {
+    "mtime": 1789723923.0080934,
+    "hash": "baf922f4f078881419f278b5b6440425"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s004_full_v1_vs_v2.png": {
+    "mtime": 1789723922.7920878,
+    "hash": "484b8b3ad695bf39b77016b488f5fbd3"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s002_top.png": {
+    "mtime": 1789723922.49308,
+    "hash": "e1f82281c788c12f4ed6c1b0074277aa"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s000_top.png": {
+    "mtime": 1789723922.1430707,
+    "hash": "9485d2a4dfdf069d0077c0883d0f0ff1"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s005_full_v1_vs_v2.png": {
+    "mtime": 1789723922.9610922,
+    "hash": "60f0635d170d60fd4be66ed27c1d1dff"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s000_left.png": {
+    "mtime": 1789723922.1600711,
+    "hash": "da38ac98e929abdec26e4ed707fa28d5"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s005_left.png": {
+    "mtime": 1789723922.995093,
+    "hash": "e2e57b5811e76833afd55d0119656b00"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s001_classes.png": {
+    "mtime": 1789723239.7351055,
+    "hash": "197504941318c09ed62bc919eb3d23ba"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s005_classes.png": {
+    "mtime": 1789723240.4121234,
+    "hash": "d2b1e8b18bae4251acefe51c4f260d57"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s003_full_v1_vs_v2.png": {
+    "mtime": 1789723922.6330836,
+    "hash": "e45776322d0157a83d3c35b8d0081a83"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s003_top.png": {
+    "mtime": 1789723922.653084,
+    "hash": "cb2100da677cdaa1d710a51bd6eba0d7"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s001_left.png": {
+    "mtime": 1789723922.344076,
+    "hash": "98a8fbb948fb15ea86682f94e6f6bb47"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s004_left.png": {
+    "mtime": 1789723922.8280888,
+    "hash": "21620148701413bb666458c1ef70bc46"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s002_full_v1_vs_v2.png": {
+    "mtime": 1789723922.4740794,
+    "hash": "5d0b6240b7a59608b19f5823d7ba105e"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s000_right.png": {
+    "mtime": 1789723922.1760716,
+    "hash": "48bb5ea2ff155e7c52e540d2749ba0f5"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s003_classes.png": {
+    "mtime": 1789723240.0761144,
+    "hash": "539273dd12629ead5f39e78f49732433"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s001_top.png": {
+    "mtime": 1789723922.3300755,
+    "hash": "e184d12ca899f194da3e32e9a04edc1e"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/rim_qa/3_MIA_vetrino3_s004_right.png": {
+    "mtime": 1789723922.844089,
+    "hash": "1879e9d96aaf40f7b1a5c1384e36ac32"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/s1_check/s1_summary_strip.png": {
+    "mtime": 1789997268.0904784,
+    "hash": "b1f847ac48a7a1d3eb03681d4cde87ec"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/s1_check/3_MIA_vetrino3_s003_s1_check.png": {
+    "mtime": 1789997187.9343836,
+    "hash": "fa71ff7cc4090084a0da77f023726289"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/s1_check/3_MIA_vetrino3_s002_s1_check.png": {
+    "mtime": 1789997181.1842072,
+    "hash": "e7b1559ba42547bdacfc1665e1ba15cc"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/s1_check/3_MIA_vetrino3_s005_s1_check.png": {
+    "mtime": 1789997264.8913946,
+    "hash": "be298f774c17fca80fb24a49f81a6b32"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/s1_check/3_MIA_vetrino3_s004_s1_check.png": {
+    "mtime": 1789997226.5873935,
+    "hash": "8b96280d805bfd862920737b3633174f"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/s1_check/3_MIA_vetrino3_s001_s1_check.png": {
+    "mtime": 1789997146.8523104,
+    "hash": "12bc794de6d437a17e086b0487fd5401"
+  },
+  "/media/antonio/data/golgi-cox-registration/v4/qa/s1_check/3_MIA_vetrino3_s000_s1_check.png": {
+    "mtime": 1789997108.7083142,
+    "hash": "c2042bb877bcba0e27bcca322103a67d"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks_v2/qa/3_MIA_vetrino3_s002_detect_qa.png": {
+    "mtime": 1789985763.6845267,
+    "hash": "83f3b3732cf43aa748a2884177164584"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks_v2/qa/3_MIA_vetrino3_s003_detect_qa.png": {
+    "mtime": 1789985775.5138319,
+    "hash": "958608a830966d17fd1d28066514d66e"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks_v2/qa/3_MIA_vetrino3_s004_detect_qa.png": {
+    "mtime": 1789985787.793149,
+    "hash": "3452a04179c850a8242bd2a447c6c714"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks_v2/qa/3_MIA_vetrino3_s005_detect_qa.png": {
+    "mtime": 1789985799.5284524,
+    "hash": "e1861356bdf118be28c599aee545be0c"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks_v2/qa/3_MIA_vetrino3_s001_detect_qa.png": {
+    "mtime": 1789985751.2282052,
+    "hash": "72d1feef359797651a878f42a5764d76"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks_v2/qa/3_MIA_vetrino3_s000_detect_qa.png": {
+    "mtime": 1789985737.399849,
+    "hash": "624c7d34e2028eaf5bd0cb8c83298fa8"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v2/elastic/qa/3_MIA_vetrino3_s000_elastic_v2_qa.png": {
+    "mtime": 1781875150.2459605,
+    "hash": "71e0d028013cc1811b838d4efea9bb57"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v2/qa/3_MIA_vetrino3_s003_affine_v2_qa.png": {
+    "mtime": 1781875030.9538963,
+    "hash": "073b1ad190c6a664765a70fed3a9eeac"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v2/qa/3_MIA_vetrino3_s001_affine_v2_qa.png": {
+    "mtime": 1781875018.5035765,
+    "hash": "9a88152f7e72e617cc401b4a70cdaa0f"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v2/qa/nmi_profiles_v2.png": {
+    "mtime": 1781875006.286263,
+    "hash": "8b35acfe2231e18aae7075b3ddfabc00"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v2/qa/3_MIA_vetrino3_s004_affine_v2_qa.png": {
+    "mtime": 1781875036.353035,
+    "hash": "770a1497ed881e060d951af4c56ffd6e"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v2/qa/3_MIA_vetrino3_s000_affine_v2_qa.png": {
+    "mtime": 1781875011.8504057,
+    "hash": "afb86b3e068a9376f058ad2654dc223e"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v2/qa/3_MIA_vetrino3_s002_affine_v2_qa.png": {
+    "mtime": 1781875025.0017436,
+    "hash": "173c8d3f8c35d2e7e46b0299150f9dfd"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms_v2/qa/3_MIA_vetrino3_s005_affine_v2_qa.png": {
+    "mtime": 1781875041.8001747,
+    "hash": "440fcb4c0af4de90726d80a2a450f3a5"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks/qa/3_MIA_vetrino3_s001_mask_qa.png": {
+    "mtime": 1781701813.3796566,
+    "hash": "6aaf1b0a58b808c567a0ed2924884ca7"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks/qa/3_MIA_vetrino3_s002_mask_qa.png": {
+    "mtime": 1781701826.7570384,
+    "hash": "d24cba0fdd67ab27d3ad795d10465a84"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks/qa/3_MIA_vetrino3_s000_mask_qa.png": {
+    "mtime": 1781701800.6452923,
+    "hash": "d6dcd0e8124ced9e7195e55721763296"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks/qa/3_MIA_vetrino3_s003_mask_qa.png": {
+    "mtime": 1781701840.1684203,
+    "hash": "37bb2d232431d928595f572d78aab362"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks/qa/3_MIA_vetrino3_s005_mask_qa.png": {
+    "mtime": 1781701866.4281657,
+    "hash": "40631bdaa325f77dbc67688dbf8d8171"
+  },
+  "/media/antonio/data/golgi-cox-registration/masks/qa/3_MIA_vetrino3_s004_mask_qa.png": {
+    "mtime": 1781701853.5388002,
+    "hash": "4ce464f1c4fcfc5a3ee21f11e6c1b590"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/qa/3_MIA_vetrino3_s001_elastic_qa.png": {
+    "mtime": 1781772841.826898,
+    "hash": "e362acc0981a5040f0bbe65ffd3c36bb"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/qa/3_MIA_vetrino3_s005_elastic_qa.png": {
+    "mtime": 1781772850.8951318,
+    "hash": "e395d11e0008cc6343b036b8488c21e9"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/qa/3_MIA_vetrino3_s000_elastic_qa.png": {
+    "mtime": 1781772839.7048435,
+    "hash": "4b6246fe84da3416c83357324310993b"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/qa/3_MIA_vetrino3_s002_elastic_qa.png": {
+    "mtime": 1781772843.9979541,
+    "hash": "7333e15f6d1bc79f90c8ef16a03f8a8b"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/qa/3_MIA_vetrino3_s003_elastic_qa.png": {
+    "mtime": 1781772846.3800156,
+    "hash": "f2e81c02641266e4d383acee74fe347d"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/elastic/qa/3_MIA_vetrino3_s004_elastic_qa.png": {
+    "mtime": 1781772848.4790697,
+    "hash": "15f75c70930047cecfbf0cc2a12dfd6d"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/qa/3_MIA_vetrino3_s004_affine_qa.png": {
+    "mtime": 1781799655.865896,
+    "hash": "a9ec7c5f2ab057716af20b5857e11de0"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/qa/nmi_profiles.png": {
+    "mtime": 1781799660.0310032,
+    "hash": "3bcdd057d365b6a14c5b9447267b9764"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/qa/3_MIA_vetrino3_s002_affine_qa.png": {
+    "mtime": 1781799649.074721,
+    "hash": "89e3cf1c3c80bd4edd2d56b6a496b5c0"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/qa/3_MIA_vetrino3_s003_affine_qa.png": {
+    "mtime": 1781799652.2078016,
+    "hash": "f3eb7ec46d18f1e3434e770f253e8122"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/qa/3_MIA_vetrino3_s005_affine_qa.png": {
+    "mtime": 1781799659.097979,
+    "hash": "12a138d4fcec1c310c0198d4846ba290"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/qa/3_MIA_vetrino3_s000_affine_qa.png": {
+    "mtime": 1781799642.9565635,
+    "hash": "346de908769f172b6695deec24c279c1"
+  },
+  "/media/antonio/data/golgi-cox-registration/transforms/qa/3_MIA_vetrino3_s001_affine_qa.png": {
+    "mtime": 1781799645.8926392,
+    "hash": "2a9e087d3e5e71d3a3b08ecb7dcfc1d6"
+  }
+}
