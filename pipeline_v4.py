@@ -456,8 +456,9 @@ def geometric_scale(fixed_mask, hist_mask, k, cfg, lr_clipped=False):
     """Atlas-to-histology size ratio for the Stage-1 scale anchor: the
     left-right width ratio with the width estimator (ventral tissue loss
     biases areas), otherwise the area ratio."""
-    if cfg["pixel_calibration"].get("estimator", "area") == "width" \
-            and not lr_clipped:
+    mode = cfg.get("alignment", {}).get("scale_anchor") or \
+        cfg["pixel_calibration"].get("estimator", "area")
+    if mode == "width" and not lr_clipped:
         lr = 1 - dorsal_axis(k)[0]
         return _largest_component_extent(fixed_mask, lr) / max(
             _largest_component_extent(hist_mask, lr), 1)
@@ -2082,6 +2083,7 @@ def selftest():
     sec[yy > 190 + 0.6 * b_px] = False            # ventral part lost
     cfg_w = json.loads(json.dumps(cfg))
     cfg_w["pixel_calibration"]["estimator"] = "width"
+    cfg_w.setdefault("alignment", {})["scale_anchor"] = "width"
     p_w, _ = calibrate_pixel_size(
         [{"name": "t", "weight": sec.astype(np.float32)}], bmv, aff_, bmv,
         1, ax_, cfg_w)
