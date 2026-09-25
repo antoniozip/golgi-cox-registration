@@ -9,11 +9,13 @@ Design principles (vs v1-v3):
      continuous optimizer DOF. Mirrors are excluded (they would flip brain
      laterality). This removes the 180-deg ambiguity that produced
      136-178 deg affines in v2/v3.
-  2. SINGLE CONSISTENT FRAME: the atlas coronal slice is rotated by the
-     SAME k as the histology, so registration, cropping and parcel
-     resampling all happen in one (hist-k <-> atlas-k) frame pair with
-     rows/cols aligned. Labels are rotated back onto the original
-     histology grid at the end (exact, lossless).
+  2. SINGLE CONSISTENT FRAME: histology (rotated by k plus the configured
+     scan rotation, histology_to_frame) and atlas slice (rotated by k)
+     share one frame, so registration, cropping and parcel resampling
+     all happen in one frame pair with rows/cols aligned. Saved outputs
+     (labels, boundaries, parcel tissue mask, atlas_on_hist) are rotated
+     back to the loaded histology orientation on the UNSHIFTED working
+     grid (working resolution, not the raw scan resolution).
   3. AP position uses the section-order prior (s000 = +2.5 mm, 0.1 mm
      spacing); refinement is capped at +/-0.2 mm around the prior.
   4. Registration is ROI-vs-ROI: atlas crop (histology FOV + margin)
@@ -293,6 +295,74 @@ def rotate_k(arr, k):
     return np.rot90(arr, k=k).copy()
 
 
+def histology_rotation_k(cfg=None):
+    """k*90 deg taking a loaded section into the atlas slice convention
+    ((S rows, R cols), row 0 = inferior). A property of how the slides
+    were scanned (config orientation.histology_rotation_k), NOT something
+    Stage 0 can detect: Stage 0 rotates histology and atlas by the same k."""
+    cfg = cfg or load_config()
+    return int(cfg["orientation"]["histology_rotation_k"])
+
+
+def orientation_k_from_choice(choice, cfg=None):
+    """Working-frame k from an orientation_choice.json dict, refusing one
+    written under a different histology_rotation_k: its saved transforms
+    live in another frame and would replay silently wrong."""
+    h = histology_rotation_k(cfg)
+    stored = choice.get("histology_rotation_k")
+    if stored != h:
+        raise ValueError(
+            f"orientation_choice.json has histology_rotation_k={stored}, "
+            f"config has {h}: re-run `python pipeline_v4.py all` first")
+    return int(choice["k"])
+
+
+def histology_to_frame(img, k, cfg=None):
+    """Loaded histology -> working frame k (the frame of
+    atlas_coronal_rotated(..., k))."""
+    return rotate_k(img, k + histology_rotation_k(cfg))
+
+
+def frame_to_histology(img, k, cfg=None):
+    """Working frame k -> loaded histology orientation."""
+    return rotate_k(img, -(k + histology_rotation_k(cfg)))
+
+
+def labels_to_display_frame(labels_on_hist, k, d_shift):
+    """Loaded-orientation labels -> frame k, on the grid of
+    hf['shifted_histo'] / hf['mask'] (for QA figures and frame stats):
+    apply the same centroid shift, nearest-neighbour to keep label ids."""
+    d_row, d_col = d_shift
+    return apply_shift(histology_to_frame(labels_on_hist, k), d_row, d_col,
+                       order=0)
+
+
+def resample_to_histology_grid(img, C_inv, shape, px_mm, d_shift):
+    """Resample a crop-frame image (e.g. atlas T2*) onto the frame-k
+    histology grid of stage4_parcels' labels, before rotation back.
+
+    C_inv maps the centroid-SHIFTED histology grid to the crop; output pixel
+    q' of the unshifted grid samples C_inv(q' + d) - the same +d innermost
+    step stage4_parcels uses, so no second interpolation of a resampled
+    image is needed."""
+    d_row, d_col = d_shift
+    src = sitk.GetImageFromArray(np.asarray(img, dtype=np.float32))
+    src.SetSpacing((px_mm, px_mm))
+    ref = sitk.GetImageFromArray(np.zeros(shape, dtype=np.float32))
+    ref.SetSpacing((px_mm, px_mm))
+    X = sitk.CompositeTransform(2)
+    X.AddTransform(C_inv)                           # outermost (applied last)
+    X.AddTransform(sitk.TranslationTransform(       # innermost (applied first)
+        2, (float(d_col * px_mm), float(d_row * px_mm))))
+    return sitk.GetArrayFromImage(sitk.Resample(src, ref, X))
+
+
+def parcel_tissue_mask(hf, k):
+    """Tissue mask for parcels.csv, on the grid of stage4_parcels' labels
+    (unshifted: hf['weight_working'] is recentred by the centroid shift)."""
+    return frame_to_histology(hf["weight_unshifted"], k) > 0.1
+
+
 def rot90_index_maps(orig_shape, k):
     """
     Index maps for np.rot90: rotated[r, c] = orig[map_r[r, c], map_c[r, c]].
@@ -499,8 +569,8 @@ def _hist_pyramid_from_hd(hd, k):
     coarse_px = max(coarse_px, fine_px)   # coarse never finer than fine
     levels = {}
     for name, target_px in (("fine", fine_px), ("coarse", coarse_px)):
-        img = rotate_k(hd["image"], k)
-        weight = rotate_k(hd["weight"], k)
+        img = histology_to_frame(hd["image"], k)
+        weight = histology_to_frame(hd["weight"], k)
         iw = resize_to_working(img, calibrated_pixel_um(),
                                dst_pixel_um=target_px)
         ww = resize_mask_to_working(weight, calibrated_pixel_um(),
@@ -512,6 +582,7 @@ def _hist_pyramid_from_hd(hd, k):
         levels[name] = {
             "histo": apply_shift(iw, d_row, d_col),
             "weight": apply_shift(ww, d_row, d_col),
+            "weight_unshifted": ww,      # grid of stage4_parcels' labels
             "d_shift": (d_row, d_col),
             "shape": iw.shape,
             "px_um": float(target_px),
@@ -538,6 +609,7 @@ def histology_frame(hd, k, cfg):
         "hgrad": hgrad, "mask": wshift > 0.5,
         "d_shift": fine["d_shift"], "shape": fine["shape"],
         "histo_working": shifted, "weight_working": wshift,
+        "weight_unshifted": fine["weight_unshifted"],
         "px_um": fine["px_um"], "pyramid": levels,
     }
 
@@ -756,7 +828,8 @@ def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg,
         numberOfHistogramBins=acfg["histogram_bins"])
     R.SetMetricSamplingStrategy(R.RANDOM)
     R.SetMetricSamplingPercentage(
-        min(0.25, 200000.0 / float(fixed_grad.size)))
+        min(0.25, 200000.0 / float(fixed_grad.size)),
+        int(cfg["random_seed"]))          # reproducible sampling
     R.SetOptimizerAsRegularStepGradientDescent(
         learningRate=0.1, numberOfIterations=acfg["max_iterations"],
         minStep=1e-5, relaxationFactor=0.5)
@@ -884,7 +957,8 @@ def stage3_elastic(fixed_grad, moving_grad_pre, moving_grad_orig,
     R.SetMetricAsMattesMutualInformation(numberOfHistogramBins=40)
     R.SetMetricSamplingStrategy(R.RANDOM)
     R.SetMetricSamplingPercentage(
-        min(0.25, 200000.0 / float(fixed_grad.size)))
+        min(0.25, 200000.0 / float(fixed_grad.size)),
+        int(cfg["random_seed"]))          # reproducible sampling
     R.SetOptimizerAsGradientDescent(
         learningRate=0.1, numberOfIterations=ecfg["max_iterations"],
         convergenceMinimumValue=ecfg["convergence_minimum_value"],
@@ -1158,7 +1232,8 @@ def stage4_parcels(labels_data, ap_vox, ap_axis, k, slice_shape_SR,
                    crop_origin_rc, crop_shape_rc, d_shift_px,
                    histology_shape_k, px_mm=None):
     """
-    Resample WHS labels onto the ORIGINAL histology grid.
+    Resample WHS labels onto the histology working grid in its loaded
+    orientation, UNSHIFTED (the centroid shift d is undone by the chain).
 
     Geometry (all pieces verified by selftest and numeric probes):
       - labels_k = rotate_k(label_slice, k) and the atlas crop are views of
@@ -1214,7 +1289,7 @@ def stage4_parcels(labels_data, ap_vox, ap_axis, k, slice_shape_SR,
                         interpolator=sitk.sitkNearestNeighbor,
                         defaultPixelValue=0, outputPixelType=sitk.sitkUInt16)
     labels_k_hist = sitk.GetArrayFromImage(out)
-    labels_on_hist = rotate_k(labels_k_hist, -k)   # back to loaded orientation
+    labels_on_hist = frame_to_histology(labels_k_hist, k)   # loaded orientation
 
     lab = labels_on_hist.astype(np.int32)
     gy = np.abs(np.diff(lab, axis=0, prepend=lab[:1]))
@@ -1275,7 +1350,7 @@ def _show(ax, img, title, cmap="gray", **kw):
 
 
 def generate_montage(histo_orig, fixed_raw, hgrad, warped_best,
-                     labels_on_hist, tissue_mask, report, slice_name,
+                     labels_frame, tissue_mask, report, slice_name,
                      qa_dir, cfg):
     fig, axes = plt.subplots(2, 3, figsize=(15, 9))
     fig.suptitle(
@@ -1296,13 +1371,13 @@ def generate_montage(histo_orig, fixed_raw, hgrad, warped_best,
     ax.axis("off")
 
     ax = axes[1, 2]
-    ids = np.unique(labels_on_hist)
+    ids = np.unique(labels_frame)
     ids = ids[ids > 0]
     rng = np.random.default_rng(42)
-    lut = np.zeros((int(labels_on_hist.max()) + 1, 3))
+    lut = np.zeros((int(labels_frame.max()) + 1, 3))
     for i, lid in enumerate(ids):
         lut[int(lid)] = rng.random(3)
-    ax.imshow(lut[labels_on_hist])
+    ax.imshow(lut[labels_frame])
     ax.contour(tissue_mask, levels=[0.5], colors="w", linewidths=0.4)
     ax.set_title(f"WHS parcels on histology ({report['n_parcels']} regions)")
     ax.axis("off")
@@ -1324,6 +1399,8 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     name = hd["name"]
     t_slice0 = time.time()
     report = {"name": name, "orientation_k": orientation_k,
+              "histology_rotation_k": histology_rotation_k(cfg),
+              "random_seed": int(cfg["random_seed"]),
               "gates": {}, "stage1": {}, "stage2": {}, "stage3": {}}
     px_um = _effective_working_px_um(
         calibrated_pixel_um(), cfg["pixel_calibration"]["max_working_px"])
@@ -1562,7 +1639,7 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
         d_shift_px=(d_row, d_col), histology_shape_k=hf["shape"],
         px_mm=px)
     report["n_parcels"] = int(len(np.unique(labels_on_hist[labels_on_hist > 0])))
-    tissue_orig = rotate_k(hf["weight_working"], -orientation_k) > 0.1
+    tissue_orig = parcel_tissue_mask(hf, orientation_k)
 
     tifffile.imwrite(out_dirs["parcels"] / f"{name}_labels.tif",
                      labels_on_hist)
@@ -1582,7 +1659,9 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     if cfg["qa"]["save_montages"]:
         montage = generate_montage(
             hf["histo_working"], center_crop_to(ff["crop"], hf["shape"]),
-            hf["hgrad"], warped_grad, labels_on_hist, tissue_orig,
+            hf["hgrad"], warped_grad,
+            labels_to_display_frame(labels_on_hist, orientation_k,
+                                    (d_row, d_col)), hf["mask"],
             report, name, out_dirs["qa"], cfg)
         report["montage"] = str(montage)
 
@@ -1733,6 +1812,115 @@ def selftest():
     print(f"[selftest] stage-4 point chain T_crop∘Cinv∘d: "
           f"{'OK' if ok else 'FAIL'}")
 
+    # -- 8. scan orientation: the slides were scanned from the ROSTRAL face
+    # (dorsal up, subject's right on the viewer's left). Built from anatomy
+    # alone, such a scan must land in the atlas frame for every k. --
+    nR, nS, ap = 9, 6, 1
+    vol = rng.random((nR, 3, nS))                                # RAS grid
+    s_idx = (nS - 1 - np.arange(nS))[:, None]    # row 0 = most superior
+    r_idx = (nR - 1 - np.arange(nR))[None, :]    # col 0 = subject's right
+    scan = vol[r_idx, ap, s_idx]
+    for k in range(4):
+        hist_k = histology_to_frame(scan, k)
+        atlas_k = atlas_coronal_rotated(vol, None, ap, 1, k)
+        ok = (hist_k.shape == atlas_k.shape and np.allclose(hist_k, atlas_k)
+              and np.allclose(frame_to_histology(hist_k, k), scan))
+        ok_all &= ok
+        print(f"[selftest] rostral-face scan in atlas frame k={k}: "
+              f"{'OK' if ok else 'FAIL'}")
+
+    # -- 9. ROI centre: fallback results (method names as returned by
+    # pipeline.calibrate_roi_position_2d) never enter the median --
+    cals = [{"calibration_method": m} for m in
+            ("auto_nmi_grid_2stage", "fallback_no_tissue",
+             "fallback_no_valid_positions")]
+    ok = [c["calibration_method"] for c in valid_roi_calibrations(cals)] \
+        == ["auto_nmi_grid_2stage"]
+    ok_all &= ok
+    print(f"[selftest] ROI fallbacks excluded: {'OK' if ok else 'FAIL'}")
+
+    # -- 10. replaying saved transforms: an orientation_choice.json written
+    # under another (or no) histology_rotation_k must be refused --
+    h = histology_rotation_k()
+    ok = orientation_k_from_choice({"k": 1, "histology_rotation_k": h}) == 1
+    for stale in ({"k": 1}, {"k": 1, "histology_rotation_k": (h + 2) % 4}):
+        try:
+            orientation_k_from_choice(stale)
+            ok = False
+        except ValueError:
+            pass
+    ok_all &= ok
+    print(f"[selftest] stale orientation_choice refused: "
+          f"{'OK' if ok else 'FAIL'}")
+
+    # -- 11. the parcels.csv tissue mask lies on the grid of stage4_parcels'
+    # labels: loaded orientation, NOT recentred by the centroid shift --
+    cfg = load_config()
+    img = np.zeros((240, 320), np.float32)
+    img[20:90, 30:130] = 1.0                       # off-centre section
+    hf = histology_frame({"image": img, "weight": img.copy()}, 1, cfg)
+    m = parcel_tissue_mask(hf, 1)
+    got = np.argwhere(m).mean(axis=0)
+    want = np.argwhere(img > 0).mean(axis=0) * \
+        (np.array(m.shape) - 1) / (np.array(img.shape) - 1)
+    ok = bool(np.allclose(got, want, atol=1.5))
+    ok_all &= ok
+    print(f"[selftest] parcel tissue mask on labels grid: "
+          f"{np.round(got, 1)} vs {np.round(want, 1)} -> "
+          f"{'OK' if ok else 'FAIL'}")
+
+    # -- 12. labels drawn in QA figures land on the tissue they label:
+    # loaded-orientation labels of the tissue itself must coincide with
+    # hf['mask'] (the grid of hf['shifted_histo']) --
+    lab = labels_to_display_frame(m.astype(np.uint16), 1, hf["d_shift"]) > 0
+    dice = 2.0 * (lab & hf["mask"]).sum() / (lab.sum() + hf["mask"].sum())
+    ok = bool(dice > 0.97)
+    ok_all &= ok
+    print(f"[selftest] labels on QA display grid: Dice {dice:.3f} -> "
+          f"{'OK' if ok else 'FAIL'}")
+
+    # -- 13. saved atlas_on_hist is on the labels' (unshifted) grid: the
+    # display resample (on the centroid-shifted grid) with the shift undone,
+    # unshifted[q] = shifted[q + d] --
+    d = (7.3, -4.6)
+    px = WORKING_PIXEL_SIZE_MM
+    want = ndimage.shift(_resample(smooth, T), (-d[0], -d[1]), order=1)
+    got = resample_to_histology_grid(smooth, T, shape, px, d)
+    # compare only where the resample saw source data (T moves ~35 px, so
+    # its zero padding reaches past any fixed border margin)
+    valid = ndimage.binary_erosion(ndimage.shift(
+        _resample(np.ones(shape, np.float32), T), (-d[0], -d[1]),
+        order=0) > 0.999, iterations=3)
+    err = float(np.max(np.abs(got - want)[valid]) / np.ptp(want[valid]))
+    ok = err < 0.02
+    ok_all &= ok
+    print(f"[selftest] atlas_on_hist on labels grid: relerr {err:.3g} -> "
+          f"{'OK' if ok else 'FAIL'}")
+
+    # -- 14. stages 2 and 3 are reproducible: same input, same transform --
+    fx = ndimage.gaussian_filter(rng.random((96, 128)).astype(np.float32), 4)
+    mv = ndimage.shift(ndimage.rotate(fx, 3.0, reshape=False), (2.0, -3.0))
+    runs2 = [stage2_affine(fx, mv, np.ones_like(mv), 0.0, cfg)[1]["params"]
+             for _ in range(2)]
+    ident = sitk.AffineTransform(2)
+    runs3 = []
+    for _ in range(2):
+        tfm3, q3 = stage3_elastic(fx, mv, mv, ident, None, cfg)
+        runs3.append(None if tfm3 is None else
+                     [np.asarray(tfm3.GetNthTransform(i).GetParameters())
+                      for i in range(tfm3.GetNumberOfTransforms())])
+    # seeded runs agree to ~1e-12 (unseeded: ~1e-1); bit-equality would need
+    # single-threaded ITK, as the threads' metric sums are order-dependent
+    close = lambda a, b: np.allclose(a, b, rtol=1e-9, atol=1e-9)
+    ok2 = close([runs2[0][key] for key in sorted(runs2[0])],
+                [runs2[1][key] for key in sorted(runs2[1])])
+    ok3 = runs3[0] is not None and runs3[1] is not None and all(
+        close(a, b) for a, b in zip(runs3[0], runs3[1]))
+    ok = ok2 and ok3
+    ok_all &= ok
+    print(f"[selftest] stage 2 / stage 3 reproducible: "
+          f"{'OK' if ok2 else 'FAIL'} / {'OK' if ok3 else 'FAIL'}")
+
     print(f"[selftest] {'ALL OK' if ok_all else 'FAILED'}")
     return 0 if ok_all else 1
 
@@ -1740,6 +1928,13 @@ def selftest():
 # ===================================================================
 # Batch driver
 # ===================================================================
+
+def valid_roi_calibrations(cals):
+    """ROI calibrations usable for the (R, S) centre median. Fallbacks are
+    returned as 'fallback_no_tissue' / 'fallback_no_valid_positions'."""
+    return [c for c in cals
+            if not c["calibration_method"].startswith("fallback")]
+
 
 def main():
     ap = argparse.ArgumentParser(description="Golgi -> WHS registration v4")
@@ -1790,10 +1985,12 @@ def main():
     _P.HISTOLOGY_PIXEL_SIZE_UM = p_um
 
     print("Calibrating ROI (R,S) center...")
+    # v1 routine: compares against the atlas (S rows, R cols) slice = frame 0
     cals = [calibrate_roi_position_2d(
-        hd["image"], t2s_data, t2s_affine, brainmask_data, ap_axis=ap_axis,
+        histology_to_frame(hd["image"], 0), t2s_data, t2s_affine,
+        brainmask_data, ap_axis=ap_axis,
         target_ap_mm=cfg["ap_prior"]["first_slice_ap_mm"]) for hd in histo_all]
-    valid = [c for c in cals if c["calibration_method"] != "fallback"]
+    valid = valid_roi_calibrations(cals)
     if not valid:
         raise RuntimeError("ROI calibration failed on all slices")
     center_R = float(np.median([c["center_R_mm"] for c in valid]))
@@ -1812,7 +2009,9 @@ def main():
     for c in ori_diag.get("candidates", []):
         print(f"    k={c['k']}: NMI={c['nmi']:.4f}")
     with open(out_root / "orientation_choice.json", "w") as f:
-        json.dump({"k": orientation_k, "diagnostics": ori_diag}, f, indent=2)
+        json.dump({"k": orientation_k,
+                   "histology_rotation_k": histology_rotation_k(cfg),
+                   "diagnostics": ori_diag}, f, indent=2)
 
     slices = histo_all if args.slice is None else \
         [h for h in histo_all if h["name"] == args.slice

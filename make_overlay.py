@@ -13,7 +13,8 @@ pipeline used, then renders:
 
 Outputs
   v4/qa/<name>_overlay.png          per-slice superposition
-  v4/parcels/<name>_atlas_on_hist.tif  warped atlas T2* on the histology grid
+  v4/parcels/<name>_atlas_on_hist.tif  warped atlas T2* on the grid of
+                                       labels.tif (loaded orientation)
   v4/qa/overlay_summary_all.png     all-slice gallery of the blend panels
 
 Usage:
@@ -40,7 +41,9 @@ from pipeline import (
 from pipeline_v4 import (
     ATLAS_DIR, LABELS_FILENAME, T2S_FILENAME, WORKING_PIXEL_SIZE_MM,
     ap_mm_to_voxel, center_crop_to, histology_frame, fixed_frame_features,
-    invert_point_map_numeric, load_config, rotate_k, stage4_parcels,
+    invert_point_map_numeric, load_config, stage4_parcels,
+    frame_to_histology, orientation_k_from_choice,
+    labels_to_display_frame, resample_to_histology_grid,
     calibrate_pixel_size, set_pixel_scale, _effective_working_px_um,
     calibrated_pixel_um, parse_label_descriptions, LABEL_DESC_FILENAME,
     apply_mask_source,
@@ -269,8 +272,8 @@ def process_slice(name, cfg, k, atlas, label_desc, px_um=None, relabel=False):
     if relabel:
         # Refresh the pipeline's Stage-4 outputs with the current (fixed)
         # inversion code, without re-running stages 0-3.
-        from pipeline_v4 import parcels_to_csv
-        tissue_orig = rotate_k(hf["weight_working"], -k) > 0.1
+        from pipeline_v4 import parcels_to_csv, parcel_tissue_mask
+        tissue_orig = parcel_tissue_mask(hf, k)
         tifffile.imwrite(V4 / "parcels" / f"{name}_labels.tif",
                          labels_on_hist)
         tifffile.imwrite(V4 / "parcels" / f"{name}_boundary_um.tif",
@@ -285,13 +288,18 @@ def process_slice(name, cfg, k, atlas, label_desc, px_um=None, relabel=False):
         with open(V4 / "reports" / f"{name}_report.json", "w") as f:
             json.dump(report, f, indent=2, default=str)
         print(f"  {name}: relabeled ({report['n_parcels']} parcels)")
-    labels_k = rotate_k(labels_on_hist, k)
+    # frame k on the centroid-shifted grid of hf['shifted_histo'] and
+    # atlas_on_hist, so QA drawing and extract_s1 stats share one grid
+    labels_k = labels_to_display_frame(labels_on_hist, k, hf["d_shift"])
 
+    # saved like labels.tif: loaded orientation, unshifted grid
+    atlas_loaded = frame_to_histology(resample_to_histology_grid(
+        crop, C_inv, hf["shape"], px, hf["d_shift"]), k)
     tifffile.imwrite(V4 / "parcels" / f"{name}_atlas_on_hist.tif",
-                     atlas_on_hist.astype(np.float32))
+                     atlas_loaded.astype(np.float32))
 
     render(name, report, hf, atlas_on_hist, presence, labels_k)
-    return atlas_on_hist, hf, labels_k, report
+    return atlas_on_hist, hf, labels_k, report, labels_on_hist
 
 
 def _centers():
@@ -375,7 +383,8 @@ def main():
         return selftest()
 
     cfg = load_config()
-    k = json.load(open(V4 / "orientation_choice.json"))["k"]
+    k = orientation_k_from_choice(
+        json.load(open(V4 / "orientation_choice.json")), cfg)
     px_um = load_calibrated_px(cfg)
     print(f"Calibrated pixel size: {calibrated():.3f} um/px "
           f"-> working {px_um:.1f} um/px")
@@ -405,7 +414,7 @@ def main():
                             relabel=args.relabel)
         if res is None:
             continue
-        atlas_on_hist, hf, labels_k, report = res
+        atlas_on_hist, hf, labels_k, report, _ = res
         h01 = robust_norm(hf["shifted_histo"])
         a01 = robust_norm(atlas_on_hist)
         gallery.append((name, report,
@@ -437,7 +446,8 @@ def main():
 def selftest():
     """Render for s000 with chain verification and print geometry probes."""
     cfg = load_config()
-    k = json.load(open(V4 / "orientation_choice.json"))["k"]
+    k = orientation_k_from_choice(
+        json.load(open(V4 / "orientation_choice.json")), cfg)
     t2s = load_atlas_volume(ATLAS_DIR / T2S_FILENAME)
     atlas = {
         "t2s": t2s,
