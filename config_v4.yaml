@@ -17,6 +17,10 @@ random_seed: 42
 # atlas brainmask pixels at the prior AP level.
 pixel_calibration:
   method: auto            # auto | fixed
+  # area | width. s001-s005 lost ~10-16 % of their ventral extent, which
+  # biases area conservation (~5-8 % too large a pixel); the left-right
+  # width survives it. Sections clipped on a left/right side are skipped.
+  estimator: width
   nominal_p_um: 1.6141    # legacy value, used only as fallback
   min_p_um: 2.0           # sanity window for the area-based estimate
   max_p_um: 30.0

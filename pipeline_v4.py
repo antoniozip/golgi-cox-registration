@@ -147,6 +147,16 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
     else:
         bm_slice = brainmask_data[:, :, ap_vox]
     n_atlas = int((bm_slice > 0.5).sum())
+    estimator = pcfg.get("estimator", "area")
+    if estimator == "width":
+        codes = nib.aff2axcodes(t2s_affine)
+        plane_axes = [a for a in range(3) if a != ap_axis]
+        w_atlas = _largest_component_extent(
+            bm_slice > 0.5, plane_axes.index(codes.index("R")))
+        # loaded histology: L-R = columns unless the scan is rotated by 90
+        even = histology_rotation_k(cfg) % 2 == 0
+        lr_axis_h = 1 if even else 0
+        lr_sides = ("left", "right") if even else ("top", "bottom")
 
     per_slice, used = [], []
     for hd in hd_list:
@@ -171,6 +181,17 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
             p = 1000.0 * atlas_px * np.sqrt(n_atlas / A_eff)
         else:
             p = None
+        if estimator == "width":
+            # left-right width survives ventral/dorsal tissue loss; only
+            # a section clipped on a left/right side is unusable
+            cs = hd.get("clipped_sides")
+            lr_clipped = (any(cs.get(s, False) for s in lr_sides) if cs else
+                          bool(np.take(m, 0, lr_axis_h).any() or
+                               np.take(m, -1, lr_axis_h).any()))
+            w_h = _largest_component_extent(m, lr_axis_h)
+            p = None if lr_clipped or w_h == 0 else \
+                1000.0 * atlas_px * w_atlas / w_h
+            src = "clipped_left_right" if lr_clipped else "width"
         entry = {"name": hd["name"], "mask_px": A, "clipped": clipped,
                  "area_used": A_eff, "area_source": src,
                  "p_um": None if p is None else float(p), "used": False}
@@ -182,7 +203,8 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
 
     if used:
         p_um = float(np.median(used))
-        method = "area_conservation"
+        method = "width_conservation" if estimator == "width" else \
+            "area_conservation"
     else:
         p_um = float(HISTOLOGY_PIXEL_SIZE_UM)
         method = "fallback_nominal"
@@ -201,6 +223,17 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
             HISTOLOGY_PIXEL_SIZE_UM)
     set_pixel_scale(p_um)
     return p_um, diag
+
+
+def _largest_component_extent(mask, axis):
+    """Extent in pixels of the mask's largest connected component along
+    `axis` (fragments and detached debris are ignored)."""
+    lab, n = ndimage.label(mask)
+    if n == 0:
+        return 0
+    big = lab == (int(np.argmax(np.bincount(lab.ravel())[1:])) + 1)
+    idx = np.nonzero(big.any(axis=1 - axis))[0]
+    return int(idx[-1] - idx[0] + 1)
 
 
 def _effective_working_px_um(p_um, max_px=1400):
@@ -839,10 +872,17 @@ def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg,
     R.SetMetricFixedMask(sitk.Cast(fixed > 1e-6, sitk.sitkUInt8))
     R.SetInitialTransform(T0, inPlace=False)
 
+    # single thread: threaded metric sums are order-dependent and made seeded
+    # reruns drift (up to ~5e-5); this stage is short, so exactness is cheap.
+    # R.SetNumberOfThreads(1) does not reach the metric; the global default does.
+    n_threads = sitk.ProcessObject.GetGlobalDefaultNumberOfThreads()
+    sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(1)
     try:
         T2 = as_affine(R.Execute(fixed, moving))
     except RuntimeError as e:
         return None, {"error": str(e), "accepted": False}
+    finally:
+        sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(n_threads)
 
     q = {"params": decompose_affine(T2)}
     q["optimizer_iterations"] = int(R.GetOptimizerIteration())
@@ -1920,6 +1960,30 @@ def selftest():
     ok_all &= ok
     print(f"[selftest] stage 2 / stage 3 reproducible: "
           f"{'OK' if ok2 else 'FAIL'} / {'OK' if ok3 else 'FAIL'}")
+
+    # -- 15. pixel calibration survives ventral truncation: an elliptic
+    # section at a known 8.0 um/px with its ventral 20 % of height cut off
+    # must still calibrate to 8.0 um/px (width estimator) --
+    ax_ = ATLAS_PIXEL_SIZE_MM
+    rr, ss = np.mgrid[:100, :80]                              # (R, S) voxels
+    plane = (((rr - 50) / 40.0) ** 2 + ((ss - 40) / 28.0) ** 2 <= 1)
+    bmv = np.repeat(plane[:, None, :], 3, axis=1).astype(np.float32)
+    aff_ = np.diag([ax_, ax_, ax_, 1.0])
+    true_p = 8.0
+    a_px, b_px = 40 * ax_ * 1000 / true_p, 28 * ax_ * 1000 / true_p
+    yy, xx = np.mgrid[:400, :520]                 # rows = D-V, cols = L-R
+    sec = ((xx - 260) / a_px) ** 2 + ((yy - 190) / b_px) ** 2 <= 1
+    sec[yy > 190 + 0.6 * b_px] = False            # ventral part lost
+    cfg_w = json.loads(json.dumps(cfg))
+    cfg_w["pixel_calibration"]["estimator"] = "width"
+    p_w, _ = calibrate_pixel_size(
+        [{"name": "t", "weight": sec.astype(np.float32)}], bmv, aff_, bmv,
+        1, ax_, cfg_w)
+    ok = abs(p_w - true_p) / true_p < 0.03
+    ok_all &= ok
+    print(f"[selftest] width calibration under truncation: {p_w:.2f} vs "
+          f"{true_p:.2f} um/px -> {'OK' if ok else 'FAIL'}")
+    set_pixel_scale(HISTOLOGY_PIXEL_SIZE_UM)       # undo the global side effect
 
     print(f"[selftest] {'ALL OK' if ok_all else 'FAILED'}")
     return 0 if ok_all else 1
