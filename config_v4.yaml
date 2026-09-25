@@ -7,6 +7,8 @@
 # Seed of the random metric sampling in Stages 2-3 (SimpleITK seeds from
 # the wall clock otherwise, so identical reruns gave different transforms).
 random_seed: 42
+# Slices registered in parallel worker processes (1 = sequential).
+parallel_workers: 6
 
 # ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
 # failure mode) ──────────────────────────────────────────────────
@@ -17,6 +19,10 @@ random_seed: 42
 # atlas brainmask pixels at the prior AP level.
 pixel_calibration:
   method: auto            # auto | fixed
+  # area | width. s001-s005 lost ~10-16 % of their ventral extent, which
+  # biases area conservation (~5-8 % too large a pixel); the left-right
+  # width survives it. Sections clipped on a left/right side are skipped.
+  estimator: width
   nominal_p_um: 1.6141    # legacy value, used only as fallback
   min_p_um: 2.0           # sanity window for the area-based estimate
   max_p_um: 30.0
@@ -122,3 +128,17 @@ parcels:
 qa:
   save_montages: true
   montage_dpi: 130
+
+# ── Dorsal-ventral anchoring ──────────────────────────────────────
+# s001-s005 lack ventral tissue, so their centroid sits dorsal of the
+# brain centre; dorsal_edge aligns the intact dorsal edges instead.
+alignment:
+  # centroid: best mean tissue Dice on this batch (0.918 vs 0.896-0.905
+  # with dorsal-edge anchoring, whose NMI-based choice is unreliable)
+  dv_anchor: centroid          # centroid | dorsal_edge
+  # Stage-1d scale anchor: area | width (default: the calibration
+  # estimator). area reproduces the width-calibration baseline run.
+  scale_anchor: area
+  # anchor only sections whose height/width falls short of the atlas's
+  # by more than this (s000 2 %, s001-s005 9.5-15.5 %)
+  truncation_threshold: 0.05
