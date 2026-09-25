@@ -3,6 +3,11 @@
 # Single place to tune orientation, priors, search bounds, gates.
 # ═══════════════════════════════════════════════════════════════════
 
+# ── Reproducibility ───────────────────────────────────────────────
+# Seed of the random metric sampling in Stages 2-3 (SimpleITK seeds from
+# the wall clock otherwise, so identical reruns gave different transforms).
+random_seed: 42
+
 # ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
 # failure mode) ──────────────────────────────────────────────────
 # The scan TIFFs carry no resolution metadata, and the nominal
@@ -29,27 +34,44 @@ mask_source:
   v2_dir: masks_v2        # <name>_mask.tif expected inside
 
 # ── Stage 0: discrete orientation ─────────────────────────────────
-# The in-plane orientation is a DISCRETE choice (k * 90°, k ∈ {0,1,2,3}),
-# determined once on the reference slice by NMI against the atlas crop.
-# Mirrors are excluded (they would flip brain laterality). The continuous
-# rotation/scale search is bounded to small refinements around k*90°.
-# Set force_rotation_k to skip auto-detection (e.g. force_rotation_k: 2).
+# k (k * 90°, k ∈ {0,1,2,3}) is the WORKING-FRAME rotation, applied to both
+# histology and atlas: it cannot change their relative orientation (that is
+# histology_rotation_k below), so NMI auto-detection only picks a frame and
+# its scores differ by noise. Mirrors are excluded (they would flip brain
+# laterality). The continuous rotation/scale search is bounded to small
+# refinements around the frame.
 orientation:
   reference_slice: "3_MIA_vetrino3_s000"
-  # force_rotation_k: 0
+  # 1 = midline horizontal: the frame the QA overlays use and that
+  # extract_s1.py's hemisphere-midline logic assumes (odd k only).
+  force_rotation_k: 1
+  # How the slides were scanned: k*90° taking each loaded section into the
+  # atlas slice convention ((S rows, R cols), row 0 = inferior), inverted
+  # on output. The k above is shared by histology and atlas, so it cannot
+  # change their relative orientation - this setting does.
+  # 2 = rostral face scanned, dorsal up (verified on s000-s005 anatomy:
+  # the scans were dorsal-ventral inverted against the atlas at 0).
+  histology_rotation_k: 2
 
 # ── Stage 1: AP prior + coarse rigid search ───────────────────────
 ap_prior:
   # Known section order: consecutive 100 um sections, s000 most anterior.
-  # Empirically corrected (probe_ap_scan.py): unrestricted NMI AP-scan puts
-  # s000 at -1.3 mm with 100% atlas coverage; the old +2.5 mm prior sat in a
-  # NMI trough and made hindlimb S1 (atlas AP +0.86..-1.52) unreachable.
-  first_slice_ap_mm: -1.4       # s000 = -1.4 mm from Bregma (was +2.5)
+  # The -1.4 mm value (from probe_ap_scan.py) was an artifact of the
+  # dorsal-ventral inverted atlas (see orientation.histology_rotation_k).
+  # Re-derived with the corrected orientation by a scale-consistent AP scan
+  # (pixel size re-calibrated at each candidate AP): the NMI summed over
+  # s000-s005 plateaus at WHS AP +2.5..+3.5 mm, posterior levels score 2-3x
+  # lower. A 3.25 prior pulled every slice posterior (2 at the bound); the
+  # joint fit with ONE shared pixel size puts s000 at +2.8 with 0.1 mm
+  # spacing (analysis-output/section_spacing/).
+  first_slice_ap_mm: 2.8        # s000, WHS AP (mm)
   slice_spacing_mm: 0.1         # 100 um sections -> 0.1 mm per slice
   per_slice_ap_offset_mm:       # optional manual AP correction per slice
     # s002: 0.0
-  ap_refinement_search_mm: 0.45 # max |AP correction| allowed around the prior
-                                # (0.2 was too tight: s004 rode the bound)
+  ap_refinement_search_mm: 0.1  # max |AP correction| around the prior: one
+                                # section spacing. At 0.45 the per-slice NMI
+                                # wandered up to +/-0.37 mm off the batch line
+                                # (s000/s001 out of section order).
   ap_refinement_step_mm: 0.0390625  # one atlas voxel
 
 rigid_search:

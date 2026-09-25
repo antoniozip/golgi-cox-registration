@@ -39,7 +39,7 @@ from pipeline import load_atlas_volume, load_brainmask, load_histology_data
 from pipeline_v4 import (
     ATLAS_DIR, LABELS_FILENAME, LABEL_DESC_FILENAME, parse_label_descriptions,
     load_config, calibrated_pixel_um, _effective_working_px_um,
-    apply_mask_source,
+    apply_mask_source, orientation_k_from_choice,
 )
 import make_overlay as mo
 
@@ -130,7 +130,7 @@ def process(name, cfg, k, atlas, label_desc, px_um, rows):
     if res is None:
         print(f"  {name}: chain verification failed - skipped")
         return None
-    atlas_on_hist, hf, labels_k, report = res
+    atlas_on_hist, hf, labels_k, report, labels_on_hist = res
 
     hist = hf["shifted_histo"]
     h01 = mo.robust_norm(hist)
@@ -184,7 +184,10 @@ def process(name, cfg, k, atlas, label_desc, px_um, rows):
 
     # ---- save mask ----
     OUT.mkdir(parents=True, exist_ok=True)
-    tifffile.imwrite(OUT / f"{name}_s1_mask.tif", s1.astype(np.uint8))
+    # like labels.tif: loaded orientation, unshifted grid (labels_k is the
+    # centroid-shifted display frame)
+    tifffile.imwrite(OUT / f"{name}_s1_mask.tif",
+                     s1_union(labels_on_hist).astype(np.uint8))
 
     # ---- figure ----
     fig, axes = plt.subplots(1, 4, figsize=(21, 6.2))
@@ -263,7 +266,8 @@ def main():
     args = ap.parse_args()
 
     cfg = load_config()
-    k = json.load(open(V4 / "orientation_choice.json"))["k"]
+    k = orientation_k_from_choice(
+        json.load(open(V4 / "orientation_choice.json")), cfg)
     px_um = mo.load_calibrated_px(cfg)
     print(f"Calibrated pixel size: {calibrated_pixel_um():.3f} um/px "
           f"-> working {px_um:.1f} um/px")

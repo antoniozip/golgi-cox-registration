@@ -17,7 +17,7 @@ from pipeline import load_atlas_volume, load_brainmask, load_histology_data
 from pipeline_v4 import (
     ATLAS_DIR, T2S_FILENAME, LABELS_FILENAME, load_config,
     histology_frame, fixed_frame_features, center_crop_to, ap_mm_to_voxel,
-    weighted_nmi, apply_mask_source,
+    weighted_nmi, apply_mask_source, orientation_k_from_choice,
 )
 
 V4 = mo.V4
@@ -57,7 +57,8 @@ def scan(name, cfg, k, t2s, t2s_affine, brainmask, hd, px_um, ap_lo=-2.0,
 
 def main():
     cfg = load_config()
-    k = json.load(open(V4 / "orientation_choice.json"))["k"]
+    k = orientation_k_from_choice(
+        json.load(open(V4 / "orientation_choice.json")), cfg)
     t2s, t2s_affine = load_atlas_volume(ATLAS_DIR / T2S_FILENAME)
     brainmask = load_brainmask()
     histo = apply_mask_source(load_histology_data())
