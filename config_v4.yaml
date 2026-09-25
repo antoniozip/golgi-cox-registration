@@ -7,6 +7,8 @@
 # Seed of the random metric sampling in Stages 2-3 (SimpleITK seeds from
 # the wall clock otherwise, so identical reruns gave different transforms).
 random_seed: 42
+# Slices registered in parallel worker processes (1 = sequential).
+parallel_workers: 6
 
 # ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
 # failure mode) ──────────────────────────────────────────────────
@@ -126,3 +128,12 @@ parcels:
 qa:
   save_montages: true
   montage_dpi: 130
+
+# ── Dorsal-ventral anchoring ──────────────────────────────────────
+# s001-s005 lack ventral tissue, so their centroid sits dorsal of the
+# brain centre; dorsal_edge aligns the intact dorsal edges instead.
+alignment:
+  dv_anchor: dorsal_edge       # centroid | dorsal_edge
+  # anchor only sections whose height/width falls short of the atlas's
+  # by more than this (s000 2 %, s001-s005 9.5-15.5 %)
+  truncation_threshold: 0.05

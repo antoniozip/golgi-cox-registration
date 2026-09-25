@@ -390,6 +390,80 @@ def resample_to_histology_grid(img, C_inv, shape, px_mm, d_shift):
     return sitk.GetArrayFromImage(sitk.Resample(src, ref, X))
 
 
+def dorsal_axis(k):
+    """(frame axis, +1/-1): direction of increasing S (dorsal) in frame k,
+    from the atlas slice convention (S rows, R cols) rotated by k."""
+    s_idx = rotate_k(np.arange(6.0)[:, None] * np.ones((6, 5)), k)
+    g0 = float(np.mean(np.diff(s_idx, axis=0)))
+    g1 = float(np.mean(np.diff(s_idx, axis=1)))
+    return (0, int(np.sign(g0))) if abs(g0) > abs(g1) else (1, int(np.sign(g1)))
+
+
+def dorsal_edge_shift_px(hist_mask, atlas_mask, atlas_origin_rc, k):
+    """Extra (d_row, d_col) moving the histology so its dorsal edge meets
+    the atlas brain's (truncated sections lack ventral tissue, so the
+    tissue centroid sits dorsal of the brain centre).
+
+    atlas_mask may be larger than the histology frame (the uncropped atlas
+    crop, so the field of view cannot clip its edge); atlas_origin_rc is the
+    histology-frame position of its pixel (0, 0)."""
+    axis, sign = dorsal_axis(k)
+    q = 99.5 if sign > 0 else 0.5                  # robust dorsal-most extent
+    e_h = float(np.percentile(np.nonzero(hist_mask)[axis], q))
+    e_a = float(np.percentile(np.nonzero(atlas_mask)[axis], q)) + \
+        atlas_origin_rc[axis]
+    d = [0.0, 0.0]
+    d[axis] = e_a - e_h
+    return tuple(d)
+
+
+def start_score(hd, extra_um, t2s_data, t2s_affine, brainmask_data, vox,
+                ap_axis, k, center_R, center_S, cfg):
+    """Coarse Stage-1b NMI reachable from a histology start frame."""
+    hfc = _pyr_frame(hd, k, "coarse", extra_um=extra_um)
+    hfc["fov_rc_mm"] = (hfc["shape"][0] * hfc["px_um"] / 1000.0,
+                        hfc["shape"][1] * hfc["px_um"] / 1000.0)
+    ffc = fixed_frame_features(t2s_data, t2s_affine, brainmask_data, vox,
+                               ap_axis, k, center_R, center_S, hfc, cfg)
+    rs = cfg["rigid_search"]
+    return float(rigid_grid_search(
+        hfc["hgrad"], hfc["mask"], ffc["grad"], ffc["mask"],
+        rs["coarse_rotations_deg"], rs["coarse_scales"],
+        rs["coarse_translation_range_mm"], rs["coarse_translation_step_mm"],
+        px_um=hfc["px_um"])["nmi"])
+
+
+def needs_dorsal_anchor(hist_mask, atlas_mask, k, cfg):
+    """True when tissue was lost ventrally (section shorter than the atlas
+    brain relative to its left-right width)."""
+    dv = dorsal_axis(k)[0]
+    hw = lambda m: _largest_component_extent(m, dv) / max(
+        _largest_component_extent(m, 1 - dv), 1)
+    deficit = 1.0 - hw(hist_mask) / max(hw(atlas_mask), 1e-9)
+    return bool(deficit > cfg.get("alignment", {}).get(
+        "truncation_threshold", 0.05))
+
+
+def lr_clipped(hd, cfg):
+    """Section clipped by the scan frame on a left or right side."""
+    even = histology_rotation_k(cfg) % 2 == 0
+    cs = hd.get("clipped_sides") or {}
+    return any(cs.get(sd, False) for sd in
+               (("left", "right") if even else ("top", "bottom")))
+
+
+def geometric_scale(fixed_mask, hist_mask, k, cfg, lr_clipped=False):
+    """Atlas-to-histology size ratio for the Stage-1 scale anchor: the
+    left-right width ratio with the width estimator (ventral tissue loss
+    biases areas), otherwise the area ratio."""
+    if cfg["pixel_calibration"].get("estimator", "area") == "width" \
+            and not lr_clipped:
+        lr = 1 - dorsal_axis(k)[0]
+        return _largest_component_extent(fixed_mask, lr) / max(
+            _largest_component_extent(hist_mask, lr), 1)
+    return float(np.sqrt(fixed_mask.sum() / max(hist_mask.sum(), 1)))
+
+
 def parcel_tissue_mask(hf, k):
     """Tissue mask for parcels.csv, on the grid of stage4_parcels' labels
     (unshifted: hf['weight_working'] is recentred by the centroid shift)."""
@@ -584,7 +658,7 @@ def apply_mask_source(histo_all, cfg=None):
     return histo_all
 
 
-def _hist_pyramid_from_hd(hd, k):
+def _hist_pyramid_from_hd(hd, k, extra_um=(0.0, 0.0)):
     """Build the working-resolution pyramid for one slice.
 
     Levels (pixel sizes in um):
@@ -612,6 +686,8 @@ def _hist_pyramid_from_hd(hd, k):
         tgt = np.array(ww.shape) / 2.0 - 0.5
         d_row, d_col = (float(tgt[0] - cen[0]), float(tgt[1] - cen[1])) \
             if cen is not None else (0.0, 0.0)
+        d_row += extra_um[0] / target_px       # dorsal-edge anchoring
+        d_col += extra_um[1] / target_px
         levels[name] = {
             "histo": apply_shift(iw, d_row, d_col),
             "weight": apply_shift(ww, d_row, d_col),
@@ -623,14 +699,14 @@ def _hist_pyramid_from_hd(hd, k):
     return levels
 
 
-def histology_frame(hd, k, cfg):
+def histology_frame(hd, k, cfg, extra_um=(0.0, 0.0)):
     """Rotate histology to frame k, resample to working res, centroid-align.
 
     Returns dict with shifted_histo, shifted_weight(float), hgrad, mask,
     d_shift=(d_row, d_col), shape.
     """
     rs = cfg["rigid_search"]
-    levels = _hist_pyramid_from_hd(hd, k)
+    levels = _hist_pyramid_from_hd(hd, k, extra_um)
     fine = levels["fine"]
 
     shifted = fine["histo"]
@@ -673,9 +749,9 @@ def fixed_frame_features(t2s_data, t2s_affine, brainmask_data, ap_vox,
             "crop_origin_rc": crop_origin_rc}
 
 
-def _pyr_frame(hd, k, level):
+def _pyr_frame(hd, k, level, extra_um=(0.0, 0.0)):
     """A pyramid level shaped like a histology_frame dict (for grid search)."""
-    lv = _hist_pyramid_from_hd(hd, k)[level]
+    lv = _hist_pyramid_from_hd(hd, k, extra_um)[level]
     g = compute_gradient_feature(
         lv["histo"], lv["px_um"], sigma_um=100.0)
     return {"shifted_histo": lv["histo"], "shifted_weight": lv["weight"],
@@ -1451,10 +1527,40 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     # -- histology frames: fine for refinement, coarse for Stage-1 search --
     hf = histology_frame(hd, orientation_k, cfg)
     hf["fov_rc_mm"] = (hf["shape"][0] * px, hf["shape"][1] * px)
+    extra_um = (0.0, 0.0)
+    if cfg.get("alignment", {}).get("dv_anchor", "centroid") == "dorsal_edge":
+        # truncated sections lack ventral tissue: align the intact dorsal
+        # edge with the atlas brain's (at the prior AP, uncropped crop)
+        vox0 = ap_mm_to_voxel(ap_prior_mm(name, cfg), t2s_affine, ap_axis,
+                              t2s_data.shape[ap_axis])
+        ff0 = fixed_frame_features(t2s_data, t2s_affine, brainmask_data,
+                                   vox0, ap_axis, orientation_k,
+                                   center_R, center_S, hf, cfg)
+        r0c, c0c = center_crop_offset(ff0["crop_shape"], hf["shape"])
+        truncated = needs_dorsal_anchor(hf["mask"], ff0["crop_mask"] > 0.5,
+                                        orientation_k, cfg)
+        report["truncated"] = truncated
+        if truncated:                  # complete sections keep the centroid
+            dr, dc = dorsal_edge_shift_px(hf["mask"], ff0["crop_mask"] > 0.5,
+                                          (-r0c, -c0c), orientation_k)
+            cand = (dr * hf["px_um"], dc * hf["px_um"])
+            # two-start Stage 1: centroid vs dorsal-edge start compete on
+            # the coarse Stage-1b score; the anchor must earn its place
+            sc = {nm: start_score(hd, ex, t2s_data, t2s_affine, brainmask_data,
+                                  vox0, ap_axis, orientation_k, center_R,
+                                  center_S, cfg)
+                  for nm, ex in (("centroid", (0.0, 0.0)), ("dorsal_edge", cand))}
+            report["start_scores"] = sc
+            if sc["dorsal_edge"] > sc["centroid"]:
+                extra_um = cand
+                hf = histology_frame(hd, orientation_k, cfg, extra_um=extra_um)
+                hf["fov_rc_mm"] = (hf["shape"][0] * px, hf["shape"][1] * px)
+    report["start"] = "centroid" if extra_um == (0.0, 0.0) else "dorsal_edge"
+    report["dorsal_edge_shift_um"] = [float(extra_um[0]), float(extra_um[1])]
     d_row, d_col = hf["d_shift"]
     report["centroid_shift_px"] = [d_row, d_col]
 
-    hfc = _pyr_frame(hd, orientation_k, "coarse")
+    hfc = _pyr_frame(hd, orientation_k, "coarse", extra_um=extra_um)
     hfc["fov_rc_mm"] = (hfc["shape"][0] * hfc["px_um"] / 1000.0,
                         hfc["shape"][1] * hfc["px_um"] / 1000.0)
 
@@ -1548,9 +1654,9 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     # scale running to the grid ceiling at 1.32 while geometry says 0.94),
     # so the accepted pose is FORCED into a band around the geometric
     # estimate; rotation and translation still come from the NMI search.
-    n_fixed = int(fixed_mask.sum())
-    n_hist = int(hf["mask"].sum())
-    s_area = float(np.sqrt(n_fixed / max(n_hist, 1)))
+    report["lr_clipped"] = lr_clipped(hd, cfg)
+    s_area = geometric_scale(fixed_mask, hf["mask"], orientation_k, cfg,
+                             lr_clipped=report["lr_clipped"])
     band_lo, band_hi = 0.88 * s_area, 1.12 * s_area
     s1["area_scale_candidate"] = s_area
     if not (band_lo <= s1["scale"] <= band_hi):
@@ -1985,6 +2091,37 @@ def selftest():
           f"{true_p:.2f} um/px -> {'OK' if ok else 'FAIL'}")
     set_pixel_scale(HISTOLOGY_PIXEL_SIZE_UM)       # undo the global side effect
 
+    # -- 16. truncation-aware alignment in frame k=1 (dorsal = +col): a
+    # section 9 px ventral of the atlas brain with its ventral cap missing
+    # must be moved +9 px by its dorsal edge, and its geometric scale vs
+    # the full brain must stay 1.0 (width, not area) --
+    rr, cc = np.mgrid[:130, :170]
+    atl_m = ((rr - 60) / 45.0) ** 2 + ((cc - 80) / 32.0) ** 2 <= 1
+    his_m = ((rr - 60) / 45.0) ** 2 + ((cc - 71) / 32.0) ** 2 <= 1
+    his_m[cc < 71 - 0.6 * 32] = False
+    sh = dorsal_edge_shift_px(his_m, atl_m, (0, 0), 1)
+    sc = geometric_scale(atl_m, his_m, 1, cfg_w)
+    ok = (dorsal_axis(1) == (1, 1) and abs(sh[0]) <= 1 and
+          abs(sh[1] - 9) <= 1 and abs(sc - 1.0) < 0.02)
+    ok_all &= ok
+    # -- 17. anchoring only where needed: a complete section keeps the
+    # centroid start, a truncated one is anchored; a left/right-clipped
+    # section's scale anchor falls back to the area ratio --
+    full_m = ((rr - 60) / 45.0) ** 2 + ((cc - 71) / 32.0) ** 2 <= 1
+    clip_m = full_m & (rr > 30)                    # clipped on one L-R side
+    a_ratio = float(np.sqrt(atl_m.sum() / clip_m.sum()))
+    ok17 = (not needs_dorsal_anchor(full_m, atl_m, 1, cfg_w) and
+            needs_dorsal_anchor(his_m, atl_m, 1, cfg_w) and
+            lr_clipped({"clipped_sides": {"left": True}}, cfg_w) and
+            abs(geometric_scale(atl_m, clip_m, 1, cfg_w, lr_clipped=True)
+                - a_ratio) < 1e-9)
+    ok_all &= ok17
+    print(f"[selftest] conditional anchoring/clipped scale: "
+          f"{'OK' if ok17 else 'FAIL'}")
+    print(f"[selftest] truncation-aware alignment: dorsal {dorsal_axis(1)}, "
+          f"shift {np.round(sh, 1)}, scale {sc:.3f} -> "
+          f"{'OK' if ok else 'FAIL'}")
+
     print(f"[selftest] {'ALL OK' if ok_all else 'FAILED'}")
     return 0 if ok_all else 1
 
@@ -1992,6 +2129,36 @@ def selftest():
 # ===================================================================
 # Batch driver
 # ===================================================================
+
+_WORKER_ARGS = None
+
+
+def _init_worker(n_threads):
+    sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(n_threads)
+
+
+def _register_worker(hd):
+    return register_slice(hd, *_WORKER_ARGS)
+
+
+def _register_all(slices, args, cfg):
+    """Register slices, in parallel worker processes when configured.
+    Workers are forked after the atlas is loaded (shared copy-on-write) and
+    split the cores' ITK threads; stages are seeded, so results match the
+    sequential run up to stage-3 floating-point summation order."""
+    global _WORKER_ARGS
+    n = min(int(cfg.get("parallel_workers", 1)), len(slices))
+    if n <= 1:
+        return [register_slice(hd, *args) for hd in slices]
+    import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
+    _WORKER_ARGS = args
+    n_thr = max(1, mp.cpu_count() // n)
+    with ProcessPoolExecutor(n, mp_context=mp.get_context("fork"),
+                             initializer=_init_worker,
+                             initargs=(n_thr,)) as ex:
+        return list(ex.map(_register_worker, slices))
+
 
 def valid_roi_calibrations(cals):
     """ROI calibrations usable for the (R, S) centre median. Fallbacks are
@@ -2085,11 +2252,10 @@ def main():
         return 1
 
     all_reports = []
-    for hd in slices:
-        rep = register_slice(hd, t2s_data, t2s_affine, brainmask_data,
-                             labels_data, ap_axis, atlas_shape_SR,
-                             center_R, center_S, orientation_k, cfg,
-                             out_dirs, label_desc)
+    for rep in _register_all(slices, (
+            t2s_data, t2s_affine, brainmask_data, labels_data, ap_axis,
+            atlas_shape_SR, center_R, center_S, orientation_k, cfg,
+            out_dirs, label_desc), cfg):
         all_reports.append(rep)
         print(f"  {rep['name']}: AP={rep['ap_mm']:+.2f} "
               f"(d={rep['ap_mm'] - rep['ap_prior_mm']:+.3f}) "

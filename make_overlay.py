@@ -227,7 +227,8 @@ def process_slice(name, cfg, k, atlas, label_desc, px_um=None, relabel=False):
                             t2s_data.shape[ap_axis])
 
     hd = next(h for h in atlas["histo"] if h["name"] == name)
-    hf = histology_frame(hd, k, cfg)
+    hf = histology_frame(hd, k, cfg, extra_um=tuple(
+        report.get("dorsal_edge_shift_um", (0.0, 0.0))))
     hf["fov_rc_mm"] = (hf["shape"][0] * px,
                        hf["shape"][1] * px)
     d_row, d_col = hf["d_shift"]
