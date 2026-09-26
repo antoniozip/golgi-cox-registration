@@ -1,14 +1,14 @@
 {
-  "method": "area_conservation",
-  "p_um": 8.257335419480768,
+  "method": "width_conservation",
+  "p_um": 6.52720474471377,
   "per_slice": [
     {
       "name": "3_MIA_vetrino3_s000",
       "mask_px": 2079878,
       "clipped": false,
       "area_used": 2079878.0,
-      "area_source": "measured",
-      "p_um": 8.199205967230881,
+      "area_source": "width",
+      "p_um": 6.56104199066874,
       "used": true
     },
     {
@@ -16,8 +16,8 @@
       "mask_px": 1932302,
       "clipped": false,
       "area_used": 1932302.0,
-      "area_source": "measured",
-      "p_um": 8.506545417288459,
+      "area_source": "width",
+      "p_um": 6.547465080186239,
       "used": true
     },
     {
@@ -25,8 +25,8 @@
       "mask_px": 1972254,
       "clipped": false,
       "area_used": 1972254.0,
-      "area_source": "measured",
-      "p_um": 8.419945956997125,
+      "area_source": "width",
+      "p_um": 6.52720474471377,
       "used": true
     },
     {
@@ -34,8 +34,8 @@
       "mask_px": 2047834,
       "clipped": false,
       "area_used": 2047834.0,
-      "area_source": "measured",
-      "p_um": 8.263106536116744,
+      "area_source": "width",
+      "p_um": 6.39850859453994,
       "used": true
     },
     {
@@ -43,8 +43,8 @@
       "mask_px": 2053567,
       "clipped": false,
       "area_used": 2053567.0,
-      "area_source": "measured",
-      "p_um": 8.251564302844793,
+      "area_source": "width",
+      "p_um": 6.417976673427992,
       "used": true
     },
     {
@@ -52,16 +52,16 @@
       "mask_px": 2029648,
       "clipped": true,
       "area_used": 2062471.5616576136,
-      "area_source": "ellipse_completion",
-      "p_um": 8.233732289185706,
-      "used": true
+      "area_source": "clipped_left_right",
+      "p_um": null,
+      "used": false
     }
   ],
-  "n_used": 6,
-  "n_atlas_px": 91635,
-  "ap_vox": 587,
-  "working_px_um": 18.80837512215064,
-  "coarse_px_um": 18.80837512215064,
-  "fine_px_um": 18.80837512215064,
-  "nominal_differs_pct": 411.5752072040621
+  "n_used": 5,
+  "n_atlas_px": 60168,
+  "ap_vox": 695,
+  "working_px_um": 14.867521918514697,
+  "coarse_px_um": 14.867521918514697,
+  "fine_px_um": 14.867521918514697,
+  "nominal_differs_pct": 304.3866392859036
 }

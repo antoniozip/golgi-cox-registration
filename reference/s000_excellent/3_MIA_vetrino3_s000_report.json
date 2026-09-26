@@ -1,0 +1,114 @@
+{
+  "name": "3_MIA_vetrino3_s000",
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "gates": {
+    "ap": {
+      "delta_mm": -0.3718750000000002,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "bounded_grid"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.03409436552510945,
+    "rot_deg": 0.0,
+    "scale": 1.0,
+    "tx_mm": -0.20498599452427851,
+    "ty_mm": -0.10249299726213926,
+    "px_um": 14.64185675173418,
+    "coarse": {
+      "nmi": 0.04118270074947302,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "area_scale_candidate": 1.028296198276834
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "shear_deg": 0.0,
+      "det": 1.0,
+      "tx_mm": 0.02928371350346836,
+      "ty_mm": -0.01464185675173418
+    },
+    "nmi": 0.05238876937860609,
+    "improvement_frac": 0.5365814430546706,
+    "accepted": true
+  },
+  "stage3": {
+    "nmi": 0.09003636556705616,
+    "jac_min": 0.9903255124042863,
+    "jac_max": 1.0053373514179325,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      34,
+      44
+    ],
+    "accepted": false
+  },
+  "pixel_um": {
+    "calibrated": 6.4281322324686645,
+    "working": 14.64185675173418
+  },
+  "centroid_shift_px": [
+    -3.4287884085039764,
+    -0.8084120899360414
+  ],
+  "ap_prior_mm": 3.25,
+  "ap_mm": 2.878125,
+  "final_stage": "elastic",
+  "final_nmi": 0.05247510490643573,
+  "n_parcels": 29,
+  "parcel_top5": [
+    {
+      "label_id": 420,
+      "name": "Primary somatosensory area, face representation",
+      "pixels": 50010,
+      "pct_of_tissue": 12.424,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 49111,
+      "pct_of_tissue": 12.2,
+      "minor": false
+    },
+    {
+      "label_id": 408,
+      "name": "Primary motor area",
+      "pixels": 41040,
+      "pct_of_tissue": 10.195,
+      "minor": false
+    },
+    {
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 33157,
+      "pct_of_tissue": 8.237,
+      "minor": false
+    },
+    {
+      "label_id": 405,
+      "name": "Prelimbic area",
+      "pixels": 21087,
+      "pct_of_tissue": 5.238,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 30.20422662920483,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s000_montage.png"
+}

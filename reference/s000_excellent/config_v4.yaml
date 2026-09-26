@@ -1,0 +1,115 @@
+# ═══════════════════════════════════════════════════════════════════
+# pipeline_v4 configuration
+# Single place to tune orientation, priors, search bounds, gates.
+# ═══════════════════════════════════════════════════════════════════
+
+# ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
+# failure mode) ──────────────────────────────────────────────────
+# The scan TIFFs carry no resolution metadata, and the nominal
+# 1.6141 um/px was ~3.8x too small: the pipeline saw a 2.5 x 3.3 mm FOV
+# and matched it against a magnified atlas patch. The true pixel size is
+# now MEASURED by area conservation: histology tissue pixels must equal
+# atlas brainmask pixels at the prior AP level.
+pixel_calibration:
+  method: auto            # auto | fixed
+  nominal_p_um: 1.6141    # legacy value, used only as fallback
+  min_p_um: 2.0           # sanity window for the area-based estimate
+  max_p_um: 30.0
+  max_working_px: 900     # cap the fine working-grid long side (px)
+  coarse_long_side_px: 450  # Stage 0/1 search grid long side
+  # fixed_p_um: 6.18       # uncomment to bypass measurement
+
+# ── Histology tissue-mask source ──────────────────────────────────
+# 'v1' uses masks/ produced by pipeline.py Phase 2 (threshold>0 + closing).
+# 'v2' uses masks_v2/ produced by slice_detection.py (robust background
+# estimation, bridge-gated threshold, fragment retention, curvature-driven
+# contour regularization) - falls back to v1 per-slice if the file is missing.
+mask_source:
+  mode: v2                # v1 | v2
+  v2_dir: masks_v2        # <name>_mask.tif expected inside
+
+# ── Stage 0: discrete orientation ─────────────────────────────────
+# k (k * 90°, k ∈ {0,1,2,3}) is the WORKING-FRAME rotation, applied to both
+# histology and atlas: it cannot change their relative orientation (that is
+# histology_rotation_k below), so NMI auto-detection only picks a frame and
+# its scores differ by noise. Mirrors are excluded (they would flip brain
+# laterality). The continuous rotation/scale search is bounded to small
+# refinements around the frame.
+orientation:
+  reference_slice: "3_MIA_vetrino3_s000"
+  # 1 = midline horizontal: the frame the QA overlays use and that
+  # extract_s1.py's hemisphere-midline logic assumes (odd k only).
+  force_rotation_k: 1
+  # How the slides were scanned: k*90° taking each loaded section into the
+  # atlas slice convention ((S rows, R cols), row 0 = inferior), inverted
+  # on output. The k above is shared by histology and atlas, so it cannot
+  # change their relative orientation - this setting does.
+  # 2 = rostral face scanned, dorsal up (verified on s000-s005 anatomy:
+  # the scans were dorsal-ventral inverted against the atlas at 0).
+  histology_rotation_k: 2
+
+# ── Stage 1: AP prior + coarse rigid search ───────────────────────
+ap_prior:
+  # Known section order: consecutive 100 um sections, s000 most anterior.
+  # The -1.4 mm value (from probe_ap_scan.py) was an artifact of the
+  # dorsal-ventral inverted atlas (see orientation.histology_rotation_k).
+  # Re-derived with the corrected orientation by a scale-consistent AP scan
+  # (pixel size re-calibrated at each candidate AP): the NMI summed over
+  # s000-s005 plateaus at WHS AP +2.5..+3.5 mm, posterior levels score 2-3x
+  # lower. Batch centre ~+3.0 -> s000 = +3.25 (the lab's original +2.5).
+  first_slice_ap_mm: 3.25       # s000, WHS AP (mm)
+  slice_spacing_mm: 0.1         # 100 um sections -> 0.1 mm per slice
+  per_slice_ap_offset_mm:       # optional manual AP correction per slice
+    # s002: 0.0
+  ap_refinement_search_mm: 0.45 # max |AP correction| allowed around the prior
+                                # (0.2 was too tight: s004 rode the bound)
+  ap_refinement_step_mm: 0.0390625  # one atlas voxel
+
+rigid_search:
+  # Coarse pass (Stage 0 orientation choice + Stage 1 initial search)
+  coarse_rotations_deg: [-14, -7, 0, 7, 14]
+  coarse_scales: [0.85, 1.0, 1.15]
+  coarse_translation_range_mm: 0.75
+  coarse_translation_step_mm: 0.25
+  # Fine pass (Stage 1 final search, around coarse best +/- 1 step)
+  rotations_deg: [-16, -8, -4, -2, 0, 2, 4, 8, 16]
+  scales: [0.8, 0.85, 0.9, 1.0, 1.1, 1.2, 1.25]
+  translation_range_mm: 1.0
+  translation_step_mm: 0.1
+  working_pixel_um: 10.0        # registration working resolution
+  gradient_sigma_um: 100.0      # anatomical-scale gradient feature
+
+# ── Stage 2: bounded affine ───────────────────────────────────────
+affine:
+  max_iterations: 300
+  histogram_bins: 40
+  # Hard plausibility bounds (also used by gates)
+  max_rotation_deg: 15.0
+  min_scale: 0.7
+  max_scale: 1.4
+  max_shear_deg: 10.0
+  # Gate: affine must improve weighted NMI by at least this over Stage 1
+  min_improvement_frac: 0.05
+
+# ── Stage 3: bounded elastic (B-spline) ───────────────────────────
+elastic:
+  grid_spacing_um: 300.0        # B-spline control point spacing over ROI
+  max_displacement_um: 150.0    # hard clamp on deformation amplitude
+  max_iterations: 200
+  convergence_minimum_value: 1.0e-6
+  # Gate: weighted NMI must improve by this fraction over Stage 2
+  # (0.0 = accept any non-degrading result; Jacobian gate always applies)
+  min_improvement_frac: 0.0
+  min_jacobian: 0.05            # |J| must be > this everywhere in tissue
+
+# ── Stage 4: parcel extraction ────────────────────────────────────
+parcels:
+  boundary_band_um: 78.0        # 2 atlas voxels; < this distance to a parcel
+                                # boundary = low-confidence shell
+  min_region_pct: 0.5           # regions smaller than this % of tissue are
+                                # listed in the CSV but flagged "minor"
+
+# ── QA ────────────────────────────────────────────────────────────
+qa:
+  save_montages: true
+  montage_dpi: 130
