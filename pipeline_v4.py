@@ -1070,18 +1070,25 @@ def stage3_elastic(fixed_grad, moving_grad_pre, moving_grad_orig,
     bspline = sitk.BSplineTransformInitializer(
         image1=fixed, transformDomainMeshSize=[nx, ny], order=3)
 
+    # Mattes-MI cost per iteration ~ samples x B-spline parameters (the
+    # derivative is dense over all ~3.5k coefficients), so the random
+    # sample count is fixed at the finest level used; ITK applies the same
+    # fraction to the coarser levels.
+    shrink = [int(s) for s in ecfg["shrink_factors"]]
+    n_finest = fixed_grad.size / float(shrink[-1] ** 2)
     R = sitk.ImageRegistrationMethod()
     R.SetMetricAsMattesMutualInformation(numberOfHistogramBins=40)
     R.SetMetricSamplingStrategy(R.RANDOM)
     R.SetMetricSamplingPercentage(
-        min(0.25, 200000.0 / float(fixed_grad.size)),
+        min(1.0, ecfg["metric_samples"] / n_finest),
         int(cfg["random_seed"]))          # reproducible sampling
     R.SetOptimizerAsGradientDescent(
         learningRate=0.1, numberOfIterations=ecfg["max_iterations"],
         convergenceMinimumValue=ecfg["convergence_minimum_value"],
         convergenceWindowSize=20)
-    R.SetShrinkFactorsPerLevel([4, 2, 1])
-    R.SetSmoothingSigmasPerLevel([2, 1, 0])
+    R.SetShrinkFactorsPerLevel(shrink)
+    R.SetSmoothingSigmasPerLevel([float(s) for s in
+                                  ecfg["smoothing_sigmas_mm"]])
     R.SmoothingSigmasAreSpecifiedInPhysicalUnitsOn()
     R.SetMetricFixedMask(sitk.Cast(fixed > 1e-6, sitk.sitkUInt8))
     R.SetInitialTransform(bspline, inPlace=True)

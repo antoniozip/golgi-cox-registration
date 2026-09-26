@@ -38,3 +38,40 @@ Batch ≈ 94 min → ~20 min after (1) → ~5–8 min after (1)+(2).
 ## Verification for every step
 selftest; s000 vs the reference snapshot; per-slice AP, tissue Dice and final
 NMI vs the previous run; transforms unchanged for pure-engineering steps (1, 3).
+
+## Step 2 status (2026-09-26, branch feature/stage3-speedup)
+Stage 3 inputs of s000-s005 were dumped once and each variant rerun on
+them (6 workers x 2 ITK threads; the dumped baseline reproduced the
+committed v4 transforms to 1e-17 mm).
+
+| Variant | Stage-3 CPU/slice | Final NMI / tissue Dice | vs baseline displacement |
+|---|---|---|---|
+| baseline (GD, [4,2,1], 25 % samples) | 2571-3865 s | reference | - |
+| (b) 50k samples | 1152-1543 s | same | max 0.8 um |
+| (c) drop finest level | 464-898 s | same (NMI -3e-4) | max 2.1 um |
+| **(b)+(c), adopted** | **158-287 s** | **same (NMI -3e-4)** | **max 2.1 um** |
+| (a) LBFGSB, 50k samples | 905-1236 s | NMI 0.22-0.29 | mean 230-340 um, min J -4..-11 (folds; Jacobian gate rejects) |
+
+- Why samples and levels matter: ITK's Mattes-MI derivative is dense over
+  all ~3.5k B-spline coefficients, so an iteration costs samples x params
+  (16 CPU-s at 150k samples, 1.4 s at 10k; histogram bins do not matter).
+- The B-spline stage moves tissue by at most ~3 um (0.2 px) in the
+  baseline and in the adopted variant: plain gradient descent at
+  learning rate 0.1 barely changes the coefficients. It is effectively
+  affine-only; a real elastic stage would need regularisation (LBFGSB
+  alone folds).
+- (d) invert_point_map_numeric: the Newton step used b(p) instead of the
+  residual p + b(p) - y, so each iteration drifted by ~|b| (round-trip
+  error up to 45 um; make_overlay's 50 um tolerance hid it). Fixed, with
+  an explicit 2x2 inverse and per-pixel convergence: 22 s -> 1 s per call,
+  round trip < 1 um (tolerance now 2 um, new selftest). Stage-4 labels
+  moved on 0.4-1.1 % of tissue pixels (parcel boundaries).
+- make_overlay's tissue Dice used 10 um spacing instead of the working px;
+  corrected Dice 0.973/0.938/0.943/0.917/0.940/0.895 (mean 0.934; the
+  committed 0.918 mean was mis-scaled). Unchanged by the Stage-3 change.
+- The clamp loop is inactive on this data (0 clamped points), cost < 1 s.
+
+End to end (6 workers x 5 threads, lightly loaded machine): batch
+7 min 13 s, Stage 3 46-81 s/slice (was 554-942 s), make_overlay 69 s,
+extract_s1 80 s. Stage 1 (~3-4 min/slice in parallel) is now the largest
+cost -> steps 3 and 4.

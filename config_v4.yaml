@@ -110,8 +110,18 @@ affine:
 elastic:
   grid_spacing_um: 300.0        # B-spline control point spacing over ROI
   max_displacement_um: 150.0    # hard clamp on deformation amplitude
-  max_iterations: 200
+  max_iterations: 200           # per pyramid level
   convergence_minimum_value: 1.0e-6
+  # Speed: the Mattes-MI derivative costs samples x ~3.5k coefficients per
+  # iteration. Stopping at half resolution (~30 um px, still 10x finer than
+  # the control grid) with a fixed sample count gave the same final NMI and
+  # tissue Dice on s000-s005 (deformation within 2 um) at ~1/16 of the CPU
+  # time. Before: shrink [4, 2, 1], sigmas [2, 1, 0], metric_samples 154800
+  # (25 % of the 900 x 688 grid). LBFGSB folded the tissue (|J| < 0 on
+  # every slice).
+  shrink_factors: [4, 2]        # pyramid levels (1 = working resolution)
+  smoothing_sigmas_mm: [2.0, 1.0]
+  metric_samples: 12500         # random samples at the finest level used
   # Gate: weighted NMI must improve by this fraction over Stage 2
   # (0.0 = accept any non-degrading result; Jacobian gate always applies)
   min_improvement_frac: 0.0
