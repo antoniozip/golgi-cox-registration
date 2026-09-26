@@ -49,9 +49,9 @@
     "accepted": true
   },
   "stage3": {
-    "nmi": 0.06742816609300754,
-    "jac_min": 0.8274860315505385,
-    "jac_max": 0.8727675335244728,
+    "nmi": 0.06720984367207569,
+    "jac_min": 0.8276254198411783,
+    "jac_max": 0.8718713262076063,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -77,45 +77,45 @@
   "ap_mm": 2.5999999999999996,
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.042502141171446475,
+  "final_nmi": 0.042371393815791185,
   "n_parcels": 28,
   "parcel_top5": [
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 46834,
-      "pct_of_tissue": 12.559,
+      "pixels": 46691,
+      "pct_of_tissue": 12.521,
       "minor": false
     },
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 38046,
-      "pct_of_tissue": 10.203,
+      "pixels": 38064,
+      "pct_of_tissue": 10.207,
       "minor": false
     },
     {
       "label_id": 408,
       "name": "Primary motor area",
-      "pixels": 33171,
-      "pct_of_tissue": 8.895,
+      "pixels": 33128,
+      "pct_of_tissue": 8.884,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 31494,
-      "pct_of_tissue": 8.446,
+      "pixels": 31515,
+      "pct_of_tissue": 8.451,
       "minor": false
     },
     {
       "label_id": 184,
       "name": "Nucleus accumbens, core",
-      "pixels": 19266,
-      "pct_of_tissue": 5.166,
+      "pixels": 19294,
+      "pct_of_tissue": 5.174,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 31.281525956873967,
+  "parcel_low_conf_pct": 31.24398308425425,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s001_montage.png"
 }

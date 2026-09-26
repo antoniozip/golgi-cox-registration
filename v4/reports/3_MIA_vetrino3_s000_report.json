@@ -49,9 +49,9 @@
     "accepted": true
   },
   "stage3": {
-    "nmi": 0.0883258371700083,
-    "jac_min": 0.9917424348716714,
-    "jac_max": 1.00553913502663,
+    "nmi": 0.08806541030813496,
+    "jac_min": 0.9962877629790315,
+    "jac_max": 1.003484875269104,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -77,45 +77,45 @@
   "ap_mm": 2.8562499999999997,
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.04540398040625462,
+  "final_nmi": 0.04511509383216106,
   "n_parcels": 29,
   "parcel_top5": [
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 50891,
-      "pct_of_tissue": 12.683,
+      "pixels": 50852,
+      "pct_of_tissue": 12.673,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 47500,
-      "pct_of_tissue": 11.838,
+      "pixels": 47410,
+      "pct_of_tissue": 11.815,
       "minor": false
     },
     {
       "label_id": 408,
       "name": "Primary motor area",
-      "pixels": 41650,
-      "pct_of_tissue": 10.38,
+      "pixels": 41294,
+      "pct_of_tissue": 10.291,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 31045,
-      "pct_of_tissue": 7.737,
+      "pixels": 30990,
+      "pct_of_tissue": 7.723,
       "minor": false
     },
     {
       "label_id": 407,
       "name": "Frontal association area 3",
-      "pixels": 21337,
-      "pct_of_tissue": 5.317,
+      "pixels": 21328,
+      "pct_of_tissue": 5.315,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 31.147385734934954,
+  "parcel_low_conf_pct": 31.086078851617405,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s000_montage.png"
 }
