@@ -122,6 +122,12 @@ masks/                   # per-slice tissue masks (4-layer masking, pipeline.py)
 config_v4.yaml           # all knobs: orientation, priors, bounds, gates
 ```
 
+`atlas/.cache/` holds uncompressed, memory-mapped copies of the three
+volumes (~2.6 GB, same values as the NIfTIs). The first run writes them;
+later runs of `pipeline_v4.py`, `make_overlay.py` and `extract_s1.py`
+skip the gzip decode. They are rebuilt when a NIfTI changes and are safe
+to delete.
+
 ## Pixel-size calibration (important)
 
 The scan TIFFs carry **no resolution metadata**. The nominal 1.6141 um/px

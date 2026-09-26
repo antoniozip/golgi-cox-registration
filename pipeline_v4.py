@@ -40,6 +40,7 @@ Usage:
 import argparse
 import csv
 import json
+import os
 import sys
 import time
 
@@ -54,9 +55,9 @@ import yaml
 from scipy import ndimage
 
 from pipeline import (
-    PROJECT_ROOT,
+    PROJECT_ROOT, BRAINMASK_PATH,
     HISTOLOGY_PIXEL_SIZE_UM, ATLAS_PIXEL_SIZE_MM,
-    load_atlas_volume, load_brainmask, load_histology_data,
+    load_histology_data,
     voxel_to_world, nmi_score, calibrate_roi_position_2d,
 )
 from pipeline_v2 import (
@@ -77,6 +78,67 @@ ATLAS_MARGIN_MM = 2.0
 # silently rescaled the whole registration problem. Overwritten at runtime
 # by calibrate_pixel_size() -> set_pixel_scale().
 HISTO_UM_CALIBRATED = HISTOLOGY_PIXEL_SIZE_UM
+
+
+# ===================================================================
+# Atlas volumes (memory-mapped cache)
+# ===================================================================
+
+ATLAS_CACHE_DIR = ATLAS_DIR / ".cache"
+
+
+def _nifti_values(img):
+    """Voxel values equal to get_fdata(), in the file's native dtype when
+    the header applies no scaling (the WHS files: float32 T2*, uint16
+    labels, int16 mask); every consumer casts its slices, so results do
+    not depend on float64 volumes."""
+    slope, inter = img.header.get_slope_inter()
+    if slope is None and inter is None:
+        return np.asanyarray(img.dataobj)
+    return img.get_fdata()
+
+
+def _cached_array(src, tag, build):
+    """Read-only memory map of build()'s array, cached as atlas/.cache/*.npy.
+
+    Decoding the gzipped WHS volumes took minutes per load in each of
+    pipeline_v4, make_overlay and extract_s1. The cache is keyed by the
+    source's size and mtime and written once (atomically); a load maps it,
+    so only the slices used are read and forked workers share the pages.
+    """
+    st = src.stat()
+    cache = ATLAS_CACHE_DIR / \
+        f"{src.name}.{tag}.{st.st_size}.{int(st.st_mtime)}.npy"
+    if not cache.exists():
+        ATLAS_CACHE_DIR.mkdir(exist_ok=True)
+        tmp = cache.with_name(f"{cache.stem}.tmp{os.getpid()}.npy")
+        np.save(tmp, build())
+        os.replace(tmp, cache)
+    return np.load(cache, mmap_mode="r")
+
+
+def load_atlas_volume(path):
+    """(data, affine) of a NIfTI atlas volume; data as _nifti_values(),
+    memory-mapped from the cache."""
+    if not path.exists():
+        raise FileNotFoundError(f"Atlas file not found: {path}")
+    img = nib.load(str(path))
+    return _cached_array(path, "values", lambda: _nifti_values(img)), \
+        img.affine
+
+
+def load_brainmask():
+    """Binary WHS brain mask (float32 0/1, as pipeline.load_brainmask),
+    memory-mapped from the cache."""
+    if not BRAINMASK_PATH.exists():
+        raise FileNotFoundError(f"Brainmask not found: {BRAINMASK_PATH}")
+
+    def build():
+        data = _nifti_values(nib.load(str(BRAINMASK_PATH)))
+        if data.ndim == 4:
+            data = data[:, :, :, 0]
+        return (data > 0.5).astype(np.float32)
+    return _cached_array(BRAINMASK_PATH, "mask", build)
 
 
 # ===================================================================

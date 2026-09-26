@@ -35,10 +35,9 @@ import numpy as np
 import SimpleITK as sitk
 import tifffile
 
-from pipeline import (
-    PROJECT_ROOT, load_atlas_volume, load_brainmask, load_histology_data,
-)
+from pipeline import PROJECT_ROOT, load_histology_data
 from pipeline_v4 import (
+    load_atlas_volume, load_brainmask,
     ATLAS_DIR, LABELS_FILENAME, T2S_FILENAME, WORKING_PIXEL_SIZE_MM,
     ap_mm_to_voxel, center_crop_to, histology_frame, fixed_frame_features,
     invert_point_map_numeric, load_config, stage4_parcels,
