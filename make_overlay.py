@@ -172,8 +172,8 @@ def verify_chains(C, hist_mask, crop_ref_arr, crop_mask, px):
     #    the hist-grid rectangle are outside the numeric inverse's
     #    displacement-field domain and are masked out of the overlay, so
     #    the inverse is only required on-domain.)
-    #    Tolerance: 1e-6 mm for closed-form affine inverses; sub-pixel
-    #    (0.05 mm = 5 um) for the numeric elastic inversion.
+    #    Tolerance: 1e-6 mm for closed-form affine inverses; 2 um for the
+    #    numeric elastic inversion (< 1 um, set by bilinear sampling).
     C_inv = composite_inverse(C, (H, W), px)
     m = 12                                            # px margin from rim
     rng = np.random.default_rng(1)
@@ -184,7 +184,7 @@ def verify_chains(C, hist_mask, crop_ref_arr, crop_mask, px):
         np.array(C.TransformPoint(
             tuple(C_inv.TransformPoint(tuple(q))))) - q))
         for q in q_pts)
-    tol = 1e-6 if not elastic else 5e-2
+    tol = 1e-6 if not elastic else 2e-3
     print(f"  [verify] C(C_inv(q)) = q on interior: max err {err:.3g} mm "
           f"(tol {tol:g}) -> {'OK' if err < tol else 'FAIL'}")
     if err >= tol:
@@ -194,11 +194,11 @@ def verify_chains(C, hist_mask, crop_ref_arr, crop_mask, px):
     #    (Replaces the old interpolation round-trip gate, which is fragile
     #    at non-unit scale: the mapped-domain boundary cuts the tissue and
     #    linear-interpolation zeros leak in. Dice on smooth masks is the
-    #    meaningful check for an overlay.)
-    ref = _to_sitk(np.zeros((H, W), dtype=np.float32))
+    #    meaningful check for an overlay. Both grids carry the working px:
+    #    C is in mm, so the default 10 um spacing would mis-scale it.)
     hist_on_crop = sitk.GetArrayFromImage(
-        sitk.Resample(_to_sitk(hist_mask.astype(np.float32)),
-                      _to_sitk(crop_ref_arr), C)) > 0.5
+        sitk.Resample(_to_sitk(hist_mask.astype(np.float32), px),
+                      _to_sitk(crop_ref_arr, px), C)) > 0.5
     inter = float(np.logical_and(hist_on_crop, crop_mask).sum())
     dice = 2.0 * inter / max(float(hist_on_crop.sum() + crop_mask.sum()), 1.0)
     print(f"  [verify] tissue Dice (warped hist vs atlas crop): "
