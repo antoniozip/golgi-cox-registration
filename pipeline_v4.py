@@ -1070,18 +1070,25 @@ def stage3_elastic(fixed_grad, moving_grad_pre, moving_grad_orig,
     bspline = sitk.BSplineTransformInitializer(
         image1=fixed, transformDomainMeshSize=[nx, ny], order=3)
 
+    # Mattes-MI cost per iteration ~ samples x B-spline parameters (the
+    # derivative is dense over all ~3.5k coefficients), so the random
+    # sample count is fixed at the finest level used; ITK applies the same
+    # fraction to the coarser levels.
+    shrink = [int(s) for s in ecfg["shrink_factors"]]
+    n_finest = fixed_grad.size / float(shrink[-1] ** 2)
     R = sitk.ImageRegistrationMethod()
     R.SetMetricAsMattesMutualInformation(numberOfHistogramBins=40)
     R.SetMetricSamplingStrategy(R.RANDOM)
     R.SetMetricSamplingPercentage(
-        min(0.25, 200000.0 / float(fixed_grad.size)),
+        min(1.0, ecfg["metric_samples"] / n_finest),
         int(cfg["random_seed"]))          # reproducible sampling
     R.SetOptimizerAsGradientDescent(
         learningRate=0.1, numberOfIterations=ecfg["max_iterations"],
         convergenceMinimumValue=ecfg["convergence_minimum_value"],
         convergenceWindowSize=20)
-    R.SetShrinkFactorsPerLevel([4, 2, 1])
-    R.SetSmoothingSigmasPerLevel([2, 1, 0])
+    R.SetShrinkFactorsPerLevel(shrink)
+    R.SetSmoothingSigmasPerLevel([float(s) for s in
+                                  ecfg["smoothing_sigmas_mm"]])
     R.SmoothingSigmasAreSpecifiedInPhysicalUnitsOn()
     R.SetMetricFixedMask(sitk.Cast(fixed > 1e-6, sitk.sitkUInt8))
     R.SetInitialTransform(bspline, inPlace=True)
@@ -1242,7 +1249,7 @@ def _affine_parts(t):
     return M, b
 
 
-def invert_point_map_numeric(C, shape, px_mm, n_iter=16):
+def invert_point_map_numeric(C, shape, px_mm, n_iter=16, tol_mm=1e-9):
     """
     Invert the point map of a resample composite C
     (fixed-frame -> moving-frame) on the shared hist grid.
@@ -1250,15 +1257,17 @@ def invert_point_map_numeric(C, shape, px_mm, n_iter=16):
     The pipeline's elastic composites are [AffineTransform..., BSpline],
     i.e. C(p) = A(B(p)) with A affine.  Strategy:
       1. invert A exactly in closed form (numpy 2x2),
-      2. invert the small smooth BSpline residual by a damped fixed-point
-         p <- y - alpha * b(p) on its displacement field b = B - id
-         (|b| is gated to a few hundred um, so this converges fast and
-         stays inside the sampled domain).
+      2. solve B(p) = p + b(p) = y, b = B - id its displacement field, per
+         pixel: two fixed-point steps p <- y - b(p), then Newton on the
+         residual F(p) = p + b(p) - y (|b| is clamped to a few hundred um,
+         so this converges in a few steps and stays inside the sampled
+         domain). Pixels stop once their step is below tol_mm.
 
     Returns a DisplacementFieldTransform with point map q -> C^-1(q) on
-    the hist grid (0-anchored, px_mm spacing).  Accuracy is verified
-    externally by make_overlay's identity check (sub-pixel: < 5e-2 mm;
-    grid rim points outside the BSpline domain are clamped and masked).
+    the hist grid (0-anchored, px_mm spacing).  Accuracy (< 1 um, set by
+    the bilinear sampling of b) is checked by selftest and by make_overlay's
+    identity check; grid rim points outside the BSpline domain are clamped
+    and masked.
     """
     H, W = shape
     comps = [C.GetNthTransform(i) for i in range(C.GetNumberOfTransforms())]
@@ -1305,11 +1314,11 @@ def invert_point_map_numeric(C, shape, px_mm, n_iter=16):
 
     rr, cc = np.mgrid[0:H, 0:W]
     q = np.stack([cc * px_mm, rr * px_mm], axis=-1).astype(np.float64)
-    y = (M_inv @ (q - b_tot)[..., None])[..., 0]   # A^-1(q') exactly
+    y = ((q - b_tot) @ M_inv.T).reshape(-1, 2)     # A^-1(q') exactly
 
-    def _sample(P):
-        r_idx = P[..., 1] / px_mm                # y -> row index
-        c_idx = P[..., 0] / px_mm                # x -> col index
+    def _sample(P):                              # P: (n, 2) (x, y) mm
+        r_idx = P[:, 1] / px_mm                  # y -> row index
+        c_idx = P[:, 0] / px_mm                  # x -> col index
         return np.stack([
             ndimage.map_coordinates(Bdisp[..., 0], [r_idx, c_idx],
                                     order=1, mode="nearest"),
@@ -1317,26 +1326,33 @@ def invert_point_map_numeric(C, shape, px_mm, n_iter=16):
                                     order=1, mode="nearest"),
         ], axis=-1)
 
-    # 1. fixed-point warm-up, then vectorized Newton on p = y - b(p):
-    #    J_p = I + J_b (b smooth, amplitude a few hundred um), solved per
-    #    pixel with the explicit 2x2 inverse. Quadratic convergence removes
-    #    the residual floor the fixed point leaves when |J_b| ~ 1.
+    # fixed-point warm-up, then vectorized Newton on F(p) = p + b(p) - y:
+    # J_F = I + J_b (b smooth, amplitude a few hundred um), solved per
+    # pixel with the explicit 2x2 inverse. Converged pixels leave the
+    # active set, so the late iterations only touch the domain rim.
     p = y - _sample(y)
+    active = np.arange(p.shape[0])
+    eps = 0.5 * px_mm
+    ex, ey = np.array([eps, 0.0]), np.array([0.0, eps])
     for it in range(n_iter):
-        bp = _sample(p)
+        pa = p[active]
+        bp = _sample(pa)
+        F = pa + bp - y[active]
         if it >= 2:                              # Jacobian after warm-up
-            eps = 0.5 * px_mm
-            e = np.array([eps, 0.0])
-            bxp = (_sample(p + e) - bp) / eps    # d b/dx (per component)
-            e = np.array([0.0, eps])
-            byp = (_sample(p + e) - bp) / eps    # d b/dy
-            Jb = np.stack([bxp, byp], axis=-1)   # (..., 2, 2)
-            J = np.linalg.inv(np.eye(2) + Jb)
-            step = (J @ (bp)[..., None])[..., 0]
+            bxp = (_sample(pa + ex) - bp) / eps  # d b/dx (per component)
+            byp = (_sample(pa + ey) - bp) / eps  # d b/dy
+            j11, j12 = 1.0 + bxp[:, 0], byp[:, 0]    # I + J_b
+            j21, j22 = bxp[:, 1], 1.0 + byp[:, 1]
+            det = j11 * j22 - j12 * j21
+            step = np.stack([(j22 * F[:, 0] - j12 * F[:, 1]) / det,
+                             (j11 * F[:, 1] - j21 * F[:, 0]) / det], axis=-1)
         else:
-            step = bp
-        p = p - step
-    inv_disp_mm = (p - q).astype(np.float64)     # (x, y) mm components
+            step = F                             # p <- y - b(p)
+        p[active] = pa - step
+        active = active[np.max(np.abs(step), axis=1) >= tol_mm]
+        if active.size == 0:
+            break
+    inv_disp_mm = p.reshape(H, W, 2) - q         # (x, y) mm components
     # Build a 2D vector image: GetImageFromArray with isVector=True
     img = sitk.GetImageFromArray(inv_disp_mm, isVector=True)
     img.SetSpacing((px_mm, px_mm))
@@ -1958,6 +1974,25 @@ def selftest():
     ok_all &= ok
     print(f"[selftest] stage-4 point chain T_crop∘Cinv∘d: "
           f"{'OK' if ok else 'FAIL'}")
+
+    # -- 7b. numeric inverse of an elastic composite [affine, BSpline] with
+    # a real (~50 um) deformation: C(C^-1(q)) = q to < 1 um on the interior
+    # (the old fixed-point sign error left ~n_iter x |b| of drift) --
+    ref_img = sitk.GetImageFromArray(np.zeros(shape, dtype=np.float32))
+    ref_img.SetSpacing((px, px))
+    Bt = sitk.BSplineTransformInitializer(ref_img, [6, 6], 3)
+    Bt.SetParameters(tuple(rng.uniform(-0.05, 0.05,
+                                       Bt.GetNumberOfParameters())))
+    Ce = _compose_sampling(S, Bt)
+    Ci = invert_point_map_numeric(Ce, shape, px)
+    q_pts = np.stack([rng.uniform(30 * px, (shape[1] - 30) * px, 300),
+                      rng.uniform(30 * px, (shape[0] - 30) * px, 300)], -1)
+    err = max(float(np.linalg.norm(np.array(Ce.TransformPoint(
+        Ci.TransformPoint(tuple(q)))) - q)) for q in q_pts)
+    ok = err < 1e-3
+    ok_all &= ok
+    print(f"[selftest] elastic inverse C(C^-1(q)) = q: err {err * 1e3:.3g} um "
+          f"-> {'OK' if ok else 'FAIL'}")
 
     # -- 8. scan orientation: the slides were scanned from the ROSTRAL face
     # (dorsal up, subject's right on the viewer's left). Built from anatomy
