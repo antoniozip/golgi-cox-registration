@@ -8,8 +8,10 @@ Use the S1 parcels as a focused registration check: S1 is a large, highly
 structured cortical region whose location on the histology is easy to judge
 by eye. For every slice this tool
 
-  1. rebuilds the end-of-pipeline geometry exactly as make_overlay.py does
-     (same helpers, same chain verification),
+  1. reads the pipeline's WHS labels (v4/parcels/<name>_labels.tif) and
+     rebuilds only the atlas warp for the blend panels, with
+     make_overlay.py's helpers and chain verification (no relabelling,
+     no overlay re-render),
   2. extracts the WHS S1 subregions present at that AP level
      (417 forelimb, 418 dysgranular, 420 face, 423 hindlimb,
       425 barrel field, 429 trunk),
@@ -34,12 +36,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import tifffile
 
-from pipeline import PROJECT_ROOT
-from pipeline import load_atlas_volume, load_brainmask, load_histology_data
+from pipeline import PROJECT_ROOT, load_histology_data
 from pipeline_v4 import (
-    ATLAS_DIR, LABELS_FILENAME, LABEL_DESC_FILENAME, parse_label_descriptions,
-    load_config, calibrated_pixel_um, _effective_working_px_um,
-    apply_mask_source, orientation_k_from_choice,
+    ATLAS_DIR, T2S_FILENAME, load_atlas_volume, load_brainmask,
+    load_config, calibrated_pixel_um, apply_mask_source,
+    orientation_k_from_choice, labels_to_display_frame,
 )
 import make_overlay as mo
 
@@ -123,10 +124,30 @@ def hemi_symmetry(labels_k, lid, tissue, mid_row, px_mm):
     return (int(a), int(b), a / max(b, 1), d_top, d_bot, abs(d_top - d_bot))
 
 
-def process(name, cfg, k, atlas, label_desc, px_um, rows):
+def load_slice_outputs(name, cfg, k, atlas, px_mm):
+    """Warped atlas, histology frame, labels (display grid and saved) and
+    report of one slice, or None when the chain verification fails.
+
+    Labels come from the pipeline's labels.tif (loaded orientation,
+    unshifted grid) mapped onto the display grid of hf['shifted_histo'];
+    the atlas is warped directly onto that shifted grid, which reaches
+    atlas content beyond the unshifted atlas_on_hist.tif.
+    """
+    g = mo.slice_geometry(name, cfg, k, atlas, px_mm)
+    hf = g["hf"]
+    if not mo.verify_chains(g["C"], hf["mask"], g["crop"], g["crop_mask"],
+                            px_mm):
+        return None
+    labels_on_hist = tifffile.imread(V4 / "parcels" / f"{name}_labels.tif")
+    labels_k = labels_to_display_frame(labels_on_hist, k, hf["d_shift"])
+    return (mo.atlas_on_display_grid(g, px_mm), hf, labels_k, g["report"],
+            labels_on_hist)
+
+
+def process(name, cfg, k, atlas, px_um, rows):
     px_mm = px_um / 1000.0
     print(f"{name}:")
-    res = mo.process_slice(name, cfg, k, atlas, label_desc, px_um)
+    res = load_slice_outputs(name, cfg, k, atlas, px_mm)
     if res is None:
         print(f"  {name}: chain verification failed - skipped")
         return None
@@ -271,13 +292,11 @@ def main():
     px_um = mo.load_calibrated_px(cfg)
     print(f"Calibrated pixel size: {calibrated_pixel_um():.3f} um/px "
           f"-> working {px_um:.1f} um/px")
-    label_desc = parse_label_descriptions(ATLAS_DIR / LABEL_DESC_FILENAME)
 
     print("Loading atlas volumes...")
     atlas = {
-        "t2s": load_atlas_volume(ATLAS_DIR / mo.T2S_FILENAME),
+        "t2s": load_atlas_volume(ATLAS_DIR / T2S_FILENAME),
         "brainmask": load_brainmask(),
-        "labels": load_atlas_volume(ATLAS_DIR / LABELS_FILENAME)[0],
         "histo": apply_mask_source(load_histology_data()),
     }
 
@@ -293,7 +312,7 @@ def main():
     rows = []
     done = []
     for name in names:
-        r = process(name, cfg, k, atlas, label_desc, px_um, rows)
+        r = process(name, cfg, k, atlas, px_um, rows)
         if r is not None:
             done.append(r)
 

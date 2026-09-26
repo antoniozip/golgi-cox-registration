@@ -35,10 +35,9 @@ import numpy as np
 import SimpleITK as sitk
 import tifffile
 
-from pipeline import (
-    PROJECT_ROOT, load_atlas_volume, load_brainmask, load_histology_data,
-)
+from pipeline import PROJECT_ROOT, load_histology_data
 from pipeline_v4 import (
+    load_atlas_volume, load_brainmask,
     ATLAS_DIR, LABELS_FILENAME, T2S_FILENAME, WORKING_PIXEL_SIZE_MM,
     ap_mm_to_voxel, center_crop_to, histology_frame, fixed_frame_features,
     invert_point_map_numeric, load_config, stage4_parcels,
@@ -209,19 +208,12 @@ def verify_chains(C, hist_mask, crop_ref_arr, crop_mask, px):
 
 # ------------------------------------------------------------- per slice
 
-def process_slice(name, cfg, k, atlas, label_desc, px_um=None, relabel=False):
-    if px_um is None:
-        px_um = _effective_working_px_um(
-            calibrated(), cfg["pixel_calibration"]["max_working_px"])
-    px = px_um / 1000.0
+def slice_geometry(name, cfg, k, atlas, px):
+    """End-of-pipeline geometry of one slice, rebuilt from its report and
+    saved final transform with the pipeline's helpers: histology frame,
+    atlas crop (+ mask) and C / C_inv. Needs atlas t2s, brainmask, histo."""
     t2s_data, t2s_affine = atlas["t2s"]
-    brainmask_data = atlas["brainmask"]
-    labels_data = atlas["labels"]
-    codes = nib.aff2axcodes(t2s_affine)
-    ap_axis = codes.index("A")
-    atlas_shape_SR = (t2s_data.shape[codes.index("S")],
-                      t2s_data.shape[codes.index("R")])
-
+    ap_axis = nib.aff2axcodes(t2s_affine).index("A")
     report = json.load(open(V4 / "reports" / f"{name}_report.json"))
     ap_vox = ap_mm_to_voxel(report["ap_mm"], t2s_affine, ap_axis,
                             t2s_data.shape[ap_axis])
@@ -231,37 +223,58 @@ def process_slice(name, cfg, k, atlas, label_desc, px_um=None, relabel=False):
         report.get("dorsal_edge_shift_um", (0.0, 0.0))))
     hf["fov_rc_mm"] = (hf["shape"][0] * px,
                        hf["shape"][1] * px)
-    d_row, d_col = hf["d_shift"]
 
     center_R, center_S = _centers()
-    ff = fixed_frame_features(t2s_data, t2s_affine, brainmask_data, ap_vox,
-                              ap_axis, k, center_R, center_S, hf, cfg)
-    crop = center_crop_to(ff["crop"], hf["shape"])
-    crop_mask = center_crop_to(ff["crop_mask"], hf["shape"])
-
+    ff = fixed_frame_features(t2s_data, t2s_affine, atlas["brainmask"],
+                              ap_vox, ap_axis, k, center_R, center_S, hf, cfg)
     C = sitk.ReadTransform(str(V4 / "transforms" / f"{name}_final.tfm"))
+    return {"report": report, "ap_axis": ap_axis, "ap_vox": ap_vox,
+            "hf": hf, "ff": ff,
+            "crop": center_crop_to(ff["crop"], hf["shape"]),
+            "crop_mask": center_crop_to(ff["crop_mask"], hf["shape"]),
+            "C": C, "C_inv": composite_inverse(C, hf["shape"], px)}
+
+
+def atlas_on_display_grid(g, px, img=None):
+    """Warp atlas content (default: the T2* crop) onto the histology grid
+    of g['hf'] (frame k, centroid-shifted): crop content at hist point q'
+    lives at C_inv(q')  (C: crop->hist, C_inv: hist->crop)."""
+    ref = _to_sitk(np.zeros(g["hf"]["shape"], dtype=np.float32), px)
+    src = g["crop"] if img is None else img
+    return sitk.GetArrayFromImage(
+        sitk.Resample(_to_sitk(src, px), ref, g["C_inv"]))
+
+
+def process_slice(name, cfg, k, atlas, label_desc, px_um=None, relabel=False):
+    if px_um is None:
+        px_um = _effective_working_px_um(
+            calibrated(), cfg["pixel_calibration"]["max_working_px"])
+    px = px_um / 1000.0
+    t2s_data, t2s_affine = atlas["t2s"]
+    labels_data = atlas["labels"]
+    codes = nib.aff2axcodes(t2s_affine)
+    atlas_shape_SR = (t2s_data.shape[codes.index("S")],
+                      t2s_data.shape[codes.index("R")])
+
+    g = slice_geometry(name, cfg, k, atlas, px)
+    report, hf, ff = g["report"], g["hf"], g["ff"]
+    ap_axis, ap_vox = g["ap_axis"], g["ap_vox"]
+    crop, crop_mask, C, C_inv = g["crop"], g["crop_mask"], g["C"], g["C_inv"]
+    d_row, d_col = hf["d_shift"]
     names = [C.GetNthTransform(i).GetName()
              for i in range(C.GetNumberOfTransforms())]
     elastic = any(nm in ELASTIC_NAMES for nm in names)
     T1 = C.GetNthTransform(0)
     T2 = C.GetNthTransform(1) if C.GetNumberOfTransforms() > 1 and not elastic \
         else None
-    C_inv = composite_inverse(C, hf["shape"], px)
-
-    H, W = hf["shape"]
-    ref = _to_sitk(np.zeros((H, W), dtype=np.float32), px)
 
     ok = verify_chains(C, hf["mask"], crop, crop_mask, px)
     if not ok:
         print(f"  {name}: chain verification FAILED - skipping render")
         return None
 
-    # Warp ATLAS content onto the histology grid: crop content at hist
-    # point q' lives at C_inv(q')  (C: crop->hist, C_inv: hist->crop).
-    atlas_on_hist = sitk.GetArrayFromImage(
-        sitk.Resample(_to_sitk(crop, px), ref, C_inv))
-    presence = sitk.GetArrayFromImage(
-        sitk.Resample(_to_sitk(crop_mask, px), ref, C_inv)) > 0.5
+    atlas_on_hist = atlas_on_display_grid(g, px)
+    presence = atlas_on_display_grid(g, px, crop_mask) > 0.5
 
     # WHS labels via the pipeline's own Stage-4 geometry
     labels_on_hist, boundary_um = stage4_parcels(
