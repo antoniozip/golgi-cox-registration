@@ -75,3 +75,25 @@ End to end (6 workers x 5 threads, lightly loaded machine): batch
 7 min 13 s, Stage 3 46-81 s/slice (was 554-942 s), make_overlay 69 s,
 extract_s1 80 s. Stage 1 (~3-4 min/slice in parallel) is now the largest
 cost -> steps 3 and 4.
+
+## Step 3 status (2026-09-26, branch feature/io-dedup)
+- Atlas volumes: `pipeline_v4.load_atlas_volume` / `load_brainmask` now
+  memory-map an uncompressed cache (`atlas/.cache/*.npy`, 2.6 GB, keyed by
+  source size + mtime, written once atomically) in the files' native dtype
+  (T2* float32, labels uint16; mask float32 0/1 as before) instead of
+  decoding gzip into float64 in every script. Values are identical to
+  get_fdata(); every consumer casts its slices, and pixel calibration, ROI
+  centre, Stage 0, fixed-frame features and label slices were checked to
+  be identical on all 6 slices. One load: 29 s CPU (326 + 79 + 105 s wall
+  on the loaded machine) -> 0.01 s; forked workers share the pages.
+- extract_s1 no longer re-runs make_overlay.process_slice: labels come from
+  the pipeline's labels.tif; only the atlas warp for the blend panels is
+  rebuilt, through helpers shared with make_overlay (slice_geometry,
+  atlas_on_display_grid). It stopped rewriting make_overlay's overlays and
+  atlas_on_hist.tif. Reading atlas_on_hist.tif instead was rejected: it
+  sits on the unshifted grid, so shifting it back left a |d|-px strip
+  without atlas in the blend panels. CPU 133 s -> 67 s.
+- make_overlay and extract_s1 on the new code reproduce HEAD's v4 outputs
+  exactly (109/109 tracked files, TIFs compared as arrays).
+- Not rerun: the full batch (the machine was 16x oversubscribed); its
+  atlas-derived inputs were verified identical instead (above).
