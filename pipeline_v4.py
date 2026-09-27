@@ -898,12 +898,13 @@ def _grid_threads():
 
 def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
                       rotations, scales, t_range_mm, t_step_mm,
-                      px_um=None):
+                      px_um=None, n_threads=None):
     """Grid search (rot, scale, tx, ty) scored by weighted NMI.
 
-    Candidates are scored in parallel threads; the best is picked in the
-    loop order (first strict maximum), so the result is identical to the
-    sequential search for any thread count.
+    Candidates are scored in parallel threads (n_threads, default
+    _grid_threads()); the best is picked in the loop order (first strict
+    maximum), so the result is identical to the sequential search for any
+    thread count.
     """
     px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
     step = max(1, int(round(t_step_mm / px)))
@@ -923,7 +924,7 @@ def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
             return None
         return weighted_nmi(moved, fixed_grad, m)
 
-    with ThreadPoolExecutor(_grid_threads()) as ex:
+    with ThreadPoolExecutor(n_threads or _grid_threads()) as ex:
         scores = list(ex.map(_score, cands))
 
     best = {"nmi": -1.0}
@@ -1068,7 +1069,7 @@ def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg,
 
 
 def stage2_bounded_grid(fixed_grad, moving_grad, mask, s1_nmi, cfg,
-                        px_um=None):
+                        px_um=None, n_threads=None):
     """
     Deterministic bounded fallback: small rigid refine around identity in
     gradient space (gate-compliant by construction). Returns (T2, quality).
@@ -1080,7 +1081,7 @@ def stage2_bounded_grid(fixed_grad, moving_grad, mask, s1_nmi, cfg,
                              rotations=[-4.0, -2.0, 0.0, 2.0, 4.0],
                              scales=[0.94, 1.0, 1.06],
                              t_range_mm=0.15, t_step_mm=0.05,
-                             px_um=px_um)
+                             px_um=px_um, n_threads=n_threads)
     q = {"path": "bounded_grid", "params": {
         "rotation_deg": best["rot_deg"], "scale_x": best["scale"],
         "scale_y": best["scale"], "shear_deg": 0.0, "det": best["scale"] ** 2,
@@ -1789,11 +1790,21 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     s1_warped_grad = sitk.GetArrayFromImage(
         sitk.Resample(moving_grad_sitk, fixed_sitk, T1))
 
-    # -- Stage 2: bounded affine (sitk), deterministic grid fallback --
+    # -- Stage 2: bounded affine (sitk), deterministic grid fallback. Both
+    # run concurrently (the affine is single-threaded and releases the GIL);
+    # the fallback's result is used only when the affine is rejected. --
     t2_start = time.time()
-    T2, s2_q = stage2_affine(fixed_grad, s1_warped_grad,
-                             ((s1_warped_grad > 0) & fixed_mask).astype(np.float32),
-                             s1["nmi"], cfg, px_um=px_um)
+    s2_mask = (s1_warped_grad > 0) & fixed_mask
+    n_grid = _grid_threads()           # read before stage2_affine pins ITK
+    with ThreadPoolExecutor(1) as ex:
+        fut = ex.submit(stage2_affine, fixed_grad, s1_warped_grad,
+                        s2_mask.astype(np.float32), s1["nmi"], cfg,
+                        px_um=px_um)
+        T2g, s2_qg = stage2_bounded_grid(fixed_grad, s1_warped_grad, s2_mask,
+                                         s1["nmi"], cfg, px_um=px_um,
+                                         n_threads=n_grid)
+        t2g = time.time() - t2_start
+        T2, s2_q = fut.result()
     print(f"    [{time.time() - t_slice0:.0f}s] stage2 sitk "
           f"({time.time() - t2_start:.0f}s): "
           f"{'accepted' if T2 is not None else s2_q.get('reject_reason', s2_q.get('error'))}")
@@ -1802,14 +1813,8 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
         s2_q["path"] = "sitk_affine"
         report["gates"]["stage2"] = {"accepted": True, "path": "sitk_affine"}
     else:
-        print(f"    [{time.time() - t_slice0:.0f}s] stage2 grid fallback "
-              f"starting")
-        t2g_start = time.time()
-        T2g, s2_qg = stage2_bounded_grid(fixed_grad, s1_warped_grad,
-                                         (s1_warped_grad > 0) & fixed_mask,
-                                         s1["nmi"], cfg, px_um=px_um)
         print(f"    [{time.time() - t_slice0:.0f}s] stage2 grid "
-              f"({time.time() - t2g_start:.0f}s): "
+              f"({t2g:.0f}s, concurrent): "
               f"{'accepted' if T2g is not None else s2_qg.get('reject_reason')}")
         s2_q = s2_qg
         if T2g is not None:

@@ -121,3 +121,27 @@ cost -> steps 3 and 4.
 - Fixed: main's batch-summary merge (dict.get with an eager default)
   raised KeyError when a slice was missing from the previous summary
   (fresh checkout, or --slice into a new output root).
+
+## Step 5 status (2026-09-27, branch feature/stage2-speedup)
+- Stage 2 per slice (idle machine, after step 4): sitk affine 4-46 s
+  (single-threaded for reproducibility), rejected as implausible on 5/6
+  slices (rotation 17-32 deg, scale up to 4.9), then the grid fallback
+  18-21 s. The grid was already threaded in step 4.
+- The sitk affine and the grid fallback now run concurrently (sitk
+  releases the GIL; the grid gets the worker's thread budget explicitly,
+  since stage2_affine pins ITK's global thread count to 1 while it
+  runs); the fallback's result is used only when the affine is rejected,
+  as before. All v4 outputs identical (transforms within 7e-19). Expected
+  saving: min(affine, grid) per rejected slice (4-19 s); on the loaded
+  machine the grid (43-63 s) was fully hidden behind the affine
+  (58-77 s). The batch wall on an idle machine was not re-measured (FSL
+  jobs running again); it is bounded by the slowest slice, likely s005,
+  whose accepted affine gains nothing.
+- Why the affine is rejected: not (only) optimizer conditioning. With
+  SetOptimizerScalesFromPhysicalShift it is still rejected on 4/6, and
+  the 2 accepted results are an anisotropic 17 %/9 % stretch with lower
+  NMI than the grid (s000) and a 38 %/27 % magnification (s003); s005's
+  as-is affine (the only accepted one) is a 14.5 %/2.7 % anisotropic
+  stretch. MI on the gradient features drifts toward magnification, as
+  Stage 1d documents for scale. Dropping the sitk affine (grid only)
+  would save its 4-46 s per slice but change s005 (needs a Dice check).
