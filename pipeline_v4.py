@@ -2405,7 +2405,8 @@ def main():
     new_by_name = {rep["name"]: rep for rep in all_reports}
     order = list(prev_rows.keys())
     order += [n for n in new_by_name if n not in prev_rows]
-    merged = [new_by_name.get(n, prev_rows[n]) for n in order]
+    merged = [new_by_name[n] if n in new_by_name else prev_rows[n]
+              for n in order]
 
     with open(summary_path, "w") as f:
         json.dump({"pipeline": "v4", "center_R_mm": center_R,
