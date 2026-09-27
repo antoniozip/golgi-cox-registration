@@ -97,3 +97,27 @@ cost -> steps 3 and 4.
   exactly (109/109 tracked files, TIFs compared as arrays).
 - Not rerun: the full batch (the machine was 16x oversubscribed); its
   atlas-derived inputs were verified identical instead (above).
+
+## Step 4 status (2026-09-26, branch feature/stage1-speedup)
+- Profile (one slice): fixed_frame_features costs 0.64 s per slice
+  (8 calls), so caching it per AP would save < 1 s. Stage 1 time is the
+  rigid grid searches: ~4200 image warps (affine_transform, 20-34 ms at
+  900 x 688) plus weighted NMI, single-threaded in each worker while ITK
+  sat idle (load ~8 on 32 cores during Stages 1-2).
+- rigid_grid_search now scores its candidates in a thread pool sized to
+  the worker's ITK thread share (affine_transform and histogramming
+  release the GIL) and picks the best in loop order, so results do not
+  depend on the thread count (selftest 14b). This also covers the
+  Stage-2 grid fallback.
+- Full batch, idle machine: 272 s -> 161 s. Stage 1 55 -> 25 s (scale
+  anchor slices 130 -> 48 s), Stage-2 grid 61-68 -> 18-21 s. All v4
+  outputs identical to the committed ones (transforms within 4e-19,
+  Stage-3 thread noise also seen in the unchanged baseline run, which
+  confirms step 3's transforms too).
+- Not changed: exact nmi_score rewrite (histogram via bincount, 560/560
+  bit-identical) saved only ~12 % per call; ROI-centre calibration is
+  2.2 s per slice (13 s per batch). Stage 3 (51-80 s/slice) is again the
+  longest stage.
+- Fixed: main's batch-summary merge (dict.get with an eager default)
+  raised KeyError when a slice was missing from the previous summary
+  (fresh checkout, or --slice into a new output root).

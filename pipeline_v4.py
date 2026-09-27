@@ -43,6 +43,7 @@ import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib
 matplotlib.use("Agg")
@@ -888,33 +889,49 @@ def stage0_orientation(ref_hd, t2s_data, t2s_affine, brainmask_data, ap_axis,
 # Stage 1: rigid search (two-tier)
 # ===================================================================
 
+def _grid_threads():
+    """Threads for the rigid grid searches: this process's ITK thread share
+    (parallel slice workers split the cores). scipy's affine_transform and
+    numpy's histogramming release the GIL, and ITK is idle meanwhile."""
+    return max(1, sitk.ProcessObject.GetGlobalDefaultNumberOfThreads())
+
+
 def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
                       rotations, scales, t_range_mm, t_step_mm,
                       px_um=None):
-    """Grid search (rot, scale, tx, ty) scored by weighted NMI."""
+    """Grid search (rot, scale, tx, ty) scored by weighted NMI.
+
+    Candidates are scored in parallel threads; the best is picked in the
+    loop order (first strict maximum), so the result is identical to the
+    sequential search for any thread count.
+    """
     px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
     step = max(1, int(round(t_step_mm / px)))
     n = int(round(t_range_mm / px))
     txs = range(-n, n + 1, step)
+    hmask_f = hmask.astype(np.float32)
+    cands = [(rot, scale, tx, ty) for rot in rotations for scale in scales
+             for tx in txs for ty in txs]
+
+    def _score(cand):
+        rot, scale, tx, ty = cand
+        moved = transform_image(hgrad, rot, scale, tx * px, ty * px,
+                                hgrad.shape, px_mm=px)
+        m = (transform_image(hmask_f, rot, scale, tx * px, ty * px,
+                             hgrad.shape, px_mm=px) > 0.5) & fixed_mask
+        if m.sum() < 500:
+            return None
+        return weighted_nmi(moved, fixed_grad, m)
+
+    with ThreadPoolExecutor(_grid_threads()) as ex:
+        scores = list(ex.map(_score, cands))
 
     best = {"nmi": -1.0}
-    for rot in rotations:
-        for scale in scales:
-            for tx in txs:
-                for ty in txs:
-                    moved = transform_image(hgrad, rot, scale,
-                                            tx * px, ty * px, hgrad.shape,
-                                            px_mm=px)
-                    m = (transform_image(hmask.astype(np.float32), rot, scale,
-                                         tx * px, ty * px,
-                                         hgrad.shape, px_mm=px) > 0.5) & fixed_mask
-                    if m.sum() < 500:
-                        continue
-                    score = weighted_nmi(moved, fixed_grad, m)
-                    if score > best["nmi"]:
-                        best = {"nmi": float(score), "rot_deg": float(rot),
-                                "scale": float(scale),
-                                "tx_mm": float(tx * px), "ty_mm": float(ty * px)}
+    for (rot, scale, tx, ty), score in zip(cands, scores):
+        if score is not None and score > best["nmi"]:
+            best = {"nmi": float(score), "rot_deg": float(rot),
+                    "scale": float(scale),
+                    "tx_mm": float(tx * px), "ty_mm": float(ty * px)}
     return best
 
 
@@ -2164,6 +2181,20 @@ def selftest():
     ok_all &= ok
     print(f"[selftest] stage 2 / stage 3 reproducible: "
           f"{'OK' if ok2 else 'FAIL'} / {'OK' if ok3 else 'FAIL'}")
+
+    # -- 14b. threaded rigid grid search == sequential (1 thread) --
+    fm = np.ones_like(fx, dtype=bool)
+    n_thr0 = sitk.ProcessObject.GetGlobalDefaultNumberOfThreads()
+    grids = []
+    for n_thr in (1, 8):
+        sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(n_thr)
+        grids.append(rigid_grid_search(mv, mv > 0.3, fx, fm, [-3.0, 0.0, 3.0],
+                                       [0.95, 1.0], 0.04, 0.01, px_um=10.0))
+    sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(n_thr0)
+    ok = grids[0] == grids[1] and grids[0]["nmi"] > 0
+    ok_all &= ok
+    print(f"[selftest] threaded rigid grid search == sequential: "
+          f"{'OK' if ok else 'FAIL'}")
 
     # -- 15. pixel calibration survives ventral truncation: an elliptic
     # section at a known 8.0 um/px with its ventral 20 % of height cut off
