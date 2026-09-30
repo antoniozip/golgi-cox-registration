@@ -1,0 +1,122 @@
+{
+  "name": "3_MIA_vetrino6_s003",
+  "group": "MIA",
+  "center_RS_mm": [
+    -0.17578125,
+    1.97265625
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.09531249999999991,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "bounded_grid"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.012940452517271573,
+    "rot_deg": 10.0,
+    "scale": 0.9588,
+    "tx_mm": 0.061775446247764244,
+    "ty_mm": -0.21621406186717484,
+    "px_um": 15.44386156194106,
+    "scale_anchored": true
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": -4.0,
+      "scale_x": 0.94,
+      "scale_y": 0.94,
+      "shear_deg": 0.0,
+      "det": 0.8835999999999999,
+      "tx_mm": 0.12355089249552849,
+      "ty_mm": 0.030887723123882122
+    },
+    "nmi": 0.01685541139477722,
+    "improvement_frac": 0.30253647407464035,
+    "accepted": true
+  },
+  "stage3": {
+    "nmi": 0.0203035023939825,
+    "jac_min": 0.8110679458578202,
+    "jac_max": 0.854574577883649,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      35,
+      53
+    ],
+    "accepted": false
+  },
+  "pixel_um": {
+    "calibrated": 6.780231905242417,
+    "working": 15.44386156194106
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    7.992720740998948,
+    -0.49075905057770797
+  ],
+  "ap_prior_mm": -1.3,
+  "ap_mm": -1.2046875000000001,
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.01526743847828672,
+  "n_parcels": 64,
+  "parcel_top5": [
+    {
+      "label_id": 425,
+      "name": "Primary somatosensory area, barrel field",
+      "pixels": 48826,
+      "pct_of_tissue": 10.002,
+      "minor": false
+    },
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 33882,
+      "pct_of_tissue": 6.941,
+      "minor": false
+    },
+    {
+      "label_id": 422,
+      "name": "Secondary somatosensory area",
+      "pixels": 28896,
+      "pct_of_tissue": 5.92,
+      "minor": false
+    },
+    {
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 28294,
+      "pct_of_tissue": 5.796,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 25559,
+      "pct_of_tissue": 5.236,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 35.807466649185486,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino6_s003_montage.png"
+}

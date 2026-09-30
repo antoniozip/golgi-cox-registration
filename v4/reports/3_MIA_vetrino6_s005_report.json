@@ -1,0 +1,122 @@
+{
+  "name": "3_MIA_vetrino6_s005",
+  "group": "MIA",
+  "center_RS_mm": [
+    -0.17578125,
+    1.97265625
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.09531249999999991,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "sitk_affine"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.012113278517853805,
+    "rot_deg": -5.0,
+    "scale": 1.1435,
+    "tx_mm": 0.4324281237343497,
+    "ty_mm": -0.030887723123882122,
+    "px_um": 15.44386156194106,
+    "scale_anchored": true
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": -0.9794356948030294,
+      "scale_x": 0.9866021241229983,
+      "scale_y": 0.8880588376761483,
+      "shear_deg": 0.9794356948030294,
+      "det": 0.876160735597489
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "nmi": 0.013759473556827596,
+    "improvement_frac": 0.13590004031918015,
+    "accepted": true,
+    "path": "sitk_affine"
+  },
+  "stage3": {
+    "nmi": 0.02140624732318804,
+    "jac_min": 1.1163344607929413,
+    "jac_max": 1.1475618137074068,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      35,
+      53
+    ],
+    "accepted": false
+  },
+  "pixel_um": {
+    "calibrated": 6.780231905242417,
+    "working": 15.44386156194106
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    8.640753013790459,
+    11.328768931194702
+  ],
+  "ap_prior_mm": -1.5,
+  "ap_mm": -1.4046875,
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.01736249208318397,
+  "n_parcels": 68,
+  "parcel_top5": [
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 41826,
+      "pct_of_tissue": 9.348,
+      "minor": false
+    },
+    {
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 34509,
+      "pct_of_tissue": 7.713,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 34468,
+      "pct_of_tissue": 7.704,
+      "minor": false
+    },
+    {
+      "label_id": 501,
+      "name": "Amygdaloid area, unspecified",
+      "pixels": 31009,
+      "pct_of_tissue": 6.931,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 27081,
+      "pct_of_tissue": 6.053,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 36.78674718721923,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino6_s005_montage.png"
+}

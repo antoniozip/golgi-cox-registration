@@ -45,7 +45,7 @@ from pipeline_v4 import (
     labels_to_display_frame, resample_to_histology_grid,
     calibrate_pixel_size, set_pixel_scale, _effective_working_px_um,
     calibrated_pixel_um, parse_label_descriptions, LABEL_DESC_FILENAME,
-    apply_mask_source,
+    apply_mask_source, excluded,
 )
 
 V4 = PROJECT_ROOT / "v4"
@@ -62,7 +62,7 @@ def load_calibrated_px(cfg):
         t2s, aff = load_atlas_volume(ATLAS_DIR / T2S_FILENAME)
         codes = nib.aff2axcodes(aff)
         p, _ = calibrate_pixel_size(
-            load_histology_data(), t2s, aff, load_brainmask(),
+            load_histology_data(exclude=excluded), t2s, aff, load_brainmask(),
             codes.index("A"), cfg["ap_prior"]["first_slice_ap_mm"], cfg)
     set_pixel_scale(p)
     return _effective_working_px_um(p, cfg["pixel_calibration"]["max_working_px"])
@@ -223,8 +223,9 @@ def slice_geometry(name, cfg, k, atlas, px):
         report.get("dorsal_edge_shift_um", (0.0, 0.0))))
     hf["fov_rc_mm"] = (hf["shape"][0] * px,
                        hf["shape"][1] * px)
+    hf["tilt"] = tuple(report["tilt"]) if report.get("tilt") else None
 
-    center_R, center_S = _centers()
+    center_R, center_S = _centers(report)
     ff = fixed_frame_features(t2s_data, t2s_affine, atlas["brainmask"],
                               ap_vox, ap_axis, k, center_R, center_S, hf, cfg)
     C = sitk.ReadTransform(str(V4 / "transforms" / f"{name}_final.tfm"))
@@ -281,7 +282,8 @@ def process_slice(name, cfg, k, atlas, label_desc, px_um=None, relabel=False):
         labels_data, ap_vox, ap_axis, k, atlas_shape_SR, t2s_affine, C,
         T1, T2, elastic_active=elastic,
         crop_origin_rc=ff["crop_origin_rc"], crop_shape_rc=ff["crop_shape"],
-        d_shift_px=(d_row, d_col), histology_shape_k=hf["shape"], px_mm=px)
+        d_shift_px=(d_row, d_col), histology_shape_k=hf["shape"], px_mm=px,
+        tilt=hf.get("tilt"))
 
     if relabel:
         # Refresh the pipeline's Stage-4 outputs with the current (fixed)
@@ -316,8 +318,11 @@ def process_slice(name, cfg, k, atlas, label_desc, px_um=None, relabel=False):
     return atlas_on_hist, hf, labels_k, report, labels_on_hist
 
 
-def _centers():
-    """ROI center: re-read from the batch summary (exact values used)."""
+def _centers(report=None):
+    """ROI center the pipeline used for this slice: its report's
+    center_RS_mm (per-series centres), else the batch summary's median."""
+    if report is not None and "center_RS_mm" in report:
+        return tuple(report["center_RS_mm"])
     summary = json.load(open(V4 / "batch_summary_v4.json"))
     return summary["center_R_mm"], summary["center_S_mm"]
 
@@ -410,11 +415,12 @@ def main():
         "t2s": t2s,
         "brainmask": load_brainmask(),
         "labels": load_atlas_volume(ATLAS_DIR / LABELS_FILENAME)[0],
-        "histo": apply_mask_source(load_histology_data()),
+        "histo": apply_mask_source(load_histology_data(exclude=excluded)),
     }
 
     reports = sorted((V4 / "reports").glob("*_report.json"))
-    names = [json.load(open(p))["name"] for p in reports]
+    names = [n for n in (json.load(open(p))["name"] for p in reports)
+             if not excluded(n)]
     if args.slice:
         names = [n for n in names if n.endswith(args.slice)]
         if not names:
@@ -467,7 +473,7 @@ def selftest():
         "t2s": t2s,
         "brainmask": load_brainmask(),
         "labels": load_atlas_volume(ATLAS_DIR / LABELS_FILENAME)[0],
-        "histo": apply_mask_source(load_histology_data()),
+        "histo": apply_mask_source(load_histology_data(exclude=excluded)),
     }
     name = next(json.load(open(p))["name"]
                 for p in sorted((V4 / "reports").glob("*_report.json")))

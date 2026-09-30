@@ -39,13 +39,15 @@ Outputs (masks_v2/): <slice>_mask.tif (uint8 0/255), <slice>_contour.json,
 <slice>_detect_qa.png, detection_summary.json.
 
 CLI:
-  python slice_detection.py            # process all slices in slices/
+  python slice_detection.py            # all slices in slices/ and slices/*/
   python slice_detection.py s000 ...   # only slices whose stem contains arg
 """
 from __future__ import annotations
 
 import json
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -67,6 +69,9 @@ QA_DIR = OUT_DIR / "qa"
 
 # ----------------------------- parameters ---------------------------------
 P = dict(
+    method="concentric",        # concentric | classes (v3, kept for comparison)
+    concentric_sigma_px=1.0,    # smoothing before the black/white ring flood
+    concentric_seam_px=3,       # closes black/white tile seams in that flood
     # C1 cuts
     hist_bins=512,
     hist_top_pct=99.5,          # histogram range top percentile of nonzero
@@ -81,6 +86,10 @@ P = dict(
     sat_window=0.94,            # annex window top = this * saturation peak center
     # C2 component policy
     min_fragment_frac=0.01,     # detached signal components >= 1% of main are kept
+    min_final_fragment_frac=0.05,  # after morphology: smaller detached pieces
+                                # are neighbouring sections cut into the image
+                                # margin or scratch lines (1-3 % of main on the
+                                # MIA/Sham batch); severed hemispheres ~50-100 %
     frame_nonzero_frac=0.30,    # frame-touching comps need this nonzero fraction
     # C3 morphology
     close_union_px=30,          # union closing: bridges vessel-split hemispheres,
@@ -351,6 +360,20 @@ def fill_all_holes(m):
     return ndimage.binary_fill_holes(m)
 
 
+def drop_small_fragments(m, frac):
+    """Keep the main component and detached components >= frac of it.
+    Returns (mask, dropped component sizes)."""
+    lab, n = ndimage.label(m)
+    if n <= 1:
+        return m, []
+    sizes = np.bincount(lab.ravel())
+    sizes[0] = 0
+    keep = sizes >= frac * sizes.max()
+    keep[0] = False
+    dropped = sorted(int(v) for v in sizes[1:][~keep[1:]])
+    return keep[lab], dropped
+
+
 def clear_frame_border(m, px):
     m = m.copy()
     m[:px, :] = False
@@ -362,7 +385,73 @@ def clear_frame_border(m, px):
 
 # ------------------------------ driver ------------------------------------
 def detect_slice(img):
-    """Full detector. Returns (mask, diagnostics dict)."""
+    """Tissue mask + diagnostics, by P['method']: 'concentric' (default) or
+    'classes' (the brightness-class detector v3)."""
+    if P["method"] == "concentric":
+        return detect_slice_concentric(img)
+    return detect_slice_classes(img)
+
+
+def detect_slice_concentric(img):
+    """Concentric rule (user's description of the scans): from the image
+    periphery toward the centre one first leaves the TOTAL BLACK (scanner
+    frame/dropout), then the TOTAL WHITE (saturated mountant margin); the
+    tissue starts there. So everything connected to the image border
+    through black-or-white pixels is outside, the rest is the section
+    (including faint tissue, which the class detector cut out).
+
+    black : below low_cut (valley between the dropout spike and tissue);
+    white : >= bright_cut (valley between the tissue mode and the bright
+            background peaks; the margin tiles differ in brightness).
+            A light Gaussian keeps pixel noise from punching through.
+    """
+    img = img.astype(np.float32)
+    cut, sat_center, t_mode, low_cut = find_bright_cut(img)
+    sat_lo = P["sat_window"] * sat_center if sat_center is not None else None
+    # 'total white' = above the tissue/background valley: the margin is
+    # scanned in tiles of different brightness, so a threshold near the
+    # brightest tile's saturation peak left dimmer tiles inside the mask
+    white_thr = cut
+    sm = ndimage.gaussian_filter(img, P["concentric_sigma_px"])
+    # black/white tile steps leave a 1-2 px band of tissue-like values that
+    # would stop the flood where the margin is walled in by black frame
+    # steps: bridge such seams within the outside class
+    outside_cls = morphology.binary_closing(
+        (sm < low_cut) | (sm >= white_thr),
+        morphology.disk(P["concentric_seam_px"]))
+    lab, _ = ndimage.label(outside_cls)
+    border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0],
+                                       lab[:, -1]]))
+    m = ~np.isin(lab, border[border > 0])
+
+    fpx = P["frame_clear_px"]
+    m = clear_frame_border(m, fpx)
+    m = morphology.binary_opening(m, morphology.disk(P["open_px"]))
+    m, small_dropped = drop_small_fragments(m, P["min_final_fragment_frac"])
+    m = per_component_close(m, P["close_polish_px"])   # narrow inlets
+    m = fill_all_holes(m)
+    diag_clipped = clipped_sides(m, img, t_mode, sat_lo)
+    margins = side_margins(m)
+    m = clear_frame_border(m, fpx)
+    m, small2 = drop_small_fragments(m, P["min_final_fragment_frac"])
+    lab2, n2 = ndimage.label(m)
+    sizes = sorted((int(v) for v in np.bincount(lab2.ravel())[1:]),
+                   reverse=True)
+    diag = dict(
+        method="concentric", bright_cut=cut, tissue_mode=t_mode,
+        sat_center=sat_center, low_cut=low_cut, white_thr=white_thr,
+        annex_px=0, area_px=int(m.sum()),
+        area_ellipse_px=ellipse_area_px(m),
+        fragments_px=sizes[1:],
+        small_fragments_dropped_px=small_dropped + small2,
+        clipped_sides={k: bool(v) for k, v in diag_clipped.items()},
+        margins_px=margins,
+    )
+    return m, diag
+
+
+def detect_slice_classes(img):
+    """Brightness-class detector (v3). Returns (mask, diagnostics dict)."""
     img = img.astype(np.float32)
     cut, sat_center, t_mode, low_cut = find_bright_cut(img)
     # C1: mid-gray tissue class - excludes the total-black ring/dropout
@@ -404,6 +493,7 @@ def detect_slice(img):
     m = per_component_close(m, P["close_polish_px"])
     m = fill_all_holes(m)
     m = drop_thin_frame_components(m, img, sat_lo)
+    m, small_dropped = drop_small_fragments(m, P["min_final_fragment_frac"])
 
     diag_clipped = clipped_sides(m, img, t_mode, sat_lo)
     margins = side_margins(m)
@@ -416,6 +506,7 @@ def detect_slice(img):
         area_px=int(m.sum()),
         area_ellipse_px=ellipse_area_px(m),
         fragments_px=fragments,
+        small_fragments_dropped_px=small_dropped,
         clipped_sides={k: bool(v) for k, v in diag_clipped.items()},
         margins_px=margins,
     )
@@ -449,15 +540,20 @@ def save_outputs(name, img, m, diag):
                       f"cut {diag['bright_cut']/1e3:.1f}k, "
                       f"annex {diag['annex_px']/1e3:.0f}k, "
                       f"{len(diag.get('fragments_px', []))} fragments)")
-    old = tifffile.imread(str(ROOT / "masks" / f"{name}_mask.tif")) > 0
-    diff = np.zeros(m.shape + (3,), dtype=np.uint8)
-    diff[m & ~old] = (0, 220, 0)     # new only: green
-    diff[old & ~m] = (220, 0, 0)     # old only: red
-    diff[old & m] = (90, 90, 90)
-    axes[2].imshow(diff)
-    green = int((m & ~old).sum()); red = int((old & ~m).sum())
-    axes[2].set_title(f"vs v1 mask: +{green/1e3:.0f}k green (v3 only), "
-                      f"{red/1e3:.0f}k red (v1 only)")
+    v1_path = ROOT / "masks" / f"{name}_mask.tif"
+    if v1_path.exists():             # v1 masks exist for the first batch only
+        old = tifffile.imread(str(v1_path)) > 0
+        diff = np.zeros(m.shape + (3,), dtype=np.uint8)
+        diff[m & ~old] = (0, 220, 0)     # new only: green
+        diff[old & ~m] = (220, 0, 0)     # old only: red
+        diff[old & m] = (90, 90, 90)
+        axes[2].imshow(diff)
+        green = int((m & ~old).sum()); red = int((old & ~m).sum())
+        axes[2].set_title(f"vs v1 mask: +{green/1e3:.0f}k green (v3 only), "
+                          f"{red/1e3:.0f}k red (v1 only)")
+    else:
+        axes[2].imshow(m, cmap="gray")
+        axes[2].set_title("v3 mask (no v1 mask to compare)")
     for ax in axes:
         ax.axis("off")
     fig.tight_layout()
@@ -465,20 +561,36 @@ def save_outputs(name, img, m, diag):
     plt.close(fig)
 
 
+def _process_path(p):
+    img = tifffile.imread(str(p)).astype(np.float32)
+    m, diag = detect_slice(img)
+    save_outputs(p.stem, img, m, diag)
+    return p.stem, diag
+
+
 def main():
     args = [a for a in sys.argv[1:]]
-    paths = sorted(SLICES_DIR.glob("*.tif"))
+    from pipeline_v4 import excluded   # config_v4 exclude_slices; lazy:
+                                       # workers need no atlas-stack imports
+    paths = sorted(list(SLICES_DIR.glob("*.tif")) +
+                   list(SLICES_DIR.glob("*/*.tif")), key=lambda p: p.name)
+    paths = [p for p in paths if not excluded(p.stem)]
     if args:
         paths = [p for p in paths if any(a in p.stem for a in args)]
     if not paths:
         print("no slices found")
         return 1
-    summary = {}
-    for p in paths:
-        name = p.stem
-        img = tifffile.imread(str(p)).astype(np.float32)
-        m, diag = detect_slice(img)
-        save_outputs(name, img, m, diag)
+    # merge into the existing summary: a partial run must keep the other
+    # slices' diagnostics (clipped sides, ellipse areas) that
+    # pipeline_v4.apply_mask_source reads
+    summary_p = OUT_DIR / "detection_summary.json"
+    summary = json.load(open(summary_p)) if summary_p.exists() else {}
+    # slices are independent: one process each (cv2 kept single-threaded)
+    with ProcessPoolExecutor(min(len(paths), os.cpu_count() or 1),
+                             initializer=cv2.setNumThreads,
+                             initargs=(1,)) as ex:
+        results = list(ex.map(_process_path, paths))
+    for name, diag in results:
         summary[name] = diag
         cl = "".join(k[0].upper() for k, v in diag["clipped_sides"].items() if v) or "-"
         print(f"{name}: cut={diag['bright_cut']/1e3:.1f}k low={diag['low_cut']/1e3:.2f}k "
@@ -486,8 +598,8 @@ def main():
               f"annex={diag['annex_px']/1e3:.0f}k "
               f"area={diag['area_px']/1e6:.2f}Mpx ellipse={diag['area_ellipse_px'] and round(diag['area_ellipse_px']/1e6, 2)}M "
               f"clipped={cl} fragments={len(diag['fragments_px'])}")
-    with open(OUT_DIR / "detection_summary.json", "w") as f:
-        json.dump(summary, f, indent=2)
+    with open(summary_p, "w") as f:
+        json.dump(dict(sorted(summary.items())), f, indent=2)
     print(f"\noutputs -> {OUT_DIR}")
     return 0
 

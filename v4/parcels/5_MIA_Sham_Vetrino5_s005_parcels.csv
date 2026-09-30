@@ -1,0 +1,34 @@
+label_id,name,pixels,pct_of_tissue,minor
+197,Caudate putamen,151155,34.223,False
+67,corpus callosum and associated subcortical white matter,47757,10.813,False
+198,"Globus pallidus external, lateral part",34831,7.886,False
+82,"Basal forebrain region, unspecified",34038,7.707,False
+59,fimbria of the hippocampus,26899,6.09,False
+33,"Ventricular system, unspecified",18478,4.184,False
+40,Septal region,16138,3.654,False
+10,Cingulate area 2,15814,3.58,False
+93,Bed nucleus of the stria terminalis,13810,3.127,False
+423,"Primary somatosensory area, hindlimb representation",11653,2.638,False
+1,corticofugal tract and corona radiata,9756,2.209,False
+417,"Primary somatosensory area, forelimb representation",8549,1.936,False
+52,fornix,6052,1.37,False
+408,Primary motor area,5061,1.146,False
+37,"anterior commissure, posterior limb",4959,1.123,False
+420,"Primary somatosensory area, face representation",4889,1.107,False
+193,Ventral pallidum,4407,0.998,False
+422,Secondary somatosensory area,3960,0.897,False
+425,"Primary somatosensory area, barrel field",3641,0.824,False
+411,Cingulate area 1,3030,0.686,False
+412,Claustrum,2954,0.669,False
+199,"Ventral striatal region, unspecified",2808,0.636,False
+418,"Primary somatosensory area, dysgranular zone",2168,0.491,True
+38,ventral hippocampal commissure,1165,0.264,True
+406,Secondary motor area,969,0.219,True
+416,Granular insular cortex,795,0.18,True
+54,commissural stria terminalis,787,0.178,True
+36,"anterior commissure, anterior limb",734,0.166,True
+500,Endopiriform nucleus,418,0.095,True
+62,stria terminalis,105,0.024,True
+414,Dysgranular insular cortex,80,0.018,True
+195,"Globus pallidus external, medial part",62,0.014,True
+424,"Agranular insular cortex, posterior area",2,0.0,True

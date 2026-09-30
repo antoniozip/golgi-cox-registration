@@ -200,22 +200,25 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
     """
     pcfg = cfg["pixel_calibration"]
     atlas_px = ATLAS_PIXEL_SIZE_MM
-    ap_vox = int(round(
-        (ap_mm - t2s_affine[ap_axis, 3]) / t2s_affine[ap_axis, ap_axis]))
-    ap_vox = max(0, min(t2s_data.shape[ap_axis] - 1, ap_vox))
-    if ap_axis == 0:
-        bm_slice = brainmask_data[ap_vox]
-    elif ap_axis == 1:
-        bm_slice = brainmask_data[:, ap_vox]
-    else:
-        bm_slice = brainmask_data[:, :, ap_vox]
-    n_atlas = int((bm_slice > 0.5).sum())
     estimator = pcfg.get("estimator", "area")
+    codes = nib.aff2axcodes(t2s_affine)
+    plane_axes = [a for a in range(3) if a != ap_axis]
+    atlas_cache = {}
+
+    def atlas_extent(ap):
+        """(ap_vox, brainmask pixels, L-R width in voxels) at AP ap."""
+        ap_vox = int(round(
+            (ap - t2s_affine[ap_axis, 3]) / t2s_affine[ap_axis, ap_axis]))
+        ap_vox = max(0, min(t2s_data.shape[ap_axis] - 1, ap_vox))
+        if ap_vox not in atlas_cache:
+            bm_slice = brainmask_data[(slice(None),) * ap_axis + (ap_vox,)]
+            atlas_cache[ap_vox] = (
+                ap_vox, int((bm_slice > 0.5).sum()),
+                _largest_component_extent(
+                    bm_slice > 0.5, plane_axes.index(codes.index("R"))))
+        return atlas_cache[ap_vox]
+
     if estimator == "width":
-        codes = nib.aff2axcodes(t2s_affine)
-        plane_axes = [a for a in range(3) if a != ap_axis]
-        w_atlas = _largest_component_extent(
-            bm_slice > 0.5, plane_axes.index(codes.index("R")))
         # loaded histology: L-R = columns unless the scan is rotated by 90
         even = histology_rotation_k(cfg) % 2 == 0
         lr_axis_h = 1 if even else 0
@@ -223,6 +226,10 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
 
     per_slice, used = [], []
     for hd in hd_list:
+        # each section against the atlas at its own AP prior (series of
+        # slides span several mm), unless one AP is forced
+        ap_vox, n_atlas, w_atlas = atlas_extent(
+            ap_prior_mm(hd["name"], cfg) if ap_mm is None else ap_mm)
         m = hd["weight"] > 0.1
         A = int(m.sum())
         H, W = m.shape
@@ -255,7 +262,8 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
             p = None if lr_clipped or w_h == 0 else \
                 1000.0 * atlas_px * w_atlas / w_h
             src = "clipped_left_right" if lr_clipped else "width"
-        entry = {"name": hd["name"], "mask_px": A, "clipped": clipped,
+        entry = {"name": hd["name"], "ap_vox": ap_vox, "mask_px": A,
+                 "clipped": clipped,
                  "area_used": A_eff, "area_source": src,
                  "p_um": None if p is None else float(p), "used": False}
         if (p is not None and
@@ -275,8 +283,7 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
     eff = _effective_working_px_um(p_um, pcfg["max_working_px"])
     diag = {
         "method": method, "p_um": p_um, "per_slice": per_slice,
-        "n_used": len(used), "n_atlas_px": n_atlas,
-        "ap_vox": ap_vox, "working_px_um": eff,
+        "n_used": len(used), "working_px_um": eff,
         "coarse_px_um": max(3.0, eff),
         "fine_px_um": min(eff, 20.0),
     }
@@ -565,20 +572,40 @@ def orig_pt_to_rot_pt(pt_rc, orig_shape, k):
 # Atlas slices in the rotated (histology-k) frame
 # ===================================================================
 
-def atlas_coronal_rotated(vol_data, mask_data, ap_vox, ap_axis, k):
+def _atlas_plane(vol, ap_vox, ap_axis, tilt=None, order=1):
+    """Section plane of an atlas volume in its remaining axis order.
+
+    tilt = (yaw_deg, pitch_deg, r0, s0): cutting-angle correction, the
+    plane AP(r, s) = ap_vox + tan(yaw) (r - r0) + tan(pitch) (s - s0) in
+    voxels (r, s = the two in-plane axes, pivot r0, s0 = the slide's ROI
+    centre). None or zero angles: the plain coronal slice. Only the AP
+    slab the plane crosses is read (memory-mapped volumes).
+    """
+    if not tilt or (tilt[0] == 0 and tilt[1] == 0):
+        return vol[(slice(None),) * ap_axis + (ap_vox,)]
+    if ap_axis != 1:
+        raise NotImplementedError("tilted planes need the AP axis second")
+    yaw, pitch, r0, s0 = tilt
+    rr, ss = np.mgrid[0:vol.shape[0], 0:vol.shape[2]]
+    ap = (ap_vox + np.tan(np.deg2rad(yaw)) * (rr - r0) +
+          np.tan(np.deg2rad(pitch)) * (ss - s0))
+    lo = max(0, int(np.floor(ap.min())) - 1)
+    hi = min(vol.shape[1], int(np.ceil(ap.max())) + 2)
+    slab = np.asarray(vol[:, lo:hi, :], dtype=np.float32)
+    out = ndimage.map_coordinates(slab, [rr, ap - lo, ss], order=order,
+                                  mode="nearest")
+    return out.astype(vol.dtype)
+
+
+def atlas_coronal_rotated(vol_data, mask_data, ap_vox, ap_axis, k, tilt=None):
     """
     Coronal slice (rows=S, cols=R), brainmasked, then rotated by k so its
     axes match rotate_k(histology, k). Returns the rotated float32 array.
+    tilt: see _atlas_plane (cutting-angle correction).
     """
-    if ap_axis == 0:
-        sl = vol_data[ap_vox, :, :]
-        m = mask_data[ap_vox, :, :] if mask_data is not None else None
-    elif ap_axis == 1:
-        sl = vol_data[:, ap_vox, :]
-        m = mask_data[:, ap_vox, :] if mask_data is not None else None
-    else:
-        sl = vol_data[:, :, ap_vox]
-        m = mask_data[:, :, ap_vox] if mask_data is not None else None
+    sl = _atlas_plane(vol_data, ap_vox, ap_axis, tilt)
+    m = _atlas_plane(mask_data, ap_vox, ap_axis, tilt) \
+        if mask_data is not None else None
     sl = sl.T.astype(np.float32)          # (S rows, R cols)
     if m is not None:
         m = m.T.astype(np.float32)
@@ -613,7 +640,7 @@ def atlas_crop_working_k(vol_data, mask_data, affine, ap_vox, ap_axis, k,
                          center_R_mm, center_S_mm,
                          fov_rc_mm, margin_mm=ATLAS_MARGIN_MM,
                          working_px_mm=WORKING_PIXEL_SIZE_MM, order=3,
-                         histology_um=None):
+                         histology_um=None, tilt=None):
     """
     Atlas crop for the k-rotated frame.
 
@@ -624,7 +651,8 @@ def atlas_crop_working_k(vol_data, mask_data, affine, ap_vox, ap_axis, k,
     codes = nib.aff2axcodes(affine)
     R_axis, S_axis = codes.index("R"), codes.index("S")
 
-    rot = atlas_coronal_rotated(vol_data, mask_data, ap_vox, ap_axis, k)
+    rot = atlas_coronal_rotated(vol_data, mask_data, ap_vox, ap_axis, k,
+                                tilt)
     rot_shape = rot.shape
 
     # Center of the ROI in orig voxel coords -> rotated voxel coords
@@ -653,7 +681,8 @@ def atlas_crop_working_k(vol_data, mask_data, affine, ap_vox, ap_axis, k,
     scale = atlas_vox_mm / working_px_mm
     crop = ndimage.zoom(roi, scale, order=order)
     if mask_data is not None:
-        rot_mask = atlas_coronal_rotated(mask_data, None, ap_vox, ap_axis, k)
+        rot_mask = atlas_coronal_rotated(mask_data, None, ap_vox, ap_axis, k,
+                                         tilt)
         roi_mask = rot_mask[r0:r1, c0:c1]
         crop_mask = ndimage.zoom(roi_mask, scale, order=1)
     else:
@@ -677,10 +706,49 @@ def atlas_crop_working_k(vol_data, mask_data, affine, ap_vox, ap_axis, k,
 # Stage 0: discrete orientation (chirality-preserving)
 # ===================================================================
 
+def series_of(name):
+    """(series, section index) of '<series>_sNNN' (a series = one slide)."""
+    series, idx = name.rsplit("_s", 1)
+    return series, int(idx)
+
+
+def excluded(name, cfg=None):
+    """True if the slice or its slide is listed in exclude_slices (e.g.
+    mis-sliced material): every stage skips it."""
+    drop = (cfg or load_config()).get("exclude_slices") or ()
+    return name in drop or name.rsplit("_s", 1)[0] in drop
+
+
+def slice_tilt(name, cfg, affine, center_R, center_S):
+    """Cutting-angle correction (yaw, pitch, r0, s0) of a section, see
+    _atlas_plane: angles (deg) from ap_prior.series_tilt_deg, keyed by the
+    slide or by a name prefix (e.g. the animal, '3_MIA'), pivot at the
+    slide's ROI centre in voxels. None when untilted."""
+    tilts = cfg["ap_prior"].get("series_tilt_deg") or {}
+    series = series_of(name)[0]
+    ang = tilts.get(series)
+    if ang is None:
+        ang = next((v for key, v in sorted(tilts.items(), key=lambda kv:
+                                           -len(kv[0]))
+                    if series.startswith(key)), None)
+    if not ang or (ang[0] == 0 and ang[1] == 0):
+        return None
+    codes = nib.aff2axcodes(affine)
+    R, S = codes.index("R"), codes.index("S")
+    return (float(ang[0]), float(ang[1]),
+            float((center_R - affine[R, 3]) / affine[R, R]),
+            float((center_S - affine[S, 3]) / affine[S, S]))
+
+
 def ap_prior_mm(slice_name, cfg):
+    """WHS AP prior of a section: its slide's s000 AP
+    (ap_prior.series_first_ap_mm, default first_slice_ap_mm) minus
+    index * slice_spacing_mm, plus any per-slice offset."""
     pri = cfg["ap_prior"]
-    idx = int(slice_name.split("s")[-1])
-    ap = pri["first_slice_ap_mm"] - idx * pri["slice_spacing_mm"]
+    series, idx = series_of(slice_name)
+    first = (pri.get("series_first_ap_mm") or {}).get(
+        series, pri["first_slice_ap_mm"])
+    ap = first - idx * pri["slice_spacing_mm"]
     offs = pri.get("per_slice_ap_offset_mm") or {}
     ap += float(offs.get(slice_name, 0.0))
     return ap
@@ -699,7 +767,7 @@ def apply_mask_source(histo_all, cfg=None):
     cfg = cfg or load_config()
     ms = cfg.get("mask_source") or {}
     if ms.get("mode", "v1") != "v2":
-        return histo_all
+        return _require_masks(histo_all)
     v2_dir = PROJECT_ROOT / ms.get("v2_dir", "masks_v2")
     summary_p = v2_dir / "detection_summary.json"
     det_summary = json.load(open(summary_p)) if summary_p.exists() else {}
@@ -719,6 +787,16 @@ def apply_mask_source(histo_all, cfg=None):
                     hd["area_ellipse_px"] = ae
                 n_swapped += 1
     print(f"Mask source v2: {n_swapped}/{len(histo_all)} slices from {v2_dir}")
+    return _require_masks(histo_all)
+
+
+def _require_masks(histo_all):
+    """Every slice needs a tissue mask (masks_v2/ or the v1 masks/)."""
+    missing = [hd["name"] for hd in histo_all if hd["mask"] is None]
+    if missing:
+        raise FileNotFoundError(
+            f"no tissue mask for {len(missing)} slice(s), e.g. {missing[:3]}: "
+            f"run slice_detection.py")
     return histo_all
 
 
@@ -798,7 +876,7 @@ def fixed_frame_features(t2s_data, t2s_affine, brainmask_data, ap_vox,
         atlas_crop_working_k(
             t2s_data, brainmask_data, t2s_affine, ap_vox, ap_axis, k,
             center_R, center_S, fov_rc_mm=hf["fov_rc_mm"],
-            working_px_mm=px_mm)
+            working_px_mm=px_mm, tilt=hf.get("tilt"))
     fixed_grad = compute_gradient_feature(
         center_crop_to(crop, hf["shape"]), px_um,
         sigma_um=rs["gradient_sigma_um"])
@@ -1443,7 +1521,7 @@ def invert_point_map_numeric(C, shape, px_mm, n_iter=16, tol_mm=1e-9):
 def stage4_parcels(labels_data, ap_vox, ap_axis, k, slice_shape_SR,
                    affine, final_sampling, T1, T2, elastic_active,
                    crop_origin_rc, crop_shape_rc, d_shift_px,
-                   histology_shape_k, px_mm=None):
+                   histology_shape_k, px_mm=None, tilt=None):
     """
     Resample WHS labels onto the histology working grid in its loaded
     orientation, UNSHIFTED (the centroid shift d is undone by the chain).
@@ -1488,7 +1566,8 @@ def stage4_parcels(labels_data, ap_vox, ap_axis, k, slice_shape_SR,
     X.AddTransform(sitk.TranslationTransform(   # innermost (applied first)
         2, (float(d_col * px), float(d_row * px))))
 
-    labels_k = rotate_k(extract_label_slice(labels_data, ap_vox, ap_axis), k)
+    labels_k = rotate_k(extract_label_slice(labels_data, ap_vox, ap_axis,
+                                            tilt), k)
     labels_img = sitk.GetImageFromArray(labels_k)
     labels_img.SetSpacing((atlas_px, atlas_px))
     labels_img.SetOrigin((0.0, 0.0))
@@ -1513,13 +1592,8 @@ def stage4_parcels(labels_data, ap_vox, ap_axis, k, slice_shape_SR,
     return labels_on_hist, boundary_um
 
 
-def extract_label_slice(labels_data, ap_vox, ap_axis):
-    if ap_axis == 0:
-        sl = labels_data[ap_vox, :, :]
-    elif ap_axis == 1:
-        sl = labels_data[:, ap_vox, :]
-    else:
-        sl = labels_data[:, :, ap_vox]
+def extract_label_slice(labels_data, ap_vox, ap_axis, tilt=None):
+    sl = _atlas_plane(labels_data, ap_vox, ap_axis, tilt, order=0)
     return sl.T.astype(np.uint16)   # (S rows, R cols)
 
 
@@ -1607,11 +1681,16 @@ def generate_montage(histo_orig, fixed_raw, hgrad, warped_best,
 # ===================================================================
 
 def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
-                   ap_axis, atlas_shape_SR, center_R, center_S, orientation_k,
+                   ap_axis, atlas_shape_SR, centers, orientation_k,
                    cfg, out_dirs, label_desc):
     name = hd["name"]
     t_slice0 = time.time()
-    report = {"name": name, "orientation_k": orientation_k,
+    center_R, center_S = centers[series_of(name)[0]]
+    tilt = slice_tilt(name, cfg, t2s_affine, center_R, center_S)
+    report = {"name": name, "group": hd.get("group", ""),
+              "center_RS_mm": [center_R, center_S],
+              "tilt": list(tilt) if tilt else None,
+              "orientation_k": orientation_k,
               "histology_rotation_k": histology_rotation_k(cfg),
               "random_seed": int(cfg["random_seed"]),
               "gates": {}, "stage1": {}, "stage2": {}, "stage3": {}}
@@ -1661,6 +1740,7 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     hfc["fov_rc_mm"] = (hfc["shape"][0] * hfc["px_um"] / 1000.0,
                         hfc["shape"][1] * hfc["px_um"] / 1000.0)
 
+    hf["tilt"] = hfc["tilt"] = tilt        # cutting-angle correction
     # -- Stage 1a: capped AP refinement (coarse level) --
     prior = ap_prior_mm(name, cfg)
     refin = cfg["ap_prior"]
@@ -1884,7 +1964,7 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
         elastic_active=elastic_ok,
         crop_origin_rc=ff["crop_origin_rc"], crop_shape_rc=ff["crop_shape"],
         d_shift_px=(d_row, d_col), histology_shape_k=hf["shape"],
-        px_mm=px)
+        px_mm=px, tilt=tilt)
     report["n_parcels"] = int(len(np.unique(labels_on_hist[labels_on_hist > 0])))
     tissue_orig = parcel_tissue_mask(hf, orientation_k)
 
@@ -2331,12 +2411,11 @@ def main():
                       t2s_data.shape[codes.index("R")])
     print(f"  Atlas {t2s_data.shape}, orientation {codes}")
 
-    histo_all = apply_mask_source(load_histology_data(), cfg)
+    histo_all = apply_mask_source(load_histology_data(exclude=excluded), cfg)
 
     # -- Pixel-size calibration by area conservation (root-cause fix) --
-    p_um, cal_diag = calibrate_pixel_size(
-        histo_all, t2s_data, t2s_affine, brainmask_data, ap_axis,
-        cfg["ap_prior"]["first_slice_ap_mm"], cfg)
+    p_um, cal_diag = calibrate_pixel_size(          # each at its AP prior
+        histo_all, t2s_data, t2s_affine, brainmask_data, ap_axis, None, cfg)
     print(f"Calibrated histology pixel size: {p_um:.3f} um/px "
           f"({cal_diag['method']}, {cal_diag['n_used']}/{len(histo_all)} "
           f"valid slices)")
@@ -2352,24 +2431,37 @@ def main():
 
     print("Calibrating ROI (R,S) center...")
     # v1 routine: compares against the atlas (S rows, R cols) slice = frame 0
-    cals = [calibrate_roi_position_2d(
-        histology_to_frame(hd["image"], 0), t2s_data, t2s_affine,
-        brainmask_data, ap_axis=ap_axis,
-        target_ap_mm=cfg["ap_prior"]["first_slice_ap_mm"]) for hd in histo_all]
+    # each section at its own AP prior (independent: threads, numpy/scipy
+    # release the GIL); the centre is the median per slide (series)
+    with ThreadPoolExecutor(_grid_threads()) as ex:
+        cals = list(ex.map(lambda hd: calibrate_roi_position_2d(
+            histology_to_frame(hd["image"], 0), t2s_data, t2s_affine,
+            brainmask_data, ap_axis=ap_axis,
+            target_ap_mm=ap_prior_mm(hd["name"], cfg)), histo_all))
     valid = valid_roi_calibrations(cals)
     if not valid:
         raise RuntimeError("ROI calibration failed on all slices")
     center_R = float(np.median([c["center_R_mm"] for c in valid]))
     center_S = float(np.median([c["center_S_mm"] for c in valid]))
-    print(f"  Center (R,S) = ({center_R:.3f}, {center_S:.3f}) mm "
-          f"({len(valid)}/{len(cals)} valid)")
+    by_series = {}
+    for hd, c in zip(histo_all, cals):
+        if c in valid:
+            by_series.setdefault(series_of(hd["name"])[0], []).append(c)
+    centers = {}
+    for series in sorted({series_of(hd["name"])[0] for hd in histo_all}):
+        cs = by_series.get(series)
+        centers[series] = ((float(np.median([c["center_R_mm"] for c in cs])),
+                            float(np.median([c["center_S_mm"] for c in cs])))
+                           if cs else (center_R, center_S))
+        print(f"  {series}: centre (R,S) = ({centers[series][0]:.3f}, "
+              f"{centers[series][1]:.3f}) mm ({len(cs or [])} valid)")
 
     ref_name = cfg["orientation"]["reference_slice"]
     ref_hd = next(h for h in histo_all if h["name"] == ref_name)
     print(f"Stage 0: determining in-plane orientation on {ref_name} ...")
     orientation_k, ori_diag = stage0_orientation(
         ref_hd, t2s_data, t2s_affine, brainmask_data, ap_axis,
-        center_R, center_S, cfg)
+        *centers[series_of(ref_name)[0]], cfg)
     print(f"  Chosen rotation k = {orientation_k} "
           f"NMI={ori_diag.get('chosen_nmi', float('nan')):.4f}")
     for c in ori_diag.get("candidates", []):
@@ -2389,7 +2481,7 @@ def main():
     all_reports = []
     for rep in _register_all(slices, (
             t2s_data, t2s_affine, brainmask_data, labels_data, ap_axis,
-            atlas_shape_SR, center_R, center_S, orientation_k, cfg,
+            atlas_shape_SR, centers, orientation_k, cfg,
             out_dirs, label_desc), cfg):
         all_reports.append(rep)
         print(f"  {rep['name']}: AP={rep['ap_mm']:+.2f} "
@@ -2398,7 +2490,8 @@ def main():
               f"parcels={rep['n_parcels']}")
 
     # Merge into an existing summary so single-slice re-runs keep the
-    # other slices' rows (fresh reports win on name collision).
+    # other slices' rows (fresh reports win on name collision; rows of
+    # slices excluded since are dropped).
     summary_path = out_root / "batch_summary_v4.json"
     prev = {}
     if summary_path.exists():
@@ -2406,7 +2499,8 @@ def main():
             prev = json.load(open(summary_path))
         except (json.JSONDecodeError, OSError):
             prev = {}
-    prev_rows = {s["name"]: s for s in prev.get("slices", [])}
+    prev_rows = {s["name"]: s for s in prev.get("slices", [])
+                 if not excluded(s["name"], cfg)}
     new_by_name = {rep["name"]: rep for rep in all_reports}
     order = list(prev_rows.keys())
     order += [n for n in new_by_name if n not in prev_rows]
@@ -2415,7 +2509,10 @@ def main():
 
     with open(summary_path, "w") as f:
         json.dump({"pipeline": "v4", "center_R_mm": center_R,
-                   "center_S_mm": center_S, "orientation_k": orientation_k,
+                   "center_S_mm": center_S,
+                   "centers_by_series": {k: list(v)
+                                         for k, v in centers.items()},
+                   "orientation_k": orientation_k,
                    "slices": merged}, f, indent=2, default=str)
     print(f"\nWrote {summary_path} ({len(merged)} slices)")
     return 0

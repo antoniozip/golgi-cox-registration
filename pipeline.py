@@ -689,11 +689,22 @@ def run_phase1():
 # Phase 2: Tissue Masking
 # ---------------------------------------------------------------------------
 
-def load_histology_slices():
-    """Load all histology slice paths sorted by filename."""
-    slice_paths = sorted(SLICES_DIR.glob("*.tif"))
+def load_histology_slices(exclude=None):
+    """Histology slice paths: slices/*.tif plus one level of group folders
+    (slices/<group>/*.tif, e.g. experimental conditions), sorted by file
+    name. Names must be unique across groups (they key every output).
+    exclude: optional predicate on the slice name; matches are skipped."""
+    slice_paths = sorted(list(SLICES_DIR.glob("*.tif")) +
+                         list(SLICES_DIR.glob("*/*.tif")),
+                         key=lambda p: p.name)
     if not slice_paths:
         raise FileNotFoundError(f"No TIFF files found in {SLICES_DIR}")
+    names = [p.stem for p in slice_paths]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        raise ValueError(f"slice names repeated across groups: {dup}")
+    if exclude is not None:
+        slice_paths = [p for p in slice_paths if not exclude(p.stem)]
     return slice_paths
 
 
@@ -1464,19 +1475,28 @@ def extract_coronal_slices_calibrated(
 
 
 
-def load_histology_data():
-    """Load histology slices, masks, and weight maps."""
-    slice_paths = load_histology_slices()
+def load_histology_data(exclude=None):
+    """Load histology slices, masks, and weight maps.
+
+    group: the slice's folder under slices/ ("" at the top level). The
+    Phase-2 masks/weights exist only for slices this module processed;
+    they are None otherwise (pipeline_v4 uses masks_v2/ and checks).
+    exclude: optional predicate on the slice name (skipped, not read).
+    """
+    slice_paths = load_histology_slices(exclude)
     data = []
     for sp in slice_paths:
         name = sp.stem
         image = tifffile.imread(str(sp)).astype(np.float32)
         mask_path = MASKS_DIR / f"{name}_mask.tif"
         weight_path = MASKS_DIR / f"{name}_weight.tif"
-        M_tissue = tifffile.imread(str(mask_path)).astype(bool)
-        W_total = tifffile.imread(str(weight_path))
+        M_tissue = tifffile.imread(str(mask_path)).astype(bool) \
+            if mask_path.exists() else None
+        W_total = tifffile.imread(str(weight_path)) \
+            if weight_path.exists() else None
         data.append({
             "name": name,
+            "group": sp.parent.name if sp.parent != SLICES_DIR else "",
             "image": image,
             "mask": M_tissue,
             "weight": W_total,

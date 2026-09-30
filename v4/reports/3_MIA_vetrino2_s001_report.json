@@ -1,0 +1,127 @@
+{
+  "name": "3_MIA_vetrino2_s001",
+  "group": "MIA",
+  "center_RS_mm": [
+    -0.1171875,
+    2.03125
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.01718749999999991,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "sitk_affine"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.05630035619025189,
+    "rot_deg": -3.0,
+    "scale": 1.0152,
+    "tx_mm": -0.2007702003052338,
+    "ty_mm": -0.015443861561941061,
+    "px_um": 15.44386156194106,
+    "coarse": {
+      "nmi": 0.04894829714826663,
+      "rot_deg": -3.0,
+      "scale": 1.08
+    },
+    "area_scale_candidate": 0.9522697423863589
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": 0.3693229762743802,
+      "scale_x": 1.049238252362273,
+      "scale_y": 0.9876830364577268,
+      "shear_deg": -0.3693229762743869,
+      "det": 1.0363148230607686
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "nmi": 0.07208164847916194,
+    "improvement_frac": 0.28030537205806344,
+    "accepted": true,
+    "path": "sitk_affine"
+  },
+  "stage3": {
+    "nmi": 0.12629845014815805,
+    "jac_min": 1.0608942010726714,
+    "jac_max": 1.0756836816326905,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      33,
+      46
+    ],
+    "accepted": false
+  },
+  "pixel_um": {
+    "calibrated": 6.780231905242417,
+    "working": 15.44386156194106
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    10.235400745977415,
+    -21.039085456675878
+  ],
+  "ap_prior_mm": 3.9,
+  "ap_mm": 3.9171875,
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.07231916364549353,
+  "n_parcels": 23,
+  "parcel_top5": [
+    {
+      "label_id": 406,
+      "name": "Secondary motor area",
+      "pixels": 67498,
+      "pct_of_tissue": 19.756,
+      "minor": false
+    },
+    {
+      "label_id": 408,
+      "name": "Primary motor area",
+      "pixels": 42420,
+      "pct_of_tissue": 12.416,
+      "minor": false
+    },
+    {
+      "label_id": 405,
+      "name": "Prelimbic area",
+      "pixels": 33361,
+      "pct_of_tissue": 9.764,
+      "minor": false
+    },
+    {
+      "label_id": 401,
+      "name": "Lateral orbital area",
+      "pixels": 26182,
+      "pct_of_tissue": 7.663,
+      "minor": false
+    },
+    {
+      "label_id": 66,
+      "name": "Olfactory bulb, unspecified",
+      "pixels": 19628,
+      "pct_of_tissue": 5.745,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 28.568418033290698,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino2_s001_montage.png"
+}

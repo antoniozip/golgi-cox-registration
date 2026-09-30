@@ -10,6 +10,13 @@ random_seed: 42
 # Slices registered in parallel worker processes (1 = sequential).
 parallel_workers: 6
 
+# ── Excluded inputs ───────────────────────────────────────────────
+# Slides (series = name without _sNNN) or single slices that every stage
+# skips: slice_detection, pipeline_v4 (incl. pixel-size calibration),
+# make_overlay, extract_s1. The raw TIFFs stay in slices/.
+exclude_slices:
+  - 3_MIA_vetrino8        # mis-sliced (user, 2026-09-29)
+
 # ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
 # failure mode) ──────────────────────────────────────────────────
 # The scan TIFFs carry no resolution metadata, and the nominal
@@ -70,7 +77,26 @@ ap_prior:
   # lower. A 3.25 prior pulled every slice posterior (2 at the bound); the
   # joint fit with ONE shared pixel size puts s000 at +2.8 with 0.1 mm
   # spacing (analysis-output/section_spacing/).
-  first_slice_ap_mm: 2.8        # s000, WHS AP (mm)
+  first_slice_ap_mm: 2.8        # s000, WHS AP (mm); default for any slide
+                                # not listed below
+  # WHS AP of s000 per slide (series = name without _sNNN). Frontal slides
+  # from estimate_series_ap.py (analysis-output/series_ap/, clear NMI
+  # peaks); vetrino3 from the section-spacing analysis; the others read
+  # visually from atlas landmarks (ventricles, septum, fornix, dorsal
+  # hippocampus; +/-0.3-0.5 mm), where the centroid-aligned NMI fit fails.
+  series_first_ap_mm:
+    3_MIA_vetrino1: 4.9
+    3_MIA_vetrino2: 4.0
+    3_MIA_vetrino3: 2.8
+    3_MIA_vetrino4: 1.3
+    3_MIA_vetrino5: 0.5
+    3_MIA_vetrino6: -1.0
+    3_MIA_vetrino7: -2.0
+    3_MIA_vetrino8: -2.8
+    5_MIA_Sham_Vetrino1: 5.1
+    5_MIA_Sham_Vetrino4: 1.3
+    5_MIA_Sham_Vetrino5: 0.5
+    5_MIA_Sham_Vetrino7: -2.0
   slice_spacing_mm: 0.1         # 100 um sections -> 0.1 mm per slice
   per_slice_ap_offset_mm:       # optional manual AP correction per slice
     # s002: 0.0

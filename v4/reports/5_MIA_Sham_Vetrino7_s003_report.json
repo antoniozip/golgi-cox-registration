@@ -1,0 +1,127 @@
+{
+  "name": "5_MIA_Sham_Vetrino7_s003",
+  "group": "Veh_MIA",
+  "center_RS_mm": [
+    -0.1171875,
+    1.38671875
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": -0.02187500000000009,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "sitk_affine"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.011272633226132674,
+    "rot_deg": -7.0,
+    "scale": 1.1674799999999999,
+    "tx_mm": -0.015443861561941061,
+    "ty_mm": -0.2007702003052338,
+    "px_um": 15.44386156194106,
+    "coarse": {
+      "nmi": 0.020072517927830692,
+      "rot_deg": -3.0,
+      "scale": 1.242
+    },
+    "area_scale_candidate": 1.1080799123810423
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": -0.10003150401925326,
+      "scale_x": 0.9800309780859224,
+      "scale_y": 0.8720002849326826,
+      "shear_deg": 0.10003150401924871,
+      "det": 0.8545872921337799
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "nmi": 0.01831065508134885,
+    "improvement_frac": 0.6243458572661044,
+    "accepted": true,
+    "path": "sitk_affine"
+  },
+  "stage3": {
+    "nmi": 0.03526027763389514,
+    "jac_min": 1.1467702951230485,
+    "jac_max": 1.1662765960695716,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      35,
+      57
+    ],
+    "accepted": false
+  },
+  "pixel_um": {
+    "calibrated": 6.780231905242417,
+    "working": 15.44386156194106
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    4.5093177750203495,
+    -8.565259556138642
+  ],
+  "ap_prior_mm": -2.3,
+  "ap_mm": -2.321875,
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.024691342494779726,
+  "n_parcels": 69,
+  "parcel_top5": [
+    {
+      "label_id": 501,
+      "name": "Amygdaloid area, unspecified",
+      "pixels": 35641,
+      "pct_of_tissue": 7.355,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 30658,
+      "pct_of_tissue": 6.326,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 30067,
+      "pct_of_tissue": 6.204,
+      "minor": false
+    },
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 21535,
+      "pct_of_tissue": 4.444,
+      "minor": false
+    },
+    {
+      "label_id": 425,
+      "name": "Primary somatosensory area, barrel field",
+      "pixels": 21307,
+      "pct_of_tissue": 4.397,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 39.512842365050446,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/5_MIA_Sham_Vetrino7_s003_montage.png"
+}

@@ -39,7 +39,7 @@ import tifffile
 from pipeline import PROJECT_ROOT, load_histology_data
 from pipeline_v4 import (
     ATLAS_DIR, T2S_FILENAME, load_atlas_volume, load_brainmask,
-    load_config, calibrated_pixel_um, apply_mask_source,
+    load_config, calibrated_pixel_um, apply_mask_source, excluded,
     orientation_k_from_choice, labels_to_display_frame,
 )
 import make_overlay as mo
@@ -164,6 +164,8 @@ def process(name, cfg, k, atlas, px_um, rows):
     s1 = s1_union(labels_k)
     present = [lid for lid in S1_IDS if (labels_k == lid).any()]
     bb = bbox_of(s1, pad=70, shape=hist.shape)
+    if bb is None:            # no S1 at this AP (frontal pole): full view
+        bb = (0, hist.shape[0], 0, hist.shape[1])
 
     # ---- stats ----
     mid_row = tissue_midline_row(tissue)
@@ -297,11 +299,12 @@ def main():
     atlas = {
         "t2s": load_atlas_volume(ATLAS_DIR / T2S_FILENAME),
         "brainmask": load_brainmask(),
-        "histo": apply_mask_source(load_histology_data()),
+        "histo": apply_mask_source(load_histology_data(exclude=excluded)),
     }
 
     reports = sorted((V4 / "reports").glob("*_report.json"))
-    names = [json.load(open(p))["name"] for p in reports]
+    names = [n for n in (json.load(open(p))["name"] for p in reports)
+             if not excluded(n)]
     if args.slice:
         names = [n for n in names if n.endswith(args.slice)]
         if not names:
@@ -325,6 +328,7 @@ def main():
         print(f"Wrote {OUT / 's1_extraction.csv'} ({len(rows)} rows)")
 
     # ---- summary strip: zoom panels across slices ----
+    done = [r for r in done if r["present"]]   # strip: slices with S1
     if done:
         n = len(done)
         fig, axes = plt.subplots(2, n, figsize=(3.4 * n, 7.4),
