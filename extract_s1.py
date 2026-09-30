@@ -39,7 +39,7 @@ import tifffile
 from pipeline import PROJECT_ROOT, load_histology_data
 from pipeline_v4 import (
     ATLAS_DIR, T2S_FILENAME, load_atlas_volume, load_brainmask,
-    load_config, calibrated_pixel_um, apply_mask_source,
+    load_config, calibrated_pixel_um, apply_mask_source, excluded,
     orientation_k_from_choice, labels_to_display_frame,
 )
 import make_overlay as mo
@@ -299,11 +299,12 @@ def main():
     atlas = {
         "t2s": load_atlas_volume(ATLAS_DIR / T2S_FILENAME),
         "brainmask": load_brainmask(),
-        "histo": apply_mask_source(load_histology_data()),
+        "histo": apply_mask_source(load_histology_data(exclude=excluded)),
     }
 
     reports = sorted((V4 / "reports").glob("*_report.json"))
-    names = [json.load(open(p))["name"] for p in reports]
+    names = [n for n in (json.load(open(p))["name"] for p in reports)
+             if not excluded(n)]
     if args.slice:
         names = [n for n in names if n.endswith(args.slice)]
         if not names:

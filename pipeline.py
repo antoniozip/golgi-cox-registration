@@ -689,10 +689,11 @@ def run_phase1():
 # Phase 2: Tissue Masking
 # ---------------------------------------------------------------------------
 
-def load_histology_slices():
+def load_histology_slices(exclude=None):
     """Histology slice paths: slices/*.tif plus one level of group folders
     (slices/<group>/*.tif, e.g. experimental conditions), sorted by file
-    name. Names must be unique across groups (they key every output)."""
+    name. Names must be unique across groups (they key every output).
+    exclude: optional predicate on the slice name; matches are skipped."""
     slice_paths = sorted(list(SLICES_DIR.glob("*.tif")) +
                          list(SLICES_DIR.glob("*/*.tif")),
                          key=lambda p: p.name)
@@ -702,6 +703,8 @@ def load_histology_slices():
     dup = sorted({n for n in names if names.count(n) > 1})
     if dup:
         raise ValueError(f"slice names repeated across groups: {dup}")
+    if exclude is not None:
+        slice_paths = [p for p in slice_paths if not exclude(p.stem)]
     return slice_paths
 
 
@@ -1472,14 +1475,15 @@ def extract_coronal_slices_calibrated(
 
 
 
-def load_histology_data():
+def load_histology_data(exclude=None):
     """Load histology slices, masks, and weight maps.
 
     group: the slice's folder under slices/ ("" at the top level). The
     Phase-2 masks/weights exist only for slices this module processed;
     they are None otherwise (pipeline_v4 uses masks_v2/ and checks).
+    exclude: optional predicate on the slice name (skipped, not read).
     """
-    slice_paths = load_histology_slices()
+    slice_paths = load_histology_slices(exclude)
     data = []
     for sp in slice_paths:
         name = sp.stem

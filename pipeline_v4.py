@@ -712,6 +712,12 @@ def series_of(name):
     return series, int(idx)
 
 
+def excluded(name, cfg=None):
+    """True if the slice or its slide is listed in exclude_slices (e.g.
+    mis-sliced material): every stage skips it."""
+    drop = (cfg or load_config()).get("exclude_slices") or ()
+    return name in drop or name.rsplit("_s", 1)[0] in drop
+
 
 def slice_tilt(name, cfg, affine, center_R, center_S):
     """Cutting-angle correction (yaw, pitch, r0, s0) of a section, see
@@ -2405,7 +2411,7 @@ def main():
                       t2s_data.shape[codes.index("R")])
     print(f"  Atlas {t2s_data.shape}, orientation {codes}")
 
-    histo_all = apply_mask_source(load_histology_data(), cfg)
+    histo_all = apply_mask_source(load_histology_data(exclude=excluded), cfg)
 
     # -- Pixel-size calibration by area conservation (root-cause fix) --
     p_um, cal_diag = calibrate_pixel_size(          # each at its AP prior
@@ -2484,7 +2490,8 @@ def main():
               f"parcels={rep['n_parcels']}")
 
     # Merge into an existing summary so single-slice re-runs keep the
-    # other slices' rows (fresh reports win on name collision).
+    # other slices' rows (fresh reports win on name collision; rows of
+    # slices excluded since are dropped).
     summary_path = out_root / "batch_summary_v4.json"
     prev = {}
     if summary_path.exists():
@@ -2492,7 +2499,8 @@ def main():
             prev = json.load(open(summary_path))
         except (json.JSONDecodeError, OSError):
             prev = {}
-    prev_rows = {s["name"]: s for s in prev.get("slices", [])}
+    prev_rows = {s["name"]: s for s in prev.get("slices", [])
+                 if not excluded(s["name"], cfg)}
     new_by_name = {rep["name"]: rep for rep in all_reports}
     order = list(prev_rows.keys())
     order += [n for n in new_by_name if n not in prev_rows]

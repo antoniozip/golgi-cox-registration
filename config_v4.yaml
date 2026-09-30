@@ -10,6 +10,13 @@ random_seed: 42
 # Slices registered in parallel worker processes (1 = sequential).
 parallel_workers: 6
 
+# ── Excluded inputs ───────────────────────────────────────────────
+# Slides (series = name without _sNNN) or single slices that every stage
+# skips: slice_detection, pipeline_v4 (incl. pixel-size calibration),
+# make_overlay, extract_s1. The raw TIFFs stay in slices/.
+exclude_slices:
+  - 3_MIA_vetrino8        # mis-sliced (user, 2026-09-29)
+
 # ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
 # failure mode) ──────────────────────────────────────────────────
 # The scan TIFFs carry no resolution metadata, and the nominal

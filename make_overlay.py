@@ -45,7 +45,7 @@ from pipeline_v4 import (
     labels_to_display_frame, resample_to_histology_grid,
     calibrate_pixel_size, set_pixel_scale, _effective_working_px_um,
     calibrated_pixel_um, parse_label_descriptions, LABEL_DESC_FILENAME,
-    apply_mask_source,
+    apply_mask_source, excluded,
 )
 
 V4 = PROJECT_ROOT / "v4"
@@ -62,7 +62,7 @@ def load_calibrated_px(cfg):
         t2s, aff = load_atlas_volume(ATLAS_DIR / T2S_FILENAME)
         codes = nib.aff2axcodes(aff)
         p, _ = calibrate_pixel_size(
-            load_histology_data(), t2s, aff, load_brainmask(),
+            load_histology_data(exclude=excluded), t2s, aff, load_brainmask(),
             codes.index("A"), cfg["ap_prior"]["first_slice_ap_mm"], cfg)
     set_pixel_scale(p)
     return _effective_working_px_um(p, cfg["pixel_calibration"]["max_working_px"])
@@ -415,11 +415,12 @@ def main():
         "t2s": t2s,
         "brainmask": load_brainmask(),
         "labels": load_atlas_volume(ATLAS_DIR / LABELS_FILENAME)[0],
-        "histo": apply_mask_source(load_histology_data()),
+        "histo": apply_mask_source(load_histology_data(exclude=excluded)),
     }
 
     reports = sorted((V4 / "reports").glob("*_report.json"))
-    names = [json.load(open(p))["name"] for p in reports]
+    names = [n for n in (json.load(open(p))["name"] for p in reports)
+             if not excluded(n)]
     if args.slice:
         names = [n for n in names if n.endswith(args.slice)]
         if not names:
@@ -472,7 +473,7 @@ def selftest():
         "t2s": t2s,
         "brainmask": load_brainmask(),
         "labels": load_atlas_volume(ATLAS_DIR / LABELS_FILENAME)[0],
-        "histo": apply_mask_source(load_histology_data()),
+        "histo": apply_mask_source(load_histology_data(exclude=excluded)),
     }
     name = next(json.load(open(p))["name"]
                 for p in sorted((V4 / "reports").glob("*_report.json")))

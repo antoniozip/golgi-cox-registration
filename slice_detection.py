@@ -570,8 +570,11 @@ def _process_path(p):
 
 def main():
     args = [a for a in sys.argv[1:]]
+    from pipeline_v4 import excluded   # config_v4 exclude_slices; lazy:
+                                       # workers need no atlas-stack imports
     paths = sorted(list(SLICES_DIR.glob("*.tif")) +
                    list(SLICES_DIR.glob("*/*.tif")), key=lambda p: p.name)
+    paths = [p for p in paths if not excluded(p.stem)]
     if args:
         paths = [p for p in paths if any(a in p.stem for a in args)]
     if not paths:
