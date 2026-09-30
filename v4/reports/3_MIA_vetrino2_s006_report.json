@@ -1,0 +1,122 @@
+{
+  "name": "3_MIA_vetrino2_s006",
+  "group": "MIA",
+  "center_RS_mm": [
+    -0.1171875,
+    2.03125
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.09531249999999991,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "sitk_affine"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.02713270379987143,
+    "rot_deg": -3.0,
+    "scale": 1.0468,
+    "tx_mm": -0.21621406186717484,
+    "ty_mm": -0.030887723123882122,
+    "px_um": 15.44386156194106,
+    "scale_anchored": true
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": 2.149089567001252,
+      "scale_x": 1.1992900947614025,
+      "scale_y": 1.0486878497667294,
+      "shear_deg": -2.149089567001266,
+      "det": 1.2576809507218722
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "nmi": 0.04028887041886258,
+    "improvement_frac": 0.4848822555993661,
+    "accepted": true,
+    "path": "sitk_affine"
+  },
+  "stage3": {
+    "nmi": 0.050358794405482805,
+    "jac_min": 1.3739282234011756,
+    "jac_max": 1.3835360009267224,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      33,
+      46
+    ],
+    "accepted": false
+  },
+  "pixel_um": {
+    "calibrated": 6.780231905242417,
+    "working": 15.44386156194106
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    -3.926242808453651,
+    -20.15551447483091
+  ],
+  "ap_prior_mm": 3.4,
+  "ap_mm": 3.4953125,
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.026642264876097457,
+  "n_parcels": 28,
+  "parcel_top5": [
+    {
+      "label_id": 408,
+      "name": "Primary motor area",
+      "pixels": 43798,
+      "pct_of_tissue": 11.261,
+      "minor": false
+    },
+    {
+      "label_id": 407,
+      "name": "Frontal association area 3",
+      "pixels": 43793,
+      "pct_of_tissue": 11.26,
+      "minor": false
+    },
+    {
+      "label_id": 405,
+      "name": "Prelimbic area",
+      "pixels": 38014,
+      "pct_of_tissue": 9.774,
+      "minor": false
+    },
+    {
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 28761,
+      "pct_of_tissue": 7.395,
+      "minor": false
+    },
+    {
+      "label_id": 406,
+      "name": "Secondary motor area",
+      "pixels": 27258,
+      "pct_of_tissue": 7.009,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 26.518238922557536,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino2_s006_montage.png"
+}

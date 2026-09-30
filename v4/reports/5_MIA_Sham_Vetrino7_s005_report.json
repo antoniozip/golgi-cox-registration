@@ -1,0 +1,122 @@
+{
+  "name": "5_MIA_Sham_Vetrino7_s005",
+  "group": "Veh_MIA",
+  "center_RS_mm": [
+    -0.1171875,
+    1.38671875
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": -0.02187500000000009,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "sitk_affine"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.011265140271198262,
+    "rot_deg": -3.0,
+    "scale": 1.1032,
+    "tx_mm": -0.49420356998211395,
+    "ty_mm": -0.49420356998211395,
+    "px_um": 15.44386156194106,
+    "scale_anchored": true
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": 2.126430619770959,
+      "scale_x": 1.0301360005133622,
+      "scale_y": 0.8148075749699016,
+      "shear_deg": -2.126430619770959,
+      "det": 0.8393626164674861
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "nmi": 0.016571812592511365,
+    "improvement_frac": 0.47107023912349716,
+    "accepted": true,
+    "path": "sitk_affine"
+  },
+  "stage3": {
+    "nmi": 0.02892479988008957,
+    "jac_min": 1.020339878288688,
+    "jac_max": 1.0791014576548361,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      35,
+      57
+    ],
+    "accepted": false
+  },
+  "pixel_um": {
+    "calibrated": 6.780231905242417,
+    "working": 15.44386156194106
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    3.682713522865697,
+    -3.906870254711407
+  ],
+  "ap_prior_mm": -2.5,
+  "ap_mm": -2.521875,
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.017636603976749966,
+  "n_parcels": 69,
+  "parcel_top5": [
+    {
+      "label_id": 501,
+      "name": "Amygdaloid area, unspecified",
+      "pixels": 33691,
+      "pct_of_tissue": 6.843,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 30914,
+      "pct_of_tissue": 6.279,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 27232,
+      "pct_of_tissue": 5.531,
+      "minor": false
+    },
+    {
+      "label_id": 425,
+      "name": "Primary somatosensory area, barrel field",
+      "pixels": 27030,
+      "pct_of_tissue": 5.49,
+      "minor": false
+    },
+    {
+      "label_id": 96,
+      "name": "Dentate gyrus",
+      "pixels": 20440,
+      "pct_of_tissue": 4.151,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 37.755220170238175,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/5_MIA_Sham_Vetrino7_s005_montage.png"
+}

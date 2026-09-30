@@ -1,11 +1,17 @@
 {
   "name": "3_MIA_vetrino3_s003",
+  "group": "MIA",
+  "center_RS_mm": [
+    0.1171875,
+    1.46484375
+  ],
+  "tilt": null,
   "orientation_k": 1,
   "histology_rotation_k": 2,
   "random_seed": 42,
   "gates": {
     "ap": {
-      "delta_mm": -0.10000000000000009,
+      "delta_mm": -0.02187500000000009,
       "within_cap": true
     },
     "stage1": {
@@ -20,44 +26,49 @@
     }
   },
   "stage1": {
-    "nmi": 0.0220325919060723,
-    "rot_deg": -2.0,
-    "scale": 0.9347,
-    "tx_mm": 0.3270854822073233,
-    "ty_mm": -0.08920513151108818,
-    "px_um": 14.867521918514697,
-    "scale_anchored": true
+    "nmi": 0.023763739264878472,
+    "rot_deg": 0.0,
+    "scale": 0.92,
+    "tx_mm": -0.09266316937164637,
+    "ty_mm": -0.18532633874329274,
+    "px_um": 15.44386156194106,
+    "coarse": {
+      "nmi": 0.033666554116322224,
+      "rot_deg": 0.0,
+      "scale": 0.92
+    },
+    "area_scale_candidate": 0.9919744235933444
   },
   "stage2": {
     "path": "bounded_grid",
     "params": {
       "rotation_deg": 0.0,
-      "scale_x": 0.94,
-      "scale_y": 0.94,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
       "shear_deg": 0.0,
-      "det": 0.8835999999999999,
-      "tx_mm": -0.14867521918514698,
-      "ty_mm": -0.014867521918514696
+      "det": 1.0,
+      "tx_mm": -0.1544386156194106,
+      "ty_mm": 0.030887723123882122
     },
-    "nmi": 0.031386267172901314,
-    "improvement_frac": 0.42453812545999586,
+    "nmi": 0.027439282787990838,
+    "improvement_frac": 0.1546702512657434,
     "accepted": true
   },
   "stage3": {
-    "nmi": 0.03957327328440443,
-    "jac_min": 0.7708149230574115,
-    "jac_max": 0.8258755409378434,
+    "nmi": 0.0439043218873495,
+    "jac_min": 0.8440322419678483,
+    "jac_max": 0.8843008521970936,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
-      34,
-      45
+      35,
+      46
     ],
     "accepted": false
   },
   "pixel_um": {
-    "calibrated": 6.52720474471377,
-    "working": 14.867521918514697
+    "calibrated": 6.780231905242417,
+    "working": 15.44386156194106
   },
   "start": "centroid",
   "dorsal_edge_shift_um": [
@@ -65,52 +76,52 @@
     0.0
   ],
   "centroid_shift_px": [
-    3.2492507571723763,
-    -54.46703926027675
+    -1.1521877565045884,
+    -62.92998399679186
   ],
   "ap_prior_mm": 2.5,
-  "ap_mm": 2.4,
+  "ap_mm": 2.478125,
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.025528829548169357,
+  "final_nmi": 0.024126267165292196,
   "n_parcels": 28,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 50156,
-      "pct_of_tissue": 12.694,
+      "pixels": 46457,
+      "pct_of_tissue": 11.208,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 46751,
-      "pct_of_tissue": 11.832,
-      "minor": false
-    },
-    {
-      "label_id": 67,
-      "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 27135,
-      "pct_of_tissue": 6.868,
-      "minor": false
-    },
-    {
-      "label_id": 82,
-      "name": "Basal forebrain region, unspecified",
-      "pixels": 26326,
-      "pct_of_tissue": 6.663,
+      "pixels": 46348,
+      "pct_of_tissue": 11.181,
       "minor": false
     },
     {
       "label_id": 408,
       "name": "Primary motor area",
-      "pixels": 26243,
-      "pct_of_tissue": 6.642,
+      "pixels": 30150,
+      "pct_of_tissue": 7.274,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 28020,
+      "pct_of_tissue": 6.76,
+      "minor": false
+    },
+    {
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 24223,
+      "pct_of_tissue": 5.844,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 29.80121890723549,
+  "parcel_low_conf_pct": 29.145869268904622,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino3_s003_montage.png"
 }
