@@ -164,6 +164,8 @@ def process(name, cfg, k, atlas, px_um, rows):
     s1 = s1_union(labels_k)
     present = [lid for lid in S1_IDS if (labels_k == lid).any()]
     bb = bbox_of(s1, pad=70, shape=hist.shape)
+    if bb is None:            # no S1 at this AP (frontal pole): full view
+        bb = (0, hist.shape[0], 0, hist.shape[1])
 
     # ---- stats ----
     mid_row = tissue_midline_row(tissue)
@@ -325,6 +327,7 @@ def main():
         print(f"Wrote {OUT / 's1_extraction.csv'} ({len(rows)} rows)")
 
     # ---- summary strip: zoom panels across slices ----
+    done = [r for r in done if r["present"]]   # strip: slices with S1
     if done:
         n = len(done)
         fig, axes = plt.subplots(2, n, figsize=(3.4 * n, 7.4),
