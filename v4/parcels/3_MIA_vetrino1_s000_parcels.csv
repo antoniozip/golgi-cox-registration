@@ -1,16 +1,14 @@
 label_id,name,pixels,pct_of_tissue,minor
-66,"Olfactory bulb, unspecified",38968,19.708,False
-401,Lateral orbital area,15984,8.084,False
-404,Dorsolateral orbital area,15973,8.078,False
-400,Ventrolateral orbital area,8797,4.449,False
-405,Prelimbic area,8494,4.296,False
-402,Ventral orbital area,7290,3.687,False
-403,Medial orbital area,6366,3.22,False
-406,Secondary motor area,5522,2.793,False
-180,lateral olfactory tract,4331,2.19,False
-181,"Piriform cortex, layer 1",3951,1.998,False
-73,"anterior commissure, intrabulbar part",2861,1.447,False
-183,"Piriform cortex, layer 3",2288,1.157,False
-182,"Piriform cortex, layer 2",2154,1.089,False
-41,optic nerve,1673,0.846,False
-76,spinal trigeminal tract,196,0.099,True
+406,Secondary motor area,58739,29.747,False
+66,"Olfactory bulb, unspecified",28210,14.286,False
+404,Dorsolateral orbital area,25328,12.827,False
+401,Lateral orbital area,18883,9.563,False
+405,Prelimbic area,17229,8.725,False
+402,Ventral orbital area,11940,6.047,False
+400,Ventrolateral orbital area,11457,5.802,False
+403,Medial orbital area,6025,3.051,False
+181,"Piriform cortex, layer 1",3147,1.594,False
+180,lateral olfactory tract,2668,1.351,False
+73,"anterior commissure, intrabulbar part",1598,0.809,False
+183,"Piriform cortex, layer 3",1432,0.725,False
+182,"Piriform cortex, layer 2",1418,0.718,False

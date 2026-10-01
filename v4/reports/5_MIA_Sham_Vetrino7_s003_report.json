@@ -11,7 +11,7 @@
   "random_seed": 42,
   "gates": {
     "ap": {
-      "delta_mm": -0.02187500000000009,
+      "delta_mm": -0.10000000000000009,
       "within_cap": true
     },
     "stage1": {
@@ -26,38 +26,38 @@
     }
   },
   "stage1": {
-    "nmi": 0.011272633226132674,
-    "rot_deg": -7.0,
-    "scale": 1.1674799999999999,
-    "tx_mm": -0.015443861561941061,
-    "ty_mm": -0.2007702003052338,
-    "px_um": 15.44386156194106,
+    "nmi": 0.012380141608950334,
+    "rot_deg": -9.0,
+    "scale": 1.15,
+    "tx_mm": -0.2006357757356262,
+    "ty_mm": -0.2006357757356262,
+    "px_um": 15.433521210432783,
     "coarse": {
-      "nmi": 0.020072517927830692,
-      "rot_deg": -3.0,
-      "scale": 1.242
+      "nmi": 0.01887948210135184,
+      "rot_deg": -7.0,
+      "scale": 1.15
     },
-    "area_scale_candidate": 1.1080799123810423
+    "area_scale_candidate": 1.1103486427597604
   },
   "stage2": {
     "params": {
-      "rotation_deg": -0.10003150401925326,
-      "scale_x": 0.9800309780859224,
-      "scale_y": 0.8720002849326826,
-      "shear_deg": 0.10003150401924871,
-      "det": 0.8545872921337799
+      "rotation_deg": 0.7497821973113569,
+      "scale_x": 0.9877442774406027,
+      "scale_y": 0.8839450489014306,
+      "shear_deg": -0.7497821973113528,
+      "det": 0.8731116636243419
     },
     "optimizer_iterations": 300,
     "plausible": true,
-    "nmi": 0.01831065508134885,
-    "improvement_frac": 0.6243458572661044,
+    "nmi": 0.017452271077011305,
+    "improvement_frac": 0.40969882480132785,
     "accepted": true,
     "path": "sitk_affine"
   },
   "stage3": {
-    "nmi": 0.03526027763389514,
-    "jac_min": 1.1467702951230485,
-    "jac_max": 1.1662765960695716,
+    "nmi": 0.03675756223737239,
+    "jac_min": 1.1359625631951087,
+    "jac_max": 1.1564975980927699,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -67,8 +67,8 @@
     "accepted": false
   },
   "pixel_um": {
-    "calibrated": 6.780231905242417,
-    "working": 15.44386156194106
+    "calibrated": 6.775692238726588,
+    "working": 15.433521210432783
   },
   "start": "centroid",
   "dorsal_edge_shift_um": [
@@ -80,48 +80,48 @@
     -8.565259556138642
   ],
   "ap_prior_mm": -2.3,
-  "ap_mm": -2.321875,
+  "ap_mm": -2.4,
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.024691342494779726,
-  "n_parcels": 69,
+  "final_nmi": 0.025371173683330698,
+  "n_parcels": 72,
   "parcel_top5": [
     {
       "label_id": 501,
       "name": "Amygdaloid area, unspecified",
-      "pixels": 35641,
-      "pct_of_tissue": 7.355,
-      "minor": false
-    },
-    {
-      "label_id": 67,
-      "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 30658,
-      "pct_of_tissue": 6.326,
+      "pixels": 35476,
+      "pct_of_tissue": 7.321,
       "minor": false
     },
     {
       "label_id": 1,
       "name": "corticofugal tract and corona radiata",
-      "pixels": 30067,
-      "pct_of_tissue": 6.204,
+      "pixels": 33568,
+      "pct_of_tissue": 6.927,
       "minor": false
     },
     {
-      "label_id": 197,
-      "name": "Caudate putamen",
-      "pixels": 21535,
-      "pct_of_tissue": 4.444,
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 30462,
+      "pct_of_tissue": 6.286,
+      "minor": false
+    },
+    {
+      "label_id": 96,
+      "name": "Dentate gyrus",
+      "pixels": 21686,
+      "pct_of_tissue": 4.475,
       "minor": false
     },
     {
       "label_id": 425,
       "name": "Primary somatosensory area, barrel field",
-      "pixels": 21307,
-      "pct_of_tissue": 4.397,
+      "pixels": 20663,
+      "pct_of_tissue": 4.264,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 39.512842365050446,
+  "parcel_low_conf_pct": 38.73943215842941,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/5_MIA_Sham_Vetrino7_s003_montage.png"
 }

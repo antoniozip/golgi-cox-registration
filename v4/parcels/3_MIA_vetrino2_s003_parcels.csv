@@ -1,23 +1,22 @@
 label_id,name,pixels,pct_of_tissue,minor
-408,Primary motor area,50007,13.59,False
-406,Secondary motor area,48463,13.17,False
-405,Prelimbic area,35098,9.538,False
-407,Frontal association area 3,28319,7.696,False
-410,Agranular insular cortex dorsal area,26303,7.148,False
-401,Lateral orbital area,23125,6.284,False
-66,"Olfactory bulb, unspecified",16435,4.466,False
-82,"Basal forebrain region, unspecified",15631,4.248,False
-411,Cingulate area 1,14753,4.009,False
-402,Ventral orbital area,11776,3.2,False
-409,"Agranular insular cortex, ventral area",11632,3.161,False
-181,"Piriform cortex, layer 1",11545,3.137,False
-400,Ventrolateral orbital area,8365,2.273,False
-183,"Piriform cortex, layer 3",8044,2.186,False
-500,Endopiriform nucleus,7690,2.09,False
-413,Infralimbic area,6901,1.875,False
-412,Claustrum,6345,1.724,False
-182,"Piriform cortex, layer 2",6202,1.685,False
-67,corpus callosum and associated subcortical white matter,4977,1.353,False
-73,"anterior commissure, intrabulbar part",2748,0.747,False
-180,lateral olfactory tract,2579,0.701,False
-192,"Nucleus accumbens, shell",455,0.124,True
+406,Secondary motor area,49567,13.47,False
+408,Primary motor area,48934,13.298,False
+405,Prelimbic area,36004,9.785,False
+410,Agranular insular cortex dorsal area,27108,7.367,False
+407,Frontal association area 3,24892,6.765,False
+401,Lateral orbital area,23595,6.412,False
+66,"Olfactory bulb, unspecified",20095,5.461,False
+82,"Basal forebrain region, unspecified",18742,5.093,False
+411,Cingulate area 1,14022,3.811,False
+409,"Agranular insular cortex, ventral area",12119,3.293,False
+402,Ventral orbital area,11837,3.217,False
+181,"Piriform cortex, layer 1",11667,3.171,False
+400,Ventrolateral orbital area,8679,2.359,False
+183,"Piriform cortex, layer 3",8152,2.215,False
+500,Endopiriform nucleus,7316,1.988,False
+413,Infralimbic area,6430,1.747,False
+182,"Piriform cortex, layer 2",5670,1.541,False
+412,Claustrum,5236,1.423,False
+180,lateral olfactory tract,4112,1.117,False
+67,corpus callosum and associated subcortical white matter,3255,0.885,False
+73,"anterior commissure, intrabulbar part",2539,0.69,False
