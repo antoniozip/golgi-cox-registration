@@ -1,27 +1,27 @@
 label_id,name,pixels,pct_of_tissue,minor
-197,Caudate putamen,130592,30.292,False
-417,"Primary somatosensory area, forelimb representation",36959,8.573,False
-40,Septal region,31577,7.324,False
-420,"Primary somatosensory area, face representation",27898,6.471,False
-408,Primary motor area,27334,6.34,False
-67,corpus callosum and associated subcortical white matter,27282,6.328,False
-82,"Basal forebrain region, unspecified",21476,4.981,False
-10,Cingulate area 2,14091,3.268,False
-422,Secondary somatosensory area,12521,2.904,False
-199,"Ventral striatal region, unspecified",12340,2.862,False
-411,Cingulate area 1,12068,2.799,False
-406,Secondary motor area,11659,2.704,False
-418,"Primary somatosensory area, dysgranular zone",8346,1.936,False
-193,Ventral pallidum,8098,1.878,False
-183,"Piriform cortex, layer 3",6794,1.576,False
-416,Granular insular cortex,5243,1.216,False
-500,Endopiriform nucleus,4793,1.112,False
-412,Claustrum,4502,1.044,False
-414,Dysgranular insular cortex,3734,0.866,False
-33,"Ventricular system, unspecified",3622,0.84,False
-409,"Agranular insular cortex, ventral area",3257,0.755,False
-181,"Piriform cortex, layer 1",3186,0.739,False
-36,"anterior commissure, anterior limb",2879,0.668,False
-410,Agranular insular cortex dorsal area,2436,0.565,False
-182,"Piriform cortex, layer 2",2048,0.475,True
-192,"Nucleus accumbens, shell",1261,0.292,True
+197,Caudate putamen,133532,30.974,False
+417,"Primary somatosensory area, forelimb representation",36689,8.51,False
+40,Septal region,32269,7.485,False
+420,"Primary somatosensory area, face representation",30253,7.017,False
+67,corpus callosum and associated subcortical white matter,27924,6.477,False
+408,Primary motor area,26954,6.252,False
+82,"Basal forebrain region, unspecified",19306,4.478,False
+10,Cingulate area 2,14446,3.351,False
+422,Secondary somatosensory area,13264,3.077,False
+411,Cingulate area 1,12197,2.829,False
+199,"Ventral striatal region, unspecified",10992,2.55,False
+406,Secondary motor area,10821,2.51,False
+418,"Primary somatosensory area, dysgranular zone",8414,1.952,False
+193,Ventral pallidum,6762,1.568,False
+416,Granular insular cortex,5344,1.24,False
+183,"Piriform cortex, layer 3",4973,1.154,False
+500,Endopiriform nucleus,4924,1.142,False
+412,Claustrum,4576,1.061,False
+33,"Ventricular system, unspecified",3733,0.866,False
+414,Dysgranular insular cortex,3726,0.864,False
+409,"Agranular insular cortex, ventral area",3287,0.762,False
+181,"Piriform cortex, layer 1",2978,0.691,False
+36,"anterior commissure, anterior limb",2974,0.69,False
+410,Agranular insular cortex dorsal area,2364,0.548,False
+182,"Piriform cortex, layer 2",1855,0.43,True
+192,"Nucleus accumbens, shell",1288,0.299,True

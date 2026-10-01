@@ -3,7 +3,7 @@
   "group": "MIA",
   "center_RS_mm": [
     -0.17578125,
-    1.97265625
+    1.9140625
   ],
   "tilt": null,
   "orientation_k": 1,
@@ -11,7 +11,7 @@
   "random_seed": 42,
   "gates": {
     "ap": {
-      "delta_mm": 0.09531249999999991,
+      "delta_mm": 0.05624999999999991,
       "within_cap": true
     },
     "stage1": {
@@ -19,40 +19,40 @@
     },
     "stage2": {
       "accepted": true,
-      "path": "sitk_affine"
+      "path": "bounded_grid"
     },
     "stage3": {
       "accepted": true
     }
   },
   "stage1": {
-    "nmi": 0.012113278517853805,
-    "rot_deg": -5.0,
-    "scale": 1.1435,
-    "tx_mm": 0.4324281237343497,
-    "ty_mm": -0.030887723123882122,
-    "px_um": 15.44386156194106,
+    "nmi": 0.01071366690762454,
+    "rot_deg": 10.0,
+    "scale": 1.0085,
+    "tx_mm": -0.49387267873384905,
+    "ty_mm": -0.49387267873384905,
+    "px_um": 15.433521210432783,
     "scale_anchored": true
   },
   "stage2": {
+    "path": "bounded_grid",
     "params": {
-      "rotation_deg": -0.9794356948030294,
-      "scale_x": 0.9866021241229983,
-      "scale_y": 0.8880588376761483,
-      "shear_deg": 0.9794356948030294,
-      "det": 0.876160735597489
+      "rotation_deg": 2.0,
+      "scale_x": 0.94,
+      "scale_y": 0.94,
+      "shear_deg": 0.0,
+      "det": 0.8835999999999999,
+      "tx_mm": 0.030867042420865565,
+      "ty_mm": 0.07716760605216391
     },
-    "optimizer_iterations": 300,
-    "plausible": true,
-    "nmi": 0.013759473556827596,
-    "improvement_frac": 0.13590004031918015,
-    "accepted": true,
-    "path": "sitk_affine"
+    "nmi": 0.030137519367418566,
+    "improvement_frac": 1.8129976064470283,
+    "accepted": true
   },
   "stage3": {
-    "nmi": 0.02140624732318804,
-    "jac_min": 1.1163344607929413,
-    "jac_max": 1.1475618137074068,
+    "nmi": 0.033449001959872646,
+    "jac_min": 0.8976251759699224,
+    "jac_max": 0.9134074545046611,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -62,8 +62,8 @@
     "accepted": false
   },
   "pixel_um": {
-    "calibrated": 6.780231905242417,
-    "working": 15.44386156194106
+    "calibrated": 6.775692238726588,
+    "working": 15.433521210432783
   },
   "start": "centroid",
   "dorsal_edge_shift_um": [
@@ -75,48 +75,48 @@
     11.328768931194702
   ],
   "ap_prior_mm": -1.5,
-  "ap_mm": -1.4046875,
+  "ap_mm": -1.44375,
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.01736249208318397,
+  "final_nmi": 0.02035948830198664,
   "n_parcels": 68,
   "parcel_top5": [
     {
-      "label_id": 197,
-      "name": "Caudate putamen",
-      "pixels": 41826,
-      "pct_of_tissue": 9.348,
+      "label_id": 425,
+      "name": "Primary somatosensory area, barrel field",
+      "pixels": 48450,
+      "pct_of_tissue": 10.829,
       "minor": false
     },
     {
-      "label_id": 82,
-      "name": "Basal forebrain region, unspecified",
-      "pixels": 34509,
-      "pct_of_tissue": 7.713,
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 32165,
+      "pct_of_tissue": 7.189,
+      "minor": false
+    },
+    {
+      "label_id": 422,
+      "name": "Secondary somatosensory area",
+      "pixels": 26937,
+      "pct_of_tissue": 6.02,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 34468,
-      "pct_of_tissue": 7.704,
+      "pixels": 26759,
+      "pct_of_tissue": 5.981,
       "minor": false
     },
     {
-      "label_id": 501,
-      "name": "Amygdaloid area, unspecified",
-      "pixels": 31009,
-      "pct_of_tissue": 6.931,
-      "minor": false
-    },
-    {
-      "label_id": 1,
-      "name": "corticofugal tract and corona radiata",
-      "pixels": 27081,
-      "pct_of_tissue": 6.053,
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 24001,
+      "pct_of_tissue": 5.364,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 36.78674718721923,
+  "parcel_low_conf_pct": 36.67588987577723,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino6_s005_montage.png"
 }

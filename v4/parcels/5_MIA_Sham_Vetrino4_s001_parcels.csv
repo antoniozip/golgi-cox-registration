@@ -1,20 +1,20 @@
 label_id,name,pixels,pct_of_tissue,minor
-197,Caudate putamen,111874,30.768,False
-417,"Primary somatosensory area, forelimb representation",40252,11.07,False
-40,Septal region,31686,8.714,False
-408,Primary motor area,31334,8.618,False
-67,corpus callosum and associated subcortical white matter,30078,8.272,False
-420,"Primary somatosensory area, face representation",27964,7.691,False
-10,Cingulate area 2,15990,4.398,False
-411,Cingulate area 1,14933,4.107,False
-406,Secondary motor area,13432,3.694,False
-418,"Primary somatosensory area, dysgranular zone",11700,3.218,False
-422,Secondary somatosensory area,6527,1.795,False
-33,"Ventricular system, unspecified",4056,1.115,False
-82,"Basal forebrain region, unspecified",2846,0.783,False
-412,Claustrum,1923,0.529,False
-416,Granular insular cortex,1745,0.48,True
-192,"Nucleus accumbens, shell",1673,0.46,True
-414,Dysgranular insular cortex,1086,0.299,True
-36,"anterior commissure, anterior limb",980,0.27,True
-410,Agranular insular cortex dorsal area,180,0.05,True
+197,Caudate putamen,125575,34.536,False
+417,"Primary somatosensory area, forelimb representation",36552,10.053,False
+40,Septal region,35911,9.876,False
+67,corpus callosum and associated subcortical white matter,33589,9.238,False
+408,Primary motor area,32707,8.995,False
+420,"Primary somatosensory area, face representation",19874,5.466,False
+10,Cingulate area 2,18131,4.986,False
+411,Cingulate area 1,16912,4.651,False
+406,Secondary motor area,12376,3.404,False
+418,"Primary somatosensory area, dysgranular zone",10063,2.768,False
+33,"Ventricular system, unspecified",4542,1.249,False
+422,Secondary somatosensory area,3506,0.964,False
+82,"Basal forebrain region, unspecified",2621,0.721,False
+412,Claustrum,2438,0.671,False
+192,"Nucleus accumbens, shell",1371,0.377,True
+416,Granular insular cortex,1075,0.296,True
+414,Dysgranular insular cortex,417,0.115,True
+36,"anterior commissure, anterior limb",258,0.071,True
+410,Agranular insular cortex dorsal area,6,0.002,True
