@@ -11,7 +11,7 @@
   "random_seed": 42,
   "gates": {
     "ap": {
-      "delta_mm": -0.060937500000000006,
+      "delta_mm": 0.0,
       "within_cap": true
     },
     "stage1": {
@@ -26,38 +26,89 @@
     }
   },
   "stage1": {
-    "nmi": 0.016885207594839385,
-    "rot_deg": 0.0,
-    "scale": 1.0,
-    "tx_mm": -0.7361112048152564,
-    "ty_mm": 0.0,
-    "px_um": 15.433521210432783,
+    "nmi": 0.01700503882641967,
+    "rot_deg": -2.0,
+    "scale": 0.97,
+    "tx_mm": -0.4475721151025507,
+    "ty_mm": 0.21606929694605895,
+    "score": 0.01665803593965678,
     "coarse": {
-      "nmi": 0.02477188575132321,
+      "nmi": 0.01856735272820639,
       "rot_deg": 0.0,
       "scale": 1.0
     },
-    "area_scale_candidate": 1.0632694654226196
+    "px_um": 15.433521210432783,
+    "hypotheses": [
+      {
+        "nmi": 0.014326003102958233,
+        "score": 0.014326003102958233,
+        "rot_deg": 2.0,
+        "scale": 1.0,
+        "tx_mm": -0.1697687333147606,
+        "ty_mm": -0.030867042420865565
+      },
+      {
+        "nmi": 0.01700503882641967,
+        "score": 0.01665803593965678,
+        "rot_deg": -2.0,
+        "scale": 0.97,
+        "tx_mm": -0.4475721151025507,
+        "ty_mm": 0.21606929694605895
+      },
+      {
+        "nmi": 0.01565547818582281,
+        "score": 0.01565547818582281,
+        "rot_deg": 0.0,
+        "scale": 1.0,
+        "tx_mm": -0.7253754968903408,
+        "ty_mm": 0.04630056363129835
+      },
+      {
+        "nmi": 0.013738619098370972,
+        "score": 0.013738619098370972,
+        "rot_deg": 6.0,
+        "scale": 1.0,
+        "tx_mm": -0.4167050726816851,
+        "ty_mm": -0.13890169089389504
+      },
+      {
+        "nmi": 0.013318760546695653,
+        "score": 0.013046979434933256,
+        "rot_deg": -6.0,
+        "scale": 0.97,
+        "tx_mm": -0.29323690299822286,
+        "ty_mm": 0.32410394541908844
+      },
+      {
+        "nmi": 0.01440622493265393,
+        "score": 0.01440622493265393,
+        "rot_deg": 3.0,
+        "scale": 1.0,
+        "tx_mm": -0.1697687333147606,
+        "ty_mm": 0.030867042420865565
+      }
+    ],
+    "area_scale_candidate": 1.0594244412834157
   },
   "stage2": {
     "path": "bounded_grid",
     "params": {
-      "rotation_deg": -2.0,
-      "scale_x": 0.94,
-      "scale_y": 0.94,
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
       "shear_deg": 0.0,
-      "det": 0.8835999999999999,
+      "det": 1.0,
       "tx_mm": 0.12346816968346226,
-      "ty_mm": -0.015433521210432783
+      "ty_mm": -0.06173408484173113
     },
-    "nmi": 0.020437596166190945,
-    "improvement_frac": 0.210384654816875,
+    "nmi": 0.02331800096989321,
+    "improvement_frac": 0.3712406780080669,
     "accepted": true
   },
   "stage3": {
-    "nmi": 0.021914530214161884,
-    "jac_min": 0.88226845758884,
-    "jac_max": 0.9119211468649223,
+    "nmi": 0.03728316328034046,
+    "jac_min": 0.9382230471090335,
+    "jac_max": 0.9562236380070834,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -80,48 +131,51 @@
     -10.93650235163443
   ],
   "ap_prior_mm": 0.3,
-  "ap_mm": 0.23906249999999998,
+  "ap_mm": 0.3,
+  "ap_nmi_at_pose": {
+    "+0.3000": 0.01700503882641967
+  },
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.01696585247243856,
+  "final_nmi": 0.0194603890340397,
   "n_parcels": 36,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 101449,
-      "pct_of_tissue": 21.641,
+      "pixels": 111290,
+      "pct_of_tissue": 23.74,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 39959,
-      "pct_of_tissue": 8.524,
+      "pixels": 41937,
+      "pct_of_tissue": 8.946,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 29352,
-      "pct_of_tissue": 6.261,
+      "pixels": 34816,
+      "pct_of_tissue": 7.427,
       "minor": false
     },
     {
       "label_id": 417,
       "name": "Primary somatosensory area, forelimb representation",
-      "pixels": 28045,
-      "pct_of_tissue": 5.983,
+      "pixels": 30589,
+      "pct_of_tissue": 6.525,
       "minor": false
     },
     {
-      "label_id": 67,
-      "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 23399,
-      "pct_of_tissue": 4.991,
+      "label_id": 40,
+      "name": "Septal region",
+      "pixels": 25860,
+      "pct_of_tissue": 5.516,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 27.415515100835783,
+  "parcel_low_conf_pct": 27.847912249190454,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino5_s002_montage.png"
 }

@@ -1,28 +1,27 @@
 label_id,name,pixels,pct_of_tissue,minor
-197,Caudate putamen,69220,17.537,False
-420,"Primary somatosensory area, face representation",55559,14.076,False
-67,corpus callosum and associated subcortical white matter,34649,8.779,False
-408,Primary motor area,34415,8.719,False
-417,"Primary somatosensory area, forelimb representation",23033,5.836,False
-184,"Nucleus accumbens, core",20462,5.184,False
-192,"Nucleus accumbens, shell",17383,4.404,False
-82,"Basal forebrain region, unspecified",15374,3.895,False
-10,Cingulate area 2,15125,3.832,False
-406,Secondary motor area,14155,3.586,False
-411,Cingulate area 1,13670,3.463,False
-414,Dysgranular insular cortex,10929,2.769,False
-416,Granular insular cortex,7820,1.981,False
-500,Endopiriform nucleus,6838,1.732,False
-183,"Piriform cortex, layer 3",6394,1.62,False
-181,"Piriform cortex, layer 1",6238,1.58,False
-409,"Agranular insular cortex, ventral area",6215,1.575,False
-410,Agranular insular cortex dorsal area,5899,1.495,False
-413,Infralimbic area,5232,1.326,False
-412,Claustrum,3146,0.797,False
-182,"Piriform cortex, layer 2",3004,0.761,False
-36,"anterior commissure, anterior limb",2206,0.559,False
-193,Ventral pallidum,1908,0.483,True
-405,Prelimbic area,1325,0.336,True
+197,Caudate putamen,66319,16.802,False
+420,"Primary somatosensory area, face representation",56031,14.196,False
+408,Primary motor area,35138,8.902,False
+67,corpus callosum and associated subcortical white matter,33483,8.483,False
+417,"Primary somatosensory area, forelimb representation",22966,5.819,False
+184,"Nucleus accumbens, core",21033,5.329,False
+411,Cingulate area 1,19482,4.936,False
+192,"Nucleus accumbens, shell",16551,4.193,False
+82,"Basal forebrain region, unspecified",15278,3.871,False
+406,Secondary motor area,14979,3.795,False
+405,Prelimbic area,11590,2.936,False
+414,Dysgranular insular cortex,11034,2.796,False
+416,Granular insular cortex,7903,2.002,False
+500,Endopiriform nucleus,6684,1.693,False
+183,"Piriform cortex, layer 3",6625,1.678,False
+181,"Piriform cortex, layer 1",6234,1.579,False
+409,"Agranular insular cortex, ventral area",6017,1.524,False
+410,Agranular insular cortex dorsal area,5969,1.512,False
+413,Infralimbic area,5511,1.396,False
+182,"Piriform cortex, layer 2",3131,0.793,False
+412,Claustrum,2997,0.759,False
+36,"anterior commissure, anterior limb",2187,0.554,False
+193,Ventral pallidum,1946,0.493,True
 180,lateral olfactory tract,641,0.162,True
-33,"Ventricular system, unspecified",568,0.144,True
-66,"Olfactory bulb, unspecified",445,0.113,True
+33,"Ventricular system, unspecified",467,0.118,True
+66,"Olfactory bulb, unspecified",278,0.07,True

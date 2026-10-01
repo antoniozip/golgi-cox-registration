@@ -1,18 +1,19 @@
 label_id,name,pixels,pct_of_tissue,minor
-406,Secondary motor area,76521,24.382,False
-66,"Olfactory bulb, unspecified",31664,10.089,False
-405,Prelimbic area,26209,8.351,False
-401,Lateral orbital area,24407,7.777,False
-404,Dorsolateral orbital area,23081,7.354,False
-400,Ventrolateral orbital area,14200,4.525,False
-402,Ventral orbital area,12333,3.93,False
-408,Primary motor area,12222,3.894,False
-181,"Piriform cortex, layer 1",11389,3.629,False
-183,"Piriform cortex, layer 3",7085,2.258,False
-403,Medial orbital area,5162,1.645,False
-182,"Piriform cortex, layer 2",4770,1.52,False
-180,lateral olfactory tract,4215,1.343,False
-500,Endopiriform nucleus,3274,1.043,False
-73,"anterior commissure, intrabulbar part",2682,0.855,False
-41,optic nerve,1121,0.357,True
-82,"Basal forebrain region, unspecified",30,0.01,True
+66,"Olfactory bulb, unspecified",35933,11.45,False
+406,Secondary motor area,24844,7.916,False
+401,Lateral orbital area,22992,7.326,False
+404,Dorsolateral orbital area,18354,5.848,False
+405,Prelimbic area,16064,5.119,False
+408,Primary motor area,15171,4.834,False
+400,Ventrolateral orbital area,12864,4.099,False
+402,Ventral orbital area,11959,3.811,False
+181,"Piriform cortex, layer 1",10622,3.385,False
+183,"Piriform cortex, layer 3",6042,1.925,False
+403,Medial orbital area,5248,1.672,False
+180,lateral olfactory tract,4741,1.511,False
+182,"Piriform cortex, layer 2",4111,1.31,False
+500,Endopiriform nucleus,2715,0.865,False
+73,"anterior commissure, intrabulbar part",2601,0.829,False
+41,optic nerve,2194,0.699,False
+76,spinal trigeminal tract,884,0.282,True
+82,"Basal forebrain region, unspecified",6,0.002,True

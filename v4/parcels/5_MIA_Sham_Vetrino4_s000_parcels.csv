@@ -1,24 +1,28 @@
 label_id,name,pixels,pct_of_tissue,minor
-197,Caudate putamen,133052,37.199,False
-67,corpus callosum and associated subcortical white matter,35782,10.004,False
-40,Septal region,29968,8.378,False
-408,Primary motor area,29071,8.128,False
-417,"Primary somatosensory area, forelimb representation",27564,7.706,False
-420,"Primary somatosensory area, face representation",23244,6.499,False
-10,Cingulate area 2,18324,5.123,False
-411,Cingulate area 1,16336,4.567,False
-406,Secondary motor area,13444,3.759,False
-418,"Primary somatosensory area, dysgranular zone",7747,2.166,False
-422,Secondary somatosensory area,4880,1.364,False
-33,"Ventricular system, unspecified",4107,1.148,False
-416,Granular insular cortex,2799,0.783,False
-192,"Nucleus accumbens, shell",2306,0.645,False
-412,Claustrum,2127,0.595,False
-82,"Basal forebrain region, unspecified",1815,0.507,False
-414,Dysgranular insular cortex,1470,0.411,True
-184,"Nucleus accumbens, core",1405,0.393,True
-410,Agranular insular cortex dorsal area,759,0.212,True
-409,"Agranular insular cortex, ventral area",482,0.135,True
-36,"anterior commissure, anterior limb",328,0.092,True
-500,Endopiriform nucleus,91,0.025,True
-183,"Piriform cortex, layer 3",34,0.01,True
+197,Caudate putamen,96788,27.06,False
+420,"Primary somatosensory area, face representation",31752,8.877,False
+417,"Primary somatosensory area, forelimb representation",27666,7.735,False
+67,corpus callosum and associated subcortical white matter,23438,6.553,False
+408,Primary motor area,22087,6.175,False
+40,Septal region,20733,5.797,False
+422,Secondary somatosensory area,11704,3.272,False
+10,Cingulate area 2,11674,3.264,False
+418,"Primary somatosensory area, dysgranular zone",11567,3.234,False
+406,Secondary motor area,11144,3.116,False
+411,Cingulate area 1,11051,3.09,False
+82,"Basal forebrain region, unspecified",6787,1.898,False
+416,Granular insular cortex,6157,1.721,False
+414,Dysgranular insular cortex,4997,1.397,False
+192,"Nucleus accumbens, shell",4396,1.229,False
+184,"Nucleus accumbens, core",3537,0.989,False
+412,Claustrum,3044,0.851,False
+409,"Agranular insular cortex, ventral area",2992,0.837,False
+410,Agranular insular cortex dorsal area,2672,0.747,False
+33,"Ventricular system, unspecified",2623,0.733,False
+36,"anterior commissure, anterior limb",2078,0.581,False
+500,Endopiriform nucleus,1995,0.558,False
+183,"Piriform cortex, layer 3",1490,0.417,True
+181,"Piriform cortex, layer 1",534,0.149,True
+182,"Piriform cortex, layer 2",461,0.129,True
+193,Ventral pallidum,257,0.072,True
+199,"Ventral striatal region, unspecified",145,0.041,True
