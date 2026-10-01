@@ -974,23 +974,56 @@ def _grid_threads():
     return max(1, sitk.ProcessObject.GetGlobalDefaultNumberOfThreads())
 
 
+def scale_prior(scale, sigma):
+    """Stage-1 prior on the isotropic scale, Gaussian in ln(scale). The
+    pixel size is calibrated on the atlas brain width, so scale ~1 is
+    expected, while gradient NMI drifts to magnified poses: across reruns
+    the poses at 1.12-1.24 were the worse ones, at ~1.0 the better."""
+    return float(np.exp(-np.log(scale) ** 2 / (2.0 * sigma ** 2)))
+
+
+def distinct_poses(poses, k, rot_step, scale_step, t_step_mm):
+    """Up to k poses, best score first, from distinct basins: a pose within
+    one grid step of an already kept pose in every parameter is the same
+    basin."""
+    kept = []
+    for p in sorted(poses, key=lambda p: -p["score"]):   # stable on ties
+        if any(abs(p["rot_deg"] - q["rot_deg"]) <= rot_step + 1e-6 and
+               abs(p["scale"] - q["scale"]) <= scale_step + 1e-6 and
+               abs(p["tx_mm"] - q["tx_mm"]) <= t_step_mm + 1e-6 and
+               abs(p["ty_mm"] - q["ty_mm"]) <= t_step_mm + 1e-6
+               for q in kept):
+            continue
+        kept.append(p)
+        if len(kept) == k:
+            break
+    return kept
+
+
 def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
                       rotations, scales, t_range_mm, t_step_mm,
-                      px_um=None, n_threads=None):
-    """Grid search (rot, scale, tx, ty) scored by weighted NMI.
+                      px_um=None, n_threads=None, scale_sigma=None, top=None,
+                      t_center_mm=(0.0, 0.0)):
+    """Grid search (rot, scale, tx, ty) scored by weighted NMI; the
+    translations span +/- t_range_mm around t_center_mm.
 
     Candidates are scored in parallel threads (n_threads, default
     _grid_threads()); the best is picked in the loop order (first strict
     maximum), so the result is identical to the sequential search for any
     thread count.
+
+    scale_sigma: rank by NMI * scale_prior(scale) ("score"; "nmi" stays
+    the raw NMI) instead of NMI. top: return the `top` best poses from
+    distinct basins (distinct_poses, best first) instead of the best one.
     """
     px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
     step = max(1, int(round(t_step_mm / px)))
     n = int(round(t_range_mm / px))
-    txs = range(-n, n + 1, step)
+    cx, cy = (int(round(c / px)) for c in t_center_mm)
     hmask_f = hmask.astype(np.float32)
-    cands = [(rot, scale, tx, ty) for rot in rotations for scale in scales
-             for tx in txs for ty in txs]
+    cands = [(rot, scale, cx + tx, cy + ty) for rot in rotations
+             for scale in scales for tx in range(-n, n + 1, step)
+             for ty in range(-n, n + 1, step)]
 
     def _score(cand):
         rot, scale, tx, ty = cand
@@ -1005,38 +1038,57 @@ def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
     with ThreadPoolExecutor(n_threads or _grid_threads()) as ex:
         scores = list(ex.map(_score, cands))
 
-    best = {"nmi": -1.0}
-    for (rot, scale, tx, ty), score in zip(cands, scores):
-        if score is not None and score > best["nmi"]:
-            best = {"nmi": float(score), "rot_deg": float(rot),
-                    "scale": float(scale),
-                    "tx_mm": float(tx * px), "ty_mm": float(ty * px)}
+    poses = [{"nmi": float(nmi), "rot_deg": float(rot), "scale": float(scale),
+              "tx_mm": float(tx * px), "ty_mm": float(ty * px),
+              "score": float(nmi) * (scale_prior(scale, scale_sigma)
+                                     if scale_sigma else 1.0)}
+             for (rot, scale, tx, ty), nmi in zip(cands, scores)
+             if nmi is not None]
+    if top:
+        gap = lambda v: float(min(np.diff(sorted(set(v))), default=0.0))
+        return distinct_poses(poses, top, gap(rotations), gap(scales),
+                              step * px)
+    best = {"nmi": -1.0, "score": -1.0}
+    for p in poses:
+        if p["score"] > best["score"]:
+            best = p
     return best
 
 
 def stage1_rigid(hgrad, hmask, fixed_grad, fixed_mask, cfg, px_um):
-    """Coarse pass over the prior range + fine pass around the coarse best."""
+    """Coarse pass over the prior range -> rigid_search.hypotheses distinct
+    basins (plus the best scale-1 basin), each refined by a fine pass
+    around its own pose. Ranked by NMI * scale prior: a single coarse
+    winner flipped between reruns on a 0.07 % pixel-size change, the
+    competing basins scoring within ~0.005 NMI. Returns the refined
+    hypotheses, best first ([] if no valid placement)."""
     rs = cfg["rigid_search"]
-    coarse = rigid_grid_search(
+    sig = rs["scale_prior_sigma"]
+    basins = rigid_grid_search(
         hgrad, hmask, fixed_grad, fixed_mask,
         rs["coarse_rotations_deg"], rs["coarse_scales"],
         rs["coarse_translation_range_mm"], rs["coarse_translation_step_mm"],
-        px_um=px_um)
-    if coarse["nmi"] < 0:
-        return coarse
+        px_um=px_um, scale_sigma=sig, top=10 ** 6)
+    hyps = basins[:rs["hypotheses"]]
+    if not any(h["scale"] == 1.0 for h in hyps):
+        hyps += [b for b in basins if b["scale"] == 1.0][:1]
 
-    rot0, sc0 = coarse["rot_deg"], coarse["scale"]
-    fine_rots = sorted({rot0 - 4.0, rot0, rot0 + 4.0})
-    fine_scales = sorted({max(0.7, min(1.4, s))
-                          for s in (sc0 * 0.92, sc0, sc0 * 1.08)})
-    fine = rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
-                             fine_rots, fine_scales,
-                             t_range_mm=0.2, t_step_mm=rs["translation_step_mm"],
-                             px_um=px_um)
-    best = fine if fine["nmi"] > coarse["nmi"] else coarse
-    best["coarse"] = {k: coarse[k] for k in ("nmi", "rot_deg", "scale")}
-    best["px_um"] = float(px_um)
-    return best
+    refined = []
+    for h in hyps:
+        rot0, sc0 = h["rot_deg"], h["scale"]
+        fine = rigid_grid_search(
+            hgrad, hmask, fixed_grad, fixed_mask,
+            sorted({rot0 - 4.0, rot0, rot0 + 4.0}),
+            sorted({max(0.7, min(1.4, s))
+                    for s in (sc0 * 0.92, sc0, sc0 * 1.08)}),
+            t_range_mm=0.2, t_step_mm=rs["translation_step_mm"],
+            px_um=px_um, scale_sigma=sig,
+            t_center_mm=(h["tx_mm"], h["ty_mm"]))
+        best = dict(fine if fine["score"] > h["score"] else h)
+        best["coarse"] = {k: h[k] for k in ("nmi", "rot_deg", "scale")}
+        best["px_um"] = float(px_um)
+        refined.append(best)
+    return sorted(refined, key=lambda p: -p["score"])
 
 
 # ===================================================================
@@ -1741,87 +1793,124 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
                         hfc["shape"][1] * hfc["px_um"] / 1000.0)
 
     hf["tilt"] = hfc["tilt"] = tilt        # cutting-angle correction
-    # -- Stage 1a: capped AP refinement (coarse level) --
+    # -- Stage 1a: AP candidates on a grid centred on the prior; the AP is
+    # chosen at the registered pose after Stage 1c (Stage 1b/1c search at
+    # the prior). Picked at the unregistered pose, it jumped between the
+    # ends of the +/-0.1 mm window on a 0.07 % pixel-size change. --
     prior = ap_prior_mm(name, cfg)
     refin = cfg["ap_prior"]
-    ap_grid = np.arange(prior - refin["ap_refinement_search_mm"],
-                        prior + refin["ap_refinement_search_mm"] + 1e-9,
-                        refin["ap_refinement_step_mm"])
-    ap_scores = []
-    for ap in ap_grid:
-        ap_vox = ap_mm_to_voxel(ap, t2s_affine, ap_axis,
-                                t2s_data.shape[ap_axis])
-        ff = fixed_frame_features(t2s_data, t2s_affine, brainmask_data,
-                                  ap_vox, ap_axis, orientation_k,
-                                  center_R, center_S, hfc, cfg)
-        ap_scores.append(weighted_nmi(hfc["hgrad"], ff["grad"],
-                                      hfc["mask"] & ff["mask"]))
-    ap_mm = float(ap_grid[int(np.argmax(ap_scores))])
+    n_ap = int(refin["ap_refinement_search_mm"] /
+               refin["ap_refinement_step_mm"] + 1e-9)
+    ap_grid = prior + refin["ap_refinement_step_mm"] * np.arange(-n_ap,
+                                                                 n_ap + 1)
+    ap_mm = prior
     ap_vox = ap_mm_to_voxel(ap_mm, t2s_affine, ap_axis, t2s_data.shape[ap_axis])
     report["ap_prior_mm"] = prior
-    report["ap_mm"] = ap_mm
-    report["gates"]["ap"] = {
-        "delta_mm": ap_mm - prior,
-        "within_cap": bool(abs(ap_mm - prior) <=
-                           refin["ap_refinement_search_mm"] + 1e-9)}
 
     ff_c = fixed_frame_features(t2s_data, t2s_affine, brainmask_data,
                                 ap_vox, ap_axis, orientation_k,
                                 center_R, center_S, hfc, cfg)
 
-    # -- Stage 1b: two-tier rigid search (coarse level) --
-    s1c = stage1_rigid(hfc["hgrad"], hfc["mask"], ff_c["grad"], ff_c["mask"],
-                       cfg, px_um=hfc["px_um"])
-    if s1c["nmi"] < 0:
-        report["stage1"] = s1c
+    # -- Stage 1b: distinct coarse hypotheses (coarse level) --
+    hyps = stage1_rigid(hfc["hgrad"], hfc["mask"], ff_c["grad"], ff_c["mask"],
+                        cfg, px_um=hfc["px_um"])
+    if not hyps:
+        report["stage1"] = {"nmi": -1.0}
         report["gates"]["stage1"] = {"accepted": False,
                                      "reason": "no valid placement"}
         write_report(out_dirs, name, report)
         return report
 
-    # -- Stage 1c: fine refinement around the coarse pose --
+    # -- Stage 1c: fine refinement around each hypothesis --
     # NMI values from different grid resolutions are NOT comparable
-    # (coarser grids give systematically higher NMI), so the coarse pose is
+    # (coarser grids give systematically higher NMI), so each coarse pose is
     # RESCORED on the fine grid and all candidates compete there.
     ff = fixed_frame_features(t2s_data, t2s_affine, brainmask_data,
                               ap_vox, ap_axis, orientation_k,
                               center_R, center_S, hf, cfg)
     fixed_grad, fixed_mask = ff["grad"], ff["mask"]
     rs = cfg["rigid_search"]
-    ref_fine = rigid_grid_search(
-        hf["hgrad"], hf["mask"], fixed_grad, fixed_mask,
-        sorted({s1c["rot_deg"] - 4.0, s1c["rot_deg"] - 2.0, s1c["rot_deg"],
-                s1c["rot_deg"] + 2.0, s1c["rot_deg"] + 4.0}),
-        sorted({max(0.7, min(1.4, s)) for s in
-                (s1c["scale"] * 0.94, s1c["scale"] * 0.97, s1c["scale"],
-                 s1c["scale"] * 1.03, s1c["scale"] * 1.06)}),
-        t_range_mm=0.2, t_step_mm=0.1,
-        px_um=px_um)
+    sig = rs["scale_prior_sigma"]
 
-    def _score_pose(pose):
+    def _score_pose(pose, fgrad=None, fmask=None):
+        fgrad = fixed_grad if fgrad is None else fgrad
+        fmask = fixed_mask if fmask is None else fmask
         moved = transform_image(hf["hgrad"], pose["rot_deg"], pose["scale"],
                                 pose["tx_mm"], pose["ty_mm"], hf["shape"],
                                 px_mm=px)
         m = (transform_image(hf["mask"].astype(np.float32),
                              pose["rot_deg"], pose["scale"],
                              pose["tx_mm"], pose["ty_mm"], hf["shape"],
-                             px_mm=px) > 0.5) & fixed_mask
+                             px_mm=px) > 0.5) & fmask
         if m.sum() < 500:
             return -1.0
-        return weighted_nmi(moved, fixed_grad, m)
+        return weighted_nmi(moved, fgrad, m)
 
-    score_coarse_on_fine = _score_pose(s1c)
-    print(f"    stage1 fine refine NMI={ref_fine['nmi']:.4f} | "
-          f"coarse pose rescored on fine: {score_coarse_on_fine:.4f}")
-    if ref_fine["nmi"] >= score_coarse_on_fine:
-        s1 = dict(ref_fine)
-        s1["px_um"] = float(px_um)
-    else:
-        s1 = {k: s1c[k] for k in ("nmi", "rot_deg", "scale",
-                                  "tx_mm", "ty_mm")}
-        s1["nmi"] = float(score_coarse_on_fine)
-        s1["px_um"] = float(px_um)
-    s1["coarse"] = {k: s1c[k] for k in ("nmi", "rot_deg", "scale")}
+    cands = []
+    for h in hyps:
+        ref_fine = rigid_grid_search(
+            hf["hgrad"], hf["mask"], fixed_grad, fixed_mask,
+            sorted({h["rot_deg"] - 4.0, h["rot_deg"] - 2.0, h["rot_deg"],
+                    h["rot_deg"] + 2.0, h["rot_deg"] + 4.0}),
+            sorted({max(0.7, min(1.4, s)) for s in
+                    (h["scale"] * 0.94, h["scale"] * 0.97, h["scale"],
+                     h["scale"] * 1.03, h["scale"] * 1.06)}),
+            t_range_mm=0.2, t_step_mm=0.1, px_um=px_um, scale_sigma=sig,
+            t_center_mm=(h["tx_mm"], h["ty_mm"]))
+        on_fine = {k: h[k] for k in ("rot_deg", "scale", "tx_mm", "ty_mm")}
+        on_fine["nmi"] = float(_score_pose(h))
+        on_fine["score"] = on_fine["nmi"] * scale_prior(h["scale"], sig)
+        c = dict(ref_fine if ref_fine["score"] >= on_fine["score"]
+                 else on_fine)
+        c["coarse"] = h["coarse"]
+        cands.append(c)
+    s1 = dict(max(cands, key=lambda c: c["score"]))   # first max on ties
+    s1["px_um"] = float(px_um)
+    s1["hypotheses"] = [{k: c[k] for k in ("nmi", "score", "rot_deg", "scale",
+                                           "tx_mm", "ty_mm")} for c in cands]
+    print("    stage1 hypotheses (fine, NMI*prior): " + "  ".join(
+        f"s{c['scale']:.2f} r{c['rot_deg']:+.0f} {c['score']:.4f}"
+        for c in cands))
+
+    # -- Stage 1c': AP at the registered pose. The prior (section order)
+    # is left only for a relative NMI gain above ap_refinement_tolerance:
+    # among the APs within it of the best, the one nearest the prior. --
+    tol = refin["ap_refinement_tolerance"]
+    ff_ap = [fixed_frame_features(
+        t2s_data, t2s_affine, brainmask_data,
+        ap_mm_to_voxel(ap, t2s_affine, ap_axis, t2s_data.shape[ap_axis]),
+        ap_axis, orientation_k, center_R, center_S, hf, cfg) for ap in ap_grid]
+    ap_nmi = [_score_pose(s1, f["grad"], f["mask"]) for f in ff_ap]
+    near = [i for i, v in enumerate(ap_nmi) if v >= (1.0 - tol) * max(ap_nmi)]
+    j = min(near, key=lambda i: abs(ap_grid[i] - prior))
+    if abs(ap_grid[j] - prior) > 1e-9:
+        ff = ff_ap[j]
+        fixed_grad, fixed_mask = ff["grad"], ff["mask"]
+        ap_mm = float(ap_grid[j])
+        ap_vox = ap_mm_to_voxel(ap_mm, t2s_affine, ap_axis,
+                                t2s_data.shape[ap_axis])
+        here = dict(s1, nmi=float(ap_nmi[j]),
+                    score=float(ap_nmi[j]) * scale_prior(s1["scale"], sig))
+        loc = rigid_grid_search(
+            hf["hgrad"], hf["mask"], fixed_grad, fixed_mask,
+            [s1["rot_deg"] - 2.0, s1["rot_deg"], s1["rot_deg"] + 2.0],
+            sorted({max(0.7, min(1.4, s1["scale"] * f))
+                    for f in (0.97, 1.0, 1.03)}),
+            t_range_mm=0.1, t_step_mm=0.1, px_um=px_um, scale_sigma=sig,
+            t_center_mm=(s1["tx_mm"], s1["ty_mm"]))
+        if loc["score"] > here["score"]:
+            here.update({k: loc[k] for k in ("nmi", "score", "rot_deg",
+                                             "scale", "tx_mm", "ty_mm")})
+        s1 = here
+    print(f"    stage1 AP at pose: prior {prior:+.3f} -> {ap_mm:+.3f} "
+          f"(NMI " + " ".join(f"{v:.4f}" for v in ap_nmi) + ")")
+    report["ap_mm"] = ap_mm
+    report["ap_nmi_at_pose"] = {f"{ap:+.4f}": float(v)
+                                for ap, v in zip(ap_grid, ap_nmi)}
+    report["gates"]["ap"] = {
+        "delta_mm": ap_mm - prior,
+        "within_cap": bool(abs(ap_mm - prior) <=
+                           refin["ap_refinement_search_mm"] + 1e-9)}
 
     # -- Stage 1d: area-driven scale anchor --
     # The area-conservation ratio (atlas brainmask pixels vs histology
@@ -1844,13 +1933,14 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
             hf["hgrad"], hf["mask"], fixed_grad, fixed_mask,
             sorted({s1["rot_deg"] - 4.0, s1["rot_deg"], s1["rot_deg"] + 4.0}),
             anchor_scales,
-            t_range_mm=0.5, t_step_mm=0.1, px_um=px_um)
+            t_range_mm=0.5, t_step_mm=0.1, px_um=px_um, scale_sigma=sig,
+            t_center_mm=(s1["tx_mm"], s1["ty_mm"]))
         print(f"    stage1 scale anchor: NMI pose scale {s1['scale']:.3f} "
               f"outside geometric band [{band_lo:.3f}, {band_hi:.3f}] "
               f"-> re-search in band (NMI {anchored['nmi']:.4f})")
-        s1 = dict(anchored)
-        s1["px_um"] = float(px_um)
-        s1["scale_anchored"] = True
+        s1 = dict(anchored, px_um=float(px_um), scale_anchored=True,
+                  area_scale_candidate=s_area,
+                  hypotheses=s1["hypotheses"])
     t1c_done = time.time()
     print(f"    [{time.time() - t_slice0:.0f}s] stage1 done "
           f"(fine {s1['px_um']:.1f}um: rot {s1['rot_deg']:+.1f} "
@@ -2280,6 +2370,26 @@ def selftest():
     ok_all &= ok
     print(f"[selftest] threaded rigid grid search == sequential: "
           f"{'OK' if ok else 'FAIL'}")
+
+    # -- 14c. Stage-1 hypotheses: scale prior, distinct basins, search
+    # centred on a hypothesis' translation --
+    pr = [scale_prior(s, 0.15) for s in (1.0, 1.05, 1.15, 1.23)]
+    ok_pr = (pr[0] == 1.0 and abs(pr[1] - 0.95) < 0.01 and
+             abs(pr[2] - 0.65) < 0.01 and abs(pr[3] - 0.39) < 0.01)
+    pose = lambda s, r, t, sc: {"score": s, "rot_deg": r, "scale": sc,
+                                "tx_mm": t, "ty_mm": 0.0}
+    kept = distinct_poses([pose(0.9, 0.0, 0.0, 1.0), pose(0.8, 7.0, 0.25, 1.0),
+                           pose(0.7, 14.0, 0.0, 1.0), pose(0.6, 0.0, 0.0, 1.15),
+                           pose(0.5, 0.0, 0.5, 1.0)], 10, 7.0, 0.15, 0.25)
+    ok_nms = [p["score"] for p in kept] == [0.9, 0.7, 0.5]
+    c = rigid_grid_search(mv, mv > 0.3, fx, fm, [0.0], [1.0], 0.0, 0.01,
+                          px_um=10.0, t_center_mm=(0.05, -0.03))
+    ok_c = abs(c["tx_mm"] - 0.05) < 1e-9 and abs(c["ty_mm"] + 0.03) < 1e-9
+    ok = ok_pr and ok_nms and ok_c
+    ok_all &= ok
+    print(f"[selftest] stage-1 scale prior / distinct basins / centred "
+          f"search: {'OK' if ok_pr else 'FAIL'} / {'OK' if ok_nms else 'FAIL'}"
+          f" / {'OK' if ok_c else 'FAIL'}")
 
     # -- 15. pixel calibration survives ventral truncation: an elliptic
     # section at a known 8.0 um/px with its ventral 20 % of height cut off
