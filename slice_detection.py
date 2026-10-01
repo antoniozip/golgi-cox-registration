@@ -72,6 +72,18 @@ P = dict(
     method="concentric",        # concentric | classes (v3, kept for comparison)
     concentric_sigma_px=1.0,    # smoothing before the black/white ring flood
     concentric_seam_px=3,       # closes black/white tile seams in that flood
+    # gray margin: homogeneous light-gray non-tissue next to the black frame
+    # (e.g. 3_MIA_vetrino3_s003 dorsal margin at ~24.9k, below the white cut)
+    gray_flat_sigma_px=2.0,     # local-std window of the flatness test
+    gray_flat_frac=0.06,        # flat pixel: local std < this * tissue mode
+    gray_light_frac=0.5,        # light: above mode + this * (white peak - mode)
+    gray_frame_reach_px=12,     # a gray region must start this close to the
+                                # black frame: the black->bright step and the
+                                # scanner edge line leave a ~3.5 sigma non-flat
+                                # halo between them
+    gray_region_flat_frac=0.042,  # region median local std / tissue mode:
+                                # gray margins and bubbles 0.029-0.035, pale
+                                # layer-I tissue near the frame 0.047-0.065
     # C1 cuts
     hist_bins=512,
     hist_top_pct=99.5,          # histogram range top percentile of nonzero
@@ -392,18 +404,54 @@ def detect_slice(img):
     return detect_slice_classes(img)
 
 
+def _local_std(img, sigma):
+    mu = ndimage.gaussian_filter(img, sigma)
+    return np.sqrt(np.maximum(ndimage.gaussian_filter(img * img, sigma)
+                              - mu * mu, 0.0))
+
+
+def gray_margin(img, sm, t_mode, ref, black, white):
+    """Homogeneous light-gray margin: flat regions right inside the black
+    frame whose shade is below the white cut (a dimmer mountant layer,
+    bubbles). A region counts when it starts within gray_frame_reach_px
+    of the border-connected black frame and is flat as a whole (median
+    local std); pale layer-I tissue is lighter-textured and lies behind
+    the white margin, and a section running into the image edge is not
+    seeded (the image border is not frame)."""
+    sd = _local_std(img, P["gray_flat_sigma_px"]) / t_mode
+    cand = ((sm >= t_mode + P["gray_light_frac"] * (ref - t_mode)) &
+            (sd < P["gray_flat_frac"]) & ~white)
+    # bridge the speck holes of a margin region
+    cand = morphology.binary_closing(
+        cand, morphology.disk(P["concentric_seam_px"])) & ~white & ~black
+    lb, _ = ndimage.label(black)
+    edge = np.unique(np.concatenate([lb[0], lb[-1], lb[:, 0], lb[:, -1]]))
+    frame = np.isin(lb, edge[edge > 0])
+    near = ndimage.binary_dilation(frame,
+                                   iterations=P["gray_frame_reach_px"])
+    lc, _ = ndimage.label(cand)
+    keep = np.unique(lc[near & (lc > 0)])
+    keep = keep[keep > 0]
+    if keep.size:
+        med = np.asarray(ndimage.median(sd, lc, keep))
+        keep = keep[med < P["gray_region_flat_frac"]]
+    return np.isin(lc, keep)
+
+
 def detect_slice_concentric(img):
     """Concentric rule (user's description of the scans): from the image
     periphery toward the centre one first leaves the TOTAL BLACK (scanner
-    frame/dropout), then the TOTAL WHITE (saturated mountant margin); the
-    tissue starts there. So everything connected to the image border
-    through black-or-white pixels is outside, the rest is the section
-    (including faint tissue, which the class detector cut out).
+    frame/dropout), then the TOTAL WHITE (saturated mountant margin) or a
+    homogeneous LIGHT GRAY margin; the tissue starts there. So everything
+    connected to the image border through black, white or gray-margin
+    pixels is outside, the rest is the section (including faint tissue,
+    which the class detector cut out).
 
     black : below low_cut (valley between the dropout spike and tissue);
     white : >= bright_cut (valley between the tissue mode and the bright
             background peaks; the margin tiles differ in brightness).
             A light Gaussian keeps pixel noise from punching through.
+    gray  : see gray_margin - flat light regions below the white cut.
     """
     img = img.astype(np.float32)
     cut, sat_center, t_mode, low_cut = find_bright_cut(img)
@@ -413,12 +461,15 @@ def detect_slice_concentric(img):
     # brightest tile's saturation peak left dimmer tiles inside the mask
     white_thr = cut
     sm = ndimage.gaussian_filter(img, P["concentric_sigma_px"])
+    black, white = sm < low_cut, sm >= white_thr
+    gray = gray_margin(img, sm, t_mode,
+                       sat_center if sat_center is not None else cut,
+                       black, white)
     # black/white tile steps leave a 1-2 px band of tissue-like values that
     # would stop the flood where the margin is walled in by black frame
     # steps: bridge such seams within the outside class
     outside_cls = morphology.binary_closing(
-        (sm < low_cut) | (sm >= white_thr),
-        morphology.disk(P["concentric_seam_px"]))
+        black | white | gray, morphology.disk(P["concentric_seam_px"]))
     lab, _ = ndimage.label(outside_cls)
     border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0],
                                        lab[:, -1]]))
@@ -440,6 +491,7 @@ def detect_slice_concentric(img):
     diag = dict(
         method="concentric", bright_cut=cut, tissue_mode=t_mode,
         sat_center=sat_center, low_cut=low_cut, white_thr=white_thr,
+        gray_margin_px=int(gray.sum()),
         annex_px=0, area_px=int(m.sum()),
         area_ellipse_px=ellipse_area_px(m),
         fragments_px=sizes[1:],
