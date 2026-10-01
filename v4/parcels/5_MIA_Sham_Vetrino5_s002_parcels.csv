@@ -1,26 +1,33 @@
 label_id,name,pixels,pct_of_tissue,minor
-197,Caudate putamen,188261,44.53,False
-40,Septal region,49051,11.602,False
-67,corpus callosum and associated subcortical white matter,35047,8.29,False
-82,"Basal forebrain region, unspecified",33924,8.024,False
-10,Cingulate area 2,19622,4.641,False
-193,Ventral pallidum,11904,2.816,False
-408,Primary motor area,9175,2.17,False
-411,Cingulate area 1,8920,2.11,False
-33,"Ventricular system, unspecified",8085,1.912,False
-417,"Primary somatosensory area, forelimb representation",7986,1.889,False
-36,"anterior commissure, anterior limb",7230,1.71,False
-37,"anterior commissure, posterior limb",6828,1.615,False
-93,Bed nucleus of the stria terminalis,6675,1.579,False
-423,"Primary somatosensory area, hindlimb representation",6465,1.529,False
-199,"Ventral striatal region, unspecified",6125,1.449,False
-59,fimbria of the hippocampus,4359,1.031,False
-420,"Primary somatosensory area, face representation",4018,0.95,False
-406,Secondary motor area,1743,0.412,True
-1,corticofugal tract and corona radiata,1367,0.323,True
-418,"Primary somatosensory area, dysgranular zone",1363,0.322,True
-52,fornix,1080,0.255,True
-183,"Piriform cortex, layer 3",972,0.23,True
-412,Claustrum,748,0.177,True
-500,Endopiriform nucleus,701,0.166,True
-422,Secondary somatosensory area,367,0.087,True
+197,Caudate putamen,117964,27.902,False
+420,"Primary somatosensory area, face representation",42026,9.94,False
+417,"Primary somatosensory area, forelimb representation",31566,7.466,False
+40,Septal region,27479,6.5,False
+67,corpus callosum and associated subcortical white matter,26111,6.176,False
+422,Secondary somatosensory area,23351,5.523,False
+423,"Primary somatosensory area, hindlimb representation",15586,3.687,False
+82,"Basal forebrain region, unspecified",15272,3.612,False
+408,Primary motor area,14764,3.492,False
+10,Cingulate area 2,12247,2.897,False
+411,Cingulate area 1,10570,2.5,False
+406,Secondary motor area,8828,2.088,False
+416,Granular insular cortex,7073,1.673,False
+418,"Primary somatosensory area, dysgranular zone",6311,1.493,False
+414,Dysgranular insular cortex,6109,1.445,False
+93,Bed nucleus of the stria terminalis,6065,1.435,False
+36,"anterior commissure, anterior limb",6016,1.423,False
+33,"Ventricular system, unspecified",5210,1.232,False
+412,Claustrum,4738,1.121,False
+424,"Agranular insular cortex, posterior area",4661,1.102,False
+59,fimbria of the hippocampus,4577,1.083,False
+37,"anterior commissure, posterior limb",4489,1.062,False
+193,Ventral pallidum,4310,1.019,False
+199,"Ventral striatal region, unspecified",2476,0.586,False
+183,"Piriform cortex, layer 3",2474,0.585,False
+52,fornix,2080,0.492,True
+500,Endopiriform nucleus,1872,0.443,True
+198,"Globus pallidus external, lateral part",1791,0.424,True
+1,corticofugal tract and corona radiata,805,0.19,True
+181,"Piriform cortex, layer 1",508,0.12,True
+182,"Piriform cortex, layer 2",274,0.065,True
+96,Dentate gyrus,17,0.004,True
