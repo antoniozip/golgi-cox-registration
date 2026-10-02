@@ -18,12 +18,12 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "sitk_affine"
+      "accepted": false,
+      "reason": "NMI improvement -27.5% < 5%"
     },
     "stage3": {
       "accepted": false,
-      "reason": "NMI 0.0193 below current 0.0415"
+      "reason": "NMI 0.0122 below current 0.0122"
     }
   },
   "stage1": {
@@ -101,22 +101,26 @@
     },
     "optimizer_iterations": 300,
     "plausible": true,
-    "nmi": 0.041457833605999264,
-    "improvement_frac": 2.3843894365167126,
-    "accepted": true,
-    "path": "sitk_affine"
+    "improvement_frac": -0.27451873110947184,
+    "path": "sitk_affine",
+    "nmi_internal": 0.041457833605999264,
+    "nmi": 0.00888694468946473,
+    "accepted": false,
+    "reject_reason": "NMI improvement -27.5% < 5%",
+    "nmi_rigid": 0.012249723143170122
   },
   "stage3": {
-    "nmi": 0.019320135044537022,
-    "jac_min": 1.5557293006216393,
-    "jac_max": 1.558875224511677,
+    "nmi": 0.012246626709579461,
+    "jac_min": 1.112759162490825,
+    "jac_max": 1.1675633671698067,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       57
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.029508346378325792
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,46 +141,46 @@
     "-2.2000": 0.012249723143170122
   },
   "lr_clipped": false,
-  "final_stage": "affine",
-  "final_nmi": 0.01836048358702602,
+  "final_stage": "rigid",
+  "final_nmi": 0.021005940496885016,
   "n_parcels": 69,
   "parcel_top5": [
     {
-      "label_id": 1,
-      "name": "corticofugal tract and corona radiata",
-      "pixels": 40018,
-      "pct_of_tissue": 8.394,
+      "label_id": 501,
+      "name": "Amygdaloid area, unspecified",
+      "pixels": 41841,
+      "pct_of_tissue": 8.776,
       "minor": false
     },
     {
-      "label_id": 501,
-      "name": "Amygdaloid area, unspecified",
-      "pixels": 33241,
-      "pct_of_tissue": 6.973,
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 30707,
+      "pct_of_tissue": 6.441,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 28641,
+      "pct_of_tissue": 6.008,
       "minor": false
     },
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 29884,
-      "pct_of_tissue": 6.268,
+      "pixels": 23581,
+      "pct_of_tissue": 4.946,
       "minor": false
     },
     {
-      "label_id": 96,
-      "name": "Dentate gyrus",
-      "pixels": 26596,
-      "pct_of_tissue": 5.579,
-      "minor": false
-    },
-    {
-      "label_id": 95,
-      "name": "Cornu ammonis 3",
-      "pixels": 21648,
-      "pct_of_tissue": 4.541,
+      "label_id": 422,
+      "name": "Secondary somatosensory area",
+      "pixels": 21888,
+      "pct_of_tissue": 4.591,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 39.58392764250835,
+  "parcel_low_conf_pct": 39.93275216887889,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/5_MIA_Sham_Vetrino7_s002_montage.png"
 }

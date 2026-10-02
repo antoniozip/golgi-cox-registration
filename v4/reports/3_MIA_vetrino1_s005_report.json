@@ -19,11 +19,10 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement -10.4% < 5%"
+      "reason": "NMI improvement -4.0% < 5%"
     },
     "stage3": {
-      "accepted": false,
-      "reason": "NMI 0.0218 below current 0.0339"
+      "accepted": true
     }
   },
   "stage1": {
@@ -102,12 +101,15 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": -0.10803464847302947
     },
-    "nmi": 0.03041412918827037,
-    "improvement_frac": -0.10393597105527302,
-    "reject_reason": "NMI improvement -10.4% < 5%"
+    "improvement_frac": -0.04037945448629573,
+    "nmi_internal": 0.03041412918827037,
+    "nmi": 0.03257135907725697,
+    "accepted": false,
+    "reject_reason": "NMI improvement -4.0% < 5%",
+    "nmi_rigid": 0.03394191509292964
   },
   "stage3": {
-    "nmi": 0.021829377269960523,
+    "nmi": 0.03394984722217245,
     "jac_min": 1.056144519941332,
     "jac_max": 1.0642730790778354,
     "jac_ok": true,
@@ -116,7 +118,8 @@
       35,
       44
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.021829377269960523
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,36 +140,36 @@
     "+4.4000": 0.03394191509292964
   },
   "lr_clipped": false,
-  "final_stage": "rigid",
-  "final_nmi": 0.022969974542473792,
+  "final_stage": "elastic",
+  "final_nmi": 0.023009447852500847,
   "n_parcels": 18,
   "parcel_top5": [
     {
       "label_id": 66,
       "name": "Olfactory bulb, unspecified",
-      "pixels": 35933,
-      "pct_of_tissue": 11.45,
+      "pixels": 35930,
+      "pct_of_tissue": 11.449,
       "minor": false
     },
     {
       "label_id": 406,
       "name": "Secondary motor area",
-      "pixels": 24844,
+      "pixels": 24843,
       "pct_of_tissue": 7.916,
       "minor": false
     },
     {
       "label_id": 401,
       "name": "Lateral orbital area",
-      "pixels": 22992,
-      "pct_of_tissue": 7.326,
+      "pixels": 22994,
+      "pct_of_tissue": 7.327,
       "minor": false
     },
     {
       "label_id": 404,
       "name": "Dorsolateral orbital area",
-      "pixels": 18354,
-      "pct_of_tissue": 5.848,
+      "pixels": 18358,
+      "pct_of_tissue": 5.85,
       "minor": false
     },
     {
@@ -177,6 +180,6 @@
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 21.989191807185918,
+  "parcel_low_conf_pct": 21.993652735823805,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino1_s005_montage.png"
 }

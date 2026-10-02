@@ -18,12 +18,12 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "sitk_affine"
+      "accepted": false,
+      "reason": "NMI improvement -47.0% < 5%"
     },
     "stage3": {
       "accepted": false,
-      "reason": "NMI 0.0133 below current 0.0252"
+      "reason": "NMI 0.0115 below current 0.0115"
     }
   },
   "stage1": {
@@ -101,22 +101,26 @@
     },
     "optimizer_iterations": 300,
     "plausible": true,
-    "nmi": 0.02519531957389063,
-    "improvement_frac": 1.198092820343207,
-    "accepted": true,
-    "path": "sitk_affine"
+    "improvement_frac": -0.46992399838486987,
+    "path": "sitk_affine",
+    "nmi_internal": 0.02519531957389063,
+    "nmi": 0.006075919149336956,
+    "accepted": false,
+    "reject_reason": "NMI improvement -47.0% < 5%",
+    "nmi_rigid": 0.011462354701634788
   },
   "stage3": {
-    "nmi": 0.013313617931203246,
-    "jac_min": 1.2557584412994964,
-    "jac_max": 1.403562349121426,
+    "nmi": 0.011459719945763792,
+    "jac_min": 1.0606345228902478,
+    "jac_max": 1.0987291799671648,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       55
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.015915082562887633
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,46 +141,46 @@
     "-2.5000": 0.011462354701634788
   },
   "lr_clipped": true,
-  "final_stage": "affine",
-  "final_nmi": 0.012608064931831168,
+  "final_stage": "rigid",
+  "final_nmi": 0.010684563967095637,
   "n_parcels": 68,
   "parcel_top5": [
     {
+      "label_id": 425,
+      "name": "Primary somatosensory area, barrel field",
+      "pixels": 29092,
+      "pct_of_tissue": 6.282,
+      "minor": false
+    },
+    {
       "label_id": 1,
       "name": "corticofugal tract and corona radiata",
-      "pixels": 42556,
-      "pct_of_tissue": 9.189,
-      "minor": false
-    },
-    {
-      "label_id": 501,
-      "name": "Amygdaloid area, unspecified",
-      "pixels": 32001,
-      "pct_of_tissue": 6.91,
-      "minor": false
-    },
-    {
-      "label_id": 96,
-      "name": "Dentate gyrus",
-      "pixels": 27925,
-      "pct_of_tissue": 6.03,
+      "pixels": 27037,
+      "pct_of_tissue": 5.838,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 27090,
-      "pct_of_tissue": 5.849,
+      "pixels": 25922,
+      "pct_of_tissue": 5.597,
       "minor": false
     },
     {
-      "label_id": 98,
-      "name": "Cornu ammonis 1",
-      "pixels": 20896,
-      "pct_of_tissue": 4.512,
+      "label_id": 422,
+      "name": "Secondary somatosensory area",
+      "pixels": 23830,
+      "pct_of_tissue": 5.145,
+      "minor": false
+    },
+    {
+      "label_id": 96,
+      "name": "Dentate gyrus",
+      "pixels": 21853,
+      "pct_of_tissue": 4.719,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 39.18342053043766,
+  "parcel_low_conf_pct": 36.80178439175431,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino7_s005_montage.png"
 }

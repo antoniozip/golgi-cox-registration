@@ -18,8 +18,8 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "bounded_grid"
+      "accepted": false,
+      "reason": "NMI improvement -17.2% < 5%"
     },
     "stage3": {
       "accepted": true
@@ -101,21 +101,25 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": 0.12346816968346226
     },
-    "nmi": 0.018390327176098557,
-    "improvement_frac": 0.6309205545763862,
-    "accepted": true
+    "improvement_frac": -0.17248524709974425,
+    "nmi_internal": 0.018390327176098557,
+    "nmi": 0.00933109035028186,
+    "accepted": false,
+    "reject_reason": "NMI improvement -17.2% < 5%",
+    "nmi_rigid": 0.011276041082746206
   },
   "stage3": {
-    "nmi": 0.0206857606066063,
-    "jac_min": 0.8773688927821457,
-    "jac_max": 0.8843281329178484,
+    "nmi": 0.011282570153684442,
+    "jac_min": 0.9632451399199706,
+    "jac_max": 1.0009073803575002,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       57
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.02480064673511012
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,45 +141,45 @@
   },
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.012746602054709254,
+  "final_nmi": 0.01625467718526943,
   "n_parcels": 69,
   "parcel_top5": [
     {
       "label_id": 501,
       "name": "Amygdaloid area, unspecified",
-      "pixels": 34777,
-      "pct_of_tissue": 7.176,
+      "pixels": 34316,
+      "pct_of_tissue": 7.081,
       "minor": false
     },
     {
       "label_id": 425,
       "name": "Primary somatosensory area, barrel field",
-      "pixels": 28245,
-      "pct_of_tissue": 5.828,
+      "pixels": 28703,
+      "pct_of_tissue": 5.923,
       "minor": false
     },
     {
       "label_id": 422,
       "name": "Secondary somatosensory area",
-      "pixels": 27406,
-      "pct_of_tissue": 5.655,
-      "minor": false
-    },
-    {
-      "label_id": 48,
-      "name": "Hypothalamic region, unspecified",
-      "pixels": 23473,
-      "pct_of_tissue": 4.844,
+      "pixels": 28212,
+      "pct_of_tissue": 5.822,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 23278,
-      "pct_of_tissue": 4.803,
+      "pixels": 26119,
+      "pct_of_tissue": 5.39,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 25869,
+      "pct_of_tissue": 5.338,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 38.98230937646382,
+  "parcel_low_conf_pct": 39.43546007383302,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/5_MIA_Sham_Vetrino7_s003_montage.png"
 }

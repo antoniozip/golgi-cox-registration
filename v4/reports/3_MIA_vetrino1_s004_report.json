@@ -19,11 +19,11 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement -1.6% < 5%"
+      "reason": "NMI improvement -28.5% < 5%"
     },
     "stage3": {
       "accepted": false,
-      "reason": "NMI 0.0216 below current 0.0275"
+      "reason": "NMI 0.0274 below current 0.0275"
     }
   },
   "stage1": {
@@ -102,12 +102,15 @@
       "tx_mm": -0.15433521210432782,
       "ty_mm": -0.15433521210432782
     },
-    "nmi": 0.027042403866983655,
-    "improvement_frac": -0.015615941953686343,
-    "reject_reason": "NMI improvement -1.6% < 5%"
+    "improvement_frac": -0.28485086920727054,
+    "nmi_internal": 0.027042403866983655,
+    "nmi": 0.019646144674875892,
+    "accepted": false,
+    "reject_reason": "NMI improvement -28.5% < 5%",
+    "nmi_rigid": 0.02747139558583887
   },
   "stage3": {
-    "nmi": 0.021635498900787753,
+    "nmi": 0.027441229801913304,
     "jac_min": 1.0575910329994849,
     "jac_max": 1.0637994316989463,
     "jac_ok": true,
@@ -116,7 +119,8 @@
       35,
       44
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.021635498900787753
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,

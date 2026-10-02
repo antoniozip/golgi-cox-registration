@@ -1,26 +1,26 @@
 label_id,name,pixels,pct_of_tissue,minor
-408,Primary motor area,51766,13.969,False
-407,Frontal association area 3,47077,12.704,False
-406,Secondary motor area,36415,9.827,False
-405,Prelimbic area,32296,8.715,False
-410,Agranular insular cortex dorsal area,22403,6.046,False
-82,"Basal forebrain region, unspecified",19553,5.276,False
-401,Lateral orbital area,18000,4.857,False
-411,Cingulate area 1,16567,4.471,False
+408,Primary motor area,51647,13.937,False
+407,Frontal association area 3,47188,12.734,False
+406,Secondary motor area,36283,9.791,False
+405,Prelimbic area,32298,8.716,False
+410,Agranular insular cortex dorsal area,22517,6.076,False
+82,"Basal forebrain region, unspecified",19884,5.366,False
+401,Lateral orbital area,17973,4.85,False
+411,Cingulate area 1,16556,4.468,False
 67,corpus callosum and associated subcortical white matter,15166,4.093,False
-181,"Piriform cortex, layer 1",11228,3.03,False
-66,"Olfactory bulb, unspecified",10771,2.907,False
-409,"Agranular insular cortex, ventral area",10627,2.868,False
-413,Infralimbic area,9967,2.69,False
+181,"Piriform cortex, layer 1",11229,3.03,False
+66,"Olfactory bulb, unspecified",10805,2.916,False
+409,"Agranular insular cortex, ventral area",10643,2.872,False
+413,Infralimbic area,9961,2.688,False
 402,Ventral orbital area,9496,2.563,False
-400,Ventrolateral orbital area,8184,2.208,False
-412,Claustrum,7903,2.133,False
-500,Endopiriform nucleus,7649,2.064,False
-183,"Piriform cortex, layer 3",7419,2.002,False
-414,Dysgranular insular cortex,5841,1.576,False
-182,"Piriform cortex, layer 2",5653,1.525,False
-180,lateral olfactory tract,3109,0.839,False
-36,"anterior commissure, anterior limb",3054,0.824,False
-192,"Nucleus accumbens, shell",2978,0.804,False
+400,Ventrolateral orbital area,8196,2.212,False
+412,Claustrum,7925,2.139,False
+500,Endopiriform nucleus,7655,2.066,False
+183,"Piriform cortex, layer 3",7413,2.0,False
+414,Dysgranular insular cortex,5894,1.591,False
+182,"Piriform cortex, layer 2",5665,1.529,False
+180,lateral olfactory tract,3246,0.876,False
+36,"anterior commissure, anterior limb",3049,0.823,False
+192,"Nucleus accumbens, shell",2979,0.804,False
 193,Ventral pallidum,1046,0.282,True
-33,"Ventricular system, unspecified",215,0.058,True
+33,"Ventricular system, unspecified",222,0.06,True

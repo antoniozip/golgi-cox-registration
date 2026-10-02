@@ -18,12 +18,12 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "sitk_affine"
+      "accepted": false,
+      "reason": "NMI improvement -2.1% < 5%"
     },
     "stage3": {
       "accepted": false,
-      "reason": "NMI 0.0231 below current 0.0327"
+      "reason": "NMI 0.0115 below current 0.0115"
     }
   },
   "stage1": {
@@ -101,22 +101,26 @@
     },
     "optimizer_iterations": 50,
     "plausible": true,
-    "nmi": 0.03266719058622624,
-    "improvement_frac": 1.8396206735612923,
-    "accepted": true,
-    "path": "sitk_affine"
+    "improvement_frac": -0.020680764179802958,
+    "path": "sitk_affine",
+    "nmi_internal": 0.03266719058622624,
+    "nmi": 0.01126615551829102,
+    "accepted": false,
+    "reject_reason": "NMI improvement -2.1% < 5%",
+    "nmi_rigid": 0.011504068444908484
   },
   "stage3": {
-    "nmi": 0.02307805727952575,
-    "jac_min": 1.426412240340982,
-    "jac_max": 1.428450598675543,
+    "nmi": 0.011500825212920306,
+    "jac_min": 0.9397494394689117,
+    "jac_max": 0.955776242990302,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       53
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.026701942003913005
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,46 +141,46 @@
     "-1.1000": 0.011504068444908484
   },
   "lr_clipped": false,
-  "final_stage": "affine",
-  "final_nmi": 0.021761375651584928,
-  "n_parcels": 59,
+  "final_stage": "rigid",
+  "final_nmi": 0.012628119134577032,
+  "n_parcels": 61,
   "parcel_top5": [
+    {
+      "label_id": 425,
+      "name": "Primary somatosensory area, barrel field",
+      "pixels": 53422,
+      "pct_of_tissue": 11.217,
+      "minor": false
+    },
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 65272,
-      "pct_of_tissue": 13.705,
+      "pixels": 42955,
+      "pct_of_tissue": 9.019,
+      "minor": false
+    },
+    {
+      "label_id": 422,
+      "name": "Secondary somatosensory area",
+      "pixels": 32630,
+      "pct_of_tissue": 6.851,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 47935,
-      "pct_of_tissue": 10.065,
+      "pixels": 30955,
+      "pct_of_tissue": 6.5,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 35164,
-      "pct_of_tissue": 7.383,
-      "minor": false
-    },
-    {
-      "label_id": 1,
-      "name": "corticofugal tract and corona radiata",
-      "pixels": 31034,
-      "pct_of_tissue": 6.516,
-      "minor": false
-    },
-    {
-      "label_id": 59,
-      "name": "fimbria of the hippocampus",
-      "pixels": 24857,
-      "pct_of_tissue": 5.219,
+      "pixels": 30261,
+      "pct_of_tissue": 6.354,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 33.19790196868911,
+  "parcel_low_conf_pct": 34.04282570718269,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino6_s001_montage.png"
 }
