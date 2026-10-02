@@ -18,8 +18,8 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "bounded_grid"
+      "accepted": false,
+      "reason": "NMI improvement -1.4% < 5%"
     },
     "stage3": {
       "accepted": true
@@ -97,21 +97,25 @@
       "tx_mm": 0.07716760605216391,
       "ty_mm": 0.07716760605216391
     },
-    "nmi": 0.023430902232609185,
-    "improvement_frac": 0.5516184504351562,
-    "accepted": true
+    "improvement_frac": -0.014411783661788519,
+    "nmi_internal": 0.023430902232609185,
+    "nmi": 0.014883311765309144,
+    "accepted": false,
+    "reject_reason": "NMI improvement -1.4% < 5%",
+    "nmi_rigid": 0.015100943293138797
   },
   "stage3": {
-    "nmi": 0.04005589840221593,
-    "jac_min": 0.935933345387044,
-    "jac_max": 0.9470997338160937,
+    "nmi": 0.01510438836542504,
+    "jac_min": 0.9360556753954885,
+    "jac_max": 0.9469152920260158,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       53
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.03830791084693363
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -133,45 +137,45 @@
   },
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.021462422008288004,
+  "final_nmi": 0.020889855199492175,
   "n_parcels": 35,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 91856,
-      "pct_of_tissue": 20.616,
-      "minor": false
-    },
-    {
-      "label_id": 82,
-      "name": "Basal forebrain region, unspecified",
-      "pixels": 39608,
-      "pct_of_tissue": 8.889,
+      "pixels": 91871,
+      "pct_of_tissue": 20.619,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 39105,
-      "pct_of_tissue": 8.777,
+      "pixels": 38707,
+      "pct_of_tissue": 8.687,
       "minor": false
     },
     {
-      "label_id": 67,
-      "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 26321,
-      "pct_of_tissue": 5.907,
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 37111,
+      "pct_of_tissue": 8.329,
       "minor": false
     },
     {
       "label_id": 417,
       "name": "Primary somatosensory area, forelimb representation",
-      "pixels": 26102,
-      "pct_of_tissue": 5.858,
+      "pixels": 26510,
+      "pct_of_tissue": 5.95,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 26299,
+      "pct_of_tissue": 5.902,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 28.942389482023785,
+  "parcel_low_conf_pct": 29.136751196805825,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino5_s005_montage.png"
 }

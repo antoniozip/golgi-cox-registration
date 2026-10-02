@@ -18,11 +18,12 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "sitk_affine"
+      "accepted": false,
+      "reason": "NMI improvement -33.7% < 5%"
     },
     "stage3": {
-      "accepted": true
+      "accepted": false,
+      "reason": "NMI 0.0411 below current 0.0412"
     }
   },
   "stage1": {
@@ -100,22 +101,26 @@
     },
     "optimizer_iterations": 300,
     "plausible": true,
-    "nmi": 0.04411948110947281,
-    "improvement_frac": 0.0710686296048553,
-    "accepted": true,
-    "path": "sitk_affine"
+    "improvement_frac": -0.3369500057328617,
+    "path": "sitk_affine",
+    "nmi_internal": 0.04411948110947281,
+    "nmi": 0.02731236905659108,
+    "accepted": false,
+    "reject_reason": "NMI improvement -33.7% < 5%",
+    "nmi_rigid": 0.041192020651141296
   },
   "stage3": {
-    "nmi": 0.07337763237448044,
-    "jac_min": 1.2400997075355014,
-    "jac_max": 1.2604344372899083,
+    "nmi": 0.04111969915985434,
+    "jac_min": 1.0550306827930693,
+    "jac_max": 1.0688697693203741,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       44
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.07899982153762597
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -136,46 +141,46 @@
     "+4.7000": 0.041192020651141296
   },
   "lr_clipped": false,
-  "final_stage": "elastic",
-  "final_nmi": 0.04383053566671029,
+  "final_stage": "rigid",
+  "final_nmi": 0.04774299883749028,
   "n_parcels": 16,
   "parcel_top5": [
     {
       "label_id": 406,
       "name": "Secondary motor area",
-      "pixels": 80822,
-      "pct_of_tissue": 32.761,
+      "pixels": 80358,
+      "pct_of_tissue": 32.573,
       "minor": false
     },
     {
       "label_id": 66,
       "name": "Olfactory bulb, unspecified",
-      "pixels": 38637,
-      "pct_of_tissue": 15.661,
-      "minor": false
-    },
-    {
-      "label_id": 405,
-      "name": "Prelimbic area",
-      "pixels": 24676,
-      "pct_of_tissue": 10.002,
-      "minor": false
-    },
-    {
-      "label_id": 401,
-      "name": "Lateral orbital area",
-      "pixels": 22982,
-      "pct_of_tissue": 9.316,
+      "pixels": 32483,
+      "pct_of_tissue": 13.167,
       "minor": false
     },
     {
       "label_id": 404,
       "name": "Dorsolateral orbital area",
-      "pixels": 22006,
-      "pct_of_tissue": 8.92,
+      "pixels": 26595,
+      "pct_of_tissue": 10.78,
+      "minor": false
+    },
+    {
+      "label_id": 405,
+      "name": "Prelimbic area",
+      "pixels": 20797,
+      "pct_of_tissue": 8.43,
+      "minor": false
+    },
+    {
+      "label_id": 401,
+      "name": "Lateral orbital area",
+      "pixels": 19707,
+      "pct_of_tissue": 7.988,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 21.581010364689526,
+  "parcel_low_conf_pct": 24.019570090351557,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino1_s002_montage.png"
 }

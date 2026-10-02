@@ -18,11 +18,12 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "sitk_affine"
+      "accepted": false,
+      "reason": "NMI improvement -0.5% < 5%"
     },
     "stage3": {
-      "accepted": true
+      "accepted": false,
+      "reason": "NMI 0.0632 below current 0.0633"
     }
   },
   "stage1": {
@@ -96,22 +97,26 @@
     },
     "optimizer_iterations": 300,
     "plausible": true,
-    "nmi": 0.07411298236294406,
-    "improvement_frac": 0.17153086174904253,
-    "accepted": true,
-    "path": "sitk_affine"
+    "improvement_frac": -0.005490488680078877,
+    "path": "sitk_affine",
+    "nmi_internal": 0.07411298236294406,
+    "nmi": 0.0629143185884097,
+    "accepted": false,
+    "reject_reason": "NMI improvement -0.5% < 5%",
+    "nmi_rigid": 0.06326165599453072
   },
   "stage3": {
-    "nmi": 0.12749100985551667,
-    "jac_min": 1.1139575793380334,
-    "jac_max": 1.1253242543485096,
+    "nmi": 0.06321004242996585,
+    "jac_min": 1.116944378652686,
+    "jac_max": 1.130595436959709,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       33,
       46
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.12369296352861556
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -132,46 +137,46 @@
     "+3.8000": 0.06484980560799987
   },
   "lr_clipped": false,
-  "final_stage": "elastic",
-  "final_nmi": 0.07413705916203743,
+  "final_stage": "rigid",
+  "final_nmi": 0.07322522036968605,
   "n_parcels": 24,
   "parcel_top5": [
     {
       "label_id": 406,
       "name": "Secondary motor area",
-      "pixels": 49678,
-      "pct_of_tissue": 14.009,
+      "pixels": 49176,
+      "pct_of_tissue": 13.867,
       "minor": false
     },
     {
       "label_id": 408,
       "name": "Primary motor area",
-      "pixels": 48271,
-      "pct_of_tissue": 13.612,
+      "pixels": 49107,
+      "pct_of_tissue": 13.848,
       "minor": false
     },
     {
       "label_id": 405,
       "name": "Prelimbic area",
-      "pixels": 35556,
-      "pct_of_tissue": 10.027,
+      "pixels": 35692,
+      "pct_of_tissue": 10.065,
       "minor": false
     },
     {
       "label_id": 410,
       "name": "Agranular insular cortex dorsal area",
-      "pixels": 26888,
-      "pct_of_tissue": 7.582,
+      "pixels": 26974,
+      "pct_of_tissue": 7.606,
       "minor": false
     },
     {
       "label_id": 407,
       "name": "Frontal association area 3",
-      "pixels": 24432,
-      "pct_of_tissue": 6.89,
+      "pixels": 24811,
+      "pct_of_tissue": 6.997,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 29.46297142277042,
+  "parcel_low_conf_pct": 29.469175281570593,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino2_s002_montage.png"
 }

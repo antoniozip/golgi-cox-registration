@@ -18,12 +18,11 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "bounded_grid"
+      "accepted": false,
+      "reason": "NMI improvement -11.8% < 5%"
     },
     "stage3": {
-      "accepted": false,
-      "reason": "NMI 0.0157 below current 0.0163"
+      "accepted": true
     }
   },
   "stage1": {
@@ -102,21 +101,25 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": 0.07716760605216391
     },
-    "nmi": 0.016302210704191404,
-    "improvement_frac": 0.1716793765481602,
-    "accepted": true
+    "improvement_frac": -0.11784640152492172,
+    "nmi_internal": 0.016302210704191404,
+    "nmi": 0.012273881510288983,
+    "accepted": false,
+    "reject_reason": "NMI improvement -11.8% < 5%",
+    "nmi_rigid": 0.013913542416542931
   },
   "stage3": {
-    "nmi": 0.015670957541330847,
-    "jac_min": 0.8307177348529392,
-    "jac_max": 0.871517543734011,
+    "nmi": 0.013943314364302467,
+    "jac_min": 0.9393121093889266,
+    "jac_max": 0.953272209764305,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       55
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.02524345943978952
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,46 +140,46 @@
     "-2.0000": 0.013913542416542931
   },
   "lr_clipped": false,
-  "final_stage": "affine",
-  "final_nmi": 0.013337490134137613,
-  "n_parcels": 69,
+  "final_stage": "elastic",
+  "final_nmi": 0.013659525046291447,
+  "n_parcels": 68,
   "parcel_top5": [
     {
       "label_id": 425,
       "name": "Primary somatosensory area, barrel field",
-      "pixels": 46411,
-      "pct_of_tissue": 9.121,
+      "pixels": 51971,
+      "pct_of_tissue": 10.214,
       "minor": false
     },
     {
       "label_id": 422,
       "name": "Secondary somatosensory area",
-      "pixels": 32468,
-      "pct_of_tissue": 6.381,
-      "minor": false
-    },
-    {
-      "label_id": 501,
-      "name": "Amygdaloid area, unspecified",
-      "pixels": 27881,
-      "pct_of_tissue": 5.479,
+      "pixels": 36527,
+      "pct_of_tissue": 7.178,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 23232,
-      "pct_of_tissue": 4.566,
+      "pixels": 26291,
+      "pct_of_tissue": 5.167,
       "minor": false
     },
     {
       "label_id": 429,
       "name": "Primary somatosensory area, trunk representation",
-      "pixels": 21679,
-      "pct_of_tissue": 4.26,
+      "pixels": 24512,
+      "pct_of_tissue": 4.817,
+      "minor": false
+    },
+    {
+      "label_id": 501,
+      "name": "Amygdaloid area, unspecified",
+      "pixels": 23967,
+      "pct_of_tissue": 4.71,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 37.41434031974374,
+  "parcel_low_conf_pct": 38.3110770470379,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino7_s000_montage.png"
 }

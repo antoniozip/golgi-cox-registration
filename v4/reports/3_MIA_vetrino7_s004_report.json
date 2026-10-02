@@ -19,10 +19,11 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement +4.7% < 5%"
+      "reason": "NMI improvement -1.6% < 5%"
     },
     "stage3": {
-      "accepted": true
+      "accepted": false,
+      "reason": "NMI 0.0127 below current 0.0128"
     }
   },
   "stage1": {
@@ -101,12 +102,15 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": 0.030867042420865565
     },
-    "nmi": 0.013346748359638382,
-    "improvement_frac": 0.04677050104020469,
-    "reject_reason": "NMI improvement +4.7% < 5%"
+    "improvement_frac": -0.016060608768761416,
+    "nmi_internal": 0.013346748359638382,
+    "nmi": 0.01254562623120264,
+    "accepted": false,
+    "reject_reason": "NMI improvement -1.6% < 5%",
+    "nmi_rigid": 0.012750405505672304
   },
   "stage3": {
-    "nmi": 0.022400432569395234,
+    "nmi": 0.012746786716281206,
     "jac_min": 0.9398909950833263,
     "jac_max": 0.9539867369212852,
     "jac_ok": true,
@@ -115,7 +119,8 @@
       35,
       55
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.022400432569395234
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -136,8 +141,8 @@
     "-2.4000": 0.012750405505672304
   },
   "lr_clipped": false,
-  "final_stage": "elastic",
-  "final_nmi": 0.012503775669120382,
+  "final_stage": "rigid",
+  "final_nmi": 0.012504275815511187,
   "n_parcels": 72,
   "parcel_top5": [
     {
@@ -150,21 +155,21 @@
     {
       "label_id": 422,
       "name": "Secondary somatosensory area",
-      "pixels": 40031,
+      "pixels": 40030,
       "pct_of_tissue": 7.761,
       "minor": false
     },
     {
       "label_id": 501,
       "name": "Amygdaloid area, unspecified",
-      "pixels": 29335,
+      "pixels": 29334,
       "pct_of_tissue": 5.687,
       "minor": false
     },
     {
       "label_id": 1,
       "name": "corticofugal tract and corona radiata",
-      "pixels": 27379,
+      "pixels": 27377,
       "pct_of_tissue": 5.308,
       "minor": false
     },
@@ -176,6 +181,6 @@
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 38.419511816824674,
+  "parcel_low_conf_pct": 38.42222609976928,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino7_s004_montage.png"
 }

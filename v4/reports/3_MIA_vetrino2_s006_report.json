@@ -18,12 +18,12 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "sitk_affine"
+      "accepted": false,
+      "reason": "NMI improvement -70.3% < 5%"
     },
     "stage3": {
       "accepted": false,
-      "reason": "NMI 0.0496 below current 0.0553"
+      "reason": "NMI 0.0376 below current 0.0378"
     }
   },
   "stage1": {
@@ -97,22 +97,26 @@
     },
     "optimizer_iterations": 300,
     "plausible": true,
-    "nmi": 0.055332880975506246,
-    "improvement_frac": 0.4647777315555035,
-    "accepted": true,
-    "path": "sitk_affine"
+    "improvement_frac": -0.7034039041739513,
+    "path": "sitk_affine",
+    "nmi_internal": 0.055332880975506246,
+    "nmi": 0.0112041001952662,
+    "accepted": false,
+    "reject_reason": "NMI improvement -70.3% < 5%",
+    "nmi_rigid": 0.037775615906412055
   },
   "stage3": {
-    "nmi": 0.049585763575209725,
-    "jac_min": 1.4792433152084137,
-    "jac_max": 1.494586210316729,
+    "nmi": 0.03755975780807144,
+    "jac_min": 1.1094770036923849,
+    "jac_max": 1.1253933179907998,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       33,
       46
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.10500146428515617
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -133,46 +137,46 @@
     "+3.4000": 0.03147722821838007
   },
   "lr_clipped": false,
-  "final_stage": "affine",
-  "final_nmi": 0.02786562422617381,
-  "n_parcels": 27,
+  "final_stage": "rigid",
+  "final_nmi": 0.04652852831111328,
+  "n_parcels": 28,
   "parcel_top5": [
     {
       "label_id": 407,
       "name": "Frontal association area 3",
-      "pixels": 52266,
-      "pct_of_tissue": 13.439,
+      "pixels": 56857,
+      "pct_of_tissue": 14.619,
       "minor": false
     },
     {
       "label_id": 408,
       "name": "Primary motor area",
-      "pixels": 41883,
-      "pct_of_tissue": 10.769,
+      "pixels": 48218,
+      "pct_of_tissue": 12.398,
+      "minor": false
+    },
+    {
+      "label_id": 406,
+      "name": "Secondary motor area",
+      "pixels": 31986,
+      "pct_of_tissue": 8.224,
       "minor": false
     },
     {
       "label_id": 405,
       "name": "Prelimbic area",
-      "pixels": 38889,
-      "pct_of_tissue": 9.999,
-      "minor": false
-    },
-    {
-      "label_id": 67,
-      "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 29247,
-      "pct_of_tissue": 7.52,
+      "pixels": 29180,
+      "pct_of_tissue": 7.503,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 23178,
-      "pct_of_tissue": 5.96,
+      "pixels": 25583,
+      "pct_of_tissue": 6.578,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 25.44449901136735,
+  "parcel_low_conf_pct": 29.46099593490709,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino2_s006_montage.png"
 }

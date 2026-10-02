@@ -19,7 +19,7 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement -2.2% < 5%"
+      "reason": "NMI improvement -13.9% < 5%"
     },
     "stage3": {
       "accepted": true
@@ -101,12 +101,15 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": 0.030867042420865565
     },
-    "nmi": 0.014068620074572233,
-    "improvement_frac": -0.02207800438852391,
-    "reject_reason": "NMI improvement -2.2% < 5%"
+    "improvement_frac": -0.1385558920880663,
+    "nmi_internal": 0.014068620074572233,
+    "nmi": 0.012392941281695798,
+    "accepted": false,
+    "reject_reason": "NMI improvement -13.9% < 5%",
+    "nmi_rigid": 0.014386239534141362
   },
   "stage3": {
-    "nmi": 0.023987929691912616,
+    "nmi": 0.014396332233282832,
     "jac_min": 0.9990524011401669,
     "jac_max": 1.0006963298302718,
     "jac_ok": true,
@@ -115,7 +118,8 @@
       35,
       53
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.023987929691912616
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,

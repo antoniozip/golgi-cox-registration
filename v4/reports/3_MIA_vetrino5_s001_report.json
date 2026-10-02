@@ -18,11 +18,12 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "bounded_grid"
+      "accepted": false,
+      "reason": "NMI improvement -4.0% < 5%"
     },
     "stage3": {
-      "accepted": true
+      "accepted": false,
+      "reason": "NMI 0.0194 below current 0.0194"
     }
   },
   "stage1": {
@@ -101,21 +102,25 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": 0.030867042420865565
     },
-    "nmi": 0.028243960988525076,
-    "improvement_frac": 0.4558239914874725,
-    "accepted": true
+    "improvement_frac": -0.03985252746793904,
+    "nmi_internal": 0.028243960988525076,
+    "nmi": 0.018627504365907984,
+    "accepted": false,
+    "reject_reason": "NMI improvement -4.0% < 5%",
+    "nmi_rigid": 0.019400670104129217
   },
   "stage3": {
-    "nmi": 0.038490591796896796,
-    "jac_min": 0.9396015779588418,
-    "jac_max": 0.9557842477652659,
+    "nmi": 0.01938176135929203,
+    "jac_min": 0.9386209778579329,
+    "jac_max": 0.9560087110798958,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       53
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.03778324737982065
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -136,46 +141,46 @@
     "+0.4000": 0.019400670104129217
   },
   "lr_clipped": false,
-  "final_stage": "elastic",
-  "final_nmi": 0.027823592820578218,
+  "final_stage": "rigid",
+  "final_nmi": 0.0259176727631962,
   "n_parcels": 33,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 113463,
-      "pct_of_tissue": 24.689,
+      "pixels": 113438,
+      "pct_of_tissue": 24.683,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 41472,
-      "pct_of_tissue": 9.024,
+      "pixels": 42118,
+      "pct_of_tissue": 9.165,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 36304,
-      "pct_of_tissue": 7.899,
+      "pixels": 32860,
+      "pct_of_tissue": 7.15,
       "minor": false
     },
     {
       "label_id": 417,
       "name": "Primary somatosensory area, forelimb representation",
-      "pixels": 29242,
-      "pct_of_tissue": 6.363,
+      "pixels": 30658,
+      "pct_of_tissue": 6.671,
       "minor": false
     },
     {
       "label_id": 40,
       "name": "Septal region",
-      "pixels": 28789,
-      "pct_of_tissue": 6.264,
+      "pixels": 28794,
+      "pct_of_tissue": 6.265,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 26.959573694941216,
+  "parcel_low_conf_pct": 27.224817604014127,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino5_s001_montage.png"
 }

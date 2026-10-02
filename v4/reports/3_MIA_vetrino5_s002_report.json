@@ -18,8 +18,8 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "bounded_grid"
+      "accepted": false,
+      "reason": "NMI improvement -10.6% < 5%"
     },
     "stage3": {
       "accepted": true
@@ -101,21 +101,25 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": -0.06173408484173113
     },
-    "nmi": 0.02331800096989321,
-    "improvement_frac": 0.3712406780080669,
-    "accepted": true
+    "improvement_frac": -0.10552544461140373,
+    "nmi_internal": 0.02331800096989321,
+    "nmi": 0.01521057454362755,
+    "accepted": false,
+    "reject_reason": "NMI improvement -10.6% < 5%",
+    "nmi_rigid": 0.01700503882641967
   },
   "stage3": {
-    "nmi": 0.03728316328034046,
-    "jac_min": 0.9382230471090335,
-    "jac_max": 0.9562236380070834,
+    "nmi": 0.01700534709955871,
+    "jac_min": 0.9396747584429398,
+    "jac_max": 0.9556001593696554,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       53
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.032919050700577206
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,45 +141,45 @@
   },
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.0194603890340397,
+  "final_nmi": 0.02035660858835199,
   "n_parcels": 36,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 111290,
-      "pct_of_tissue": 23.74,
+      "pixels": 111285,
+      "pct_of_tissue": 23.739,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 41937,
-      "pct_of_tissue": 8.946,
+      "pixels": 41979,
+      "pct_of_tissue": 8.955,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 34816,
-      "pct_of_tissue": 7.427,
+      "pixels": 31429,
+      "pct_of_tissue": 6.704,
       "minor": false
     },
     {
       "label_id": 417,
       "name": "Primary somatosensory area, forelimb representation",
-      "pixels": 30589,
-      "pct_of_tissue": 6.525,
+      "pixels": 30575,
+      "pct_of_tissue": 6.522,
       "minor": false
     },
     {
       "label_id": 40,
       "name": "Septal region",
-      "pixels": 25860,
-      "pct_of_tissue": 5.516,
+      "pixels": 25855,
+      "pct_of_tissue": 5.515,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 27.847912249190454,
+  "parcel_low_conf_pct": 27.631607015627733,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino5_s002_montage.png"
 }

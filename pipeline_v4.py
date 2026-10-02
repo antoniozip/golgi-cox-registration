@@ -1129,11 +1129,12 @@ def decompose_affine(T):
 
 
 def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg,
-                  px_um=None):
+                  px_um=None, gate=True):
     """
     Mattes-MI affine refinement from IDENTITY on the Stage-1-aligned moving
     gradient. Returns (T2 or None, quality). Bounded optimizer settings;
-    plausibility + improvement gates apply.
+    plausibility + improvement gates apply (gate=False: the improvement gate
+    is left to the caller, who scores with sampling_nmi).
     """
     acfg = cfg["affine"]
     px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
@@ -1190,6 +1191,8 @@ def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg,
     mask = moving_weight > 0.1
     q["nmi"] = weighted_nmi(warped, fixed_grad, mask)
     q["improvement_frac"] = float((q["nmi"] - s1_nmi) / max(s1_nmi, 1e-6))
+    if not gate:
+        return T2, q
     if q["improvement_frac"] >= acfg["min_improvement_frac"]:
         q["accepted"] = True
         return T2, q
@@ -1199,10 +1202,11 @@ def stage2_affine(fixed_grad, moving_grad, moving_weight, s1_nmi, cfg,
 
 
 def stage2_bounded_grid(fixed_grad, moving_grad, mask, s1_nmi, cfg,
-                        px_um=None, n_threads=None):
+                        px_um=None, n_threads=None, gate=True):
     """
     Deterministic bounded fallback: small rigid refine around identity in
-    gradient space (gate-compliant by construction). Returns (T2, quality).
+    gradient space (gate-compliant by construction). Returns (T2, quality);
+    gate=False leaves the improvement gate to the caller.
     """
     rs = cfg["rigid_search"]
     px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
@@ -1218,7 +1222,8 @@ def stage2_bounded_grid(fixed_grad, moving_grad, mask, s1_nmi, cfg,
         "tx_mm": best["tx_mm"], "ty_mm": best["ty_mm"]}}
     q["nmi"] = best["nmi"]
     q["improvement_frac"] = float((q["nmi"] - s1_nmi) / max(s1_nmi, 1e-6))
-    if q["improvement_frac"] >= cfg["affine"]["min_improvement_frac"]:
+    if not gate or \
+            q["improvement_frac"] >= cfg["affine"]["min_improvement_frac"]:
         q["accepted"] = True
         shape = moving_grad.shape
         # sampling transform maps this result back onto the moving frame
@@ -1246,6 +1251,24 @@ def _compose_sampling(*transforms):
         if t is not None:
             C.AddTransform(t)
     return C
+
+
+def sampling_nmi(fixed_sitk, fixed_grad, fixed_mask, moving_grad_sitk,
+                 moving_mask_sitk, sampling):
+    """NMI of a candidate's full sampling transform over the warped tissue
+    mask & the atlas brain mask - the region Stage 1 and the final report
+    score. The Stage-2/3 gates compare these values: the stage-internal
+    NMIs used different regions (the affine scored its warped image over
+    the Stage-1 region: +238 % claimed where the same transform scores
+    0.0184 vs 0.0415), so the elastic lost to inflated numbers."""
+    wg = sitk.GetArrayFromImage(sitk.Resample(moving_grad_sitk, fixed_sitk,
+                                              sampling))
+    wm = sitk.GetArrayFromImage(sitk.Resample(moving_mask_sitk, fixed_sitk,
+                                              sampling)) > 0.5
+    m = wm & fixed_mask
+    if m.sum() < 500:
+        return -1.0
+    return float(weighted_nmi(wg, fixed_grad, m))
 
 
 def _disp_field(tfm, size, origin, spacing):
@@ -1962,47 +1985,75 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
 
     # -- Stage 2: bounded affine (sitk), deterministic grid fallback. Both
     # run concurrently (the affine is single-threaded and releases the GIL);
-    # the fallback's result is used only when the affine is rejected. --
+    # the fallback's result is used only when the affine is rejected. Every
+    # gate compares sampling_nmi values (one region for all candidates). --
+    moving_mask_sitk = sitk.GetImageFromArray(hf["mask"].astype(np.float32))
+    moving_mask_sitk.SetSpacing((px, px))
+    score = lambda sampling: sampling_nmi(
+        fixed_sitk, fixed_grad, fixed_mask, moving_grad_sitk,
+        moving_mask_sitk, sampling)
+    n_rigid = score(_compose_sampling(T1))
+    min_impr = cfg["affine"]["min_improvement_frac"]
     t2_start = time.time()
     s2_mask = (s1_warped_grad > 0) & fixed_mask
     n_grid = _grid_threads()           # read before stage2_affine pins ITK
     with ThreadPoolExecutor(1) as ex:
         fut = ex.submit(stage2_affine, fixed_grad, s1_warped_grad,
                         s2_mask.astype(np.float32), s1["nmi"], cfg,
-                        px_um=px_um)
+                        px_um=px_um, gate=False)
         T2g, s2_qg = stage2_bounded_grid(fixed_grad, s1_warped_grad, s2_mask,
                                          s1["nmi"], cfg, px_um=px_um,
-                                         n_threads=n_grid)
+                                         n_threads=n_grid, gate=False)
         t2g = time.time() - t2_start
-        T2, s2_q = fut.result()
-    print(f"    [{time.time() - t_slice0:.0f}s] stage2 sitk "
-          f"({time.time() - t2_start:.0f}s): "
-          f"{'accepted' if T2 is not None else s2_q.get('reject_reason', s2_q.get('error'))}")
-    affine_ok = T2 is not None
-    if affine_ok:
-        s2_q["path"] = "sitk_affine"
-        report["gates"]["stage2"] = {"accepted": True, "path": "sitk_affine"}
+        T2a, s2_qa = fut.result()
+
+    def _gate2(T2c, q, path):
+        """Score a Stage-2 candidate; accepted if it beats rigid by
+        affine.min_improvement_frac (on sampling_nmi)."""
+        q["path"] = path
+        q["nmi_internal"] = q.pop("nmi", None)
+        q.pop("accepted", None)
+        if T2c is None:
+            return False
+        q["nmi"] = score(_compose_sampling(T1, T2c))
+        q["improvement_frac"] = float((q["nmi"] - n_rigid) /
+                                      max(n_rigid, 1e-6))
+        if q["improvement_frac"] >= min_impr:
+            q["accepted"] = True
+            return True
+        q["accepted"] = False
+        q["reject_reason"] = (f"NMI improvement {q['improvement_frac']:+.1%}"
+                              f" < {min_impr:.0%}")
+        return False
+
+    T2g_sitk = None
+    if T2g is not None:
+        (_, gbest), = [T2g]
+        T2g_sitk = rigid_to_sitk_sampling(gbest["rot_deg"], gbest["scale"],
+                                          gbest["tx_mm"], gbest["ty_mm"],
+                                          hf["shape"], px_mm=px)
+    if _gate2(T2a, s2_qa, "sitk_affine"):
+        T2, s2_q, affine_ok = T2a, s2_qa, True
+    elif _gate2(T2g_sitk, s2_qg, "bounded_grid"):
+        T2, s2_q, affine_ok = T2g_sitk, s2_qg, True
     else:
-        print(f"    [{time.time() - t_slice0:.0f}s] stage2 grid "
-              f"({t2g:.0f}s, concurrent): "
-              f"{'accepted' if T2g is not None else s2_qg.get('reject_reason')}")
-        s2_q = s2_qg
-        if T2g is not None:
-            (_, gbest), = [T2g]
-            T2 = rigid_to_sitk_sampling(gbest["rot_deg"], gbest["scale"],
-                                        gbest["tx_mm"], gbest["ty_mm"],
-                                        hf["shape"], px_mm=px)
-            affine_ok = True
-            report["gates"]["stage2"] = {"accepted": True, "path": "bounded_grid"}
-        else:
-            report["gates"]["stage2"] = {
-                "accepted": False,
-                "reason": s2_qg.get("reject_reason",
-                                    s2_qg.get("reject_reason") or
-                                    s2_q.get("error", "error"))}
+        T2, affine_ok = None, False
+        s2_q = s2_qa if "nmi" in s2_qa else s2_qg
+    print(f"    [{time.time() - t_slice0:.0f}s] stage2 "
+          f"({time.time() - t2_start:.0f}s, grid {t2g:.0f}s): rigid "
+          f"{n_rigid:.4f} | affine {s2_qa.get('nmi', float('nan')):.4f} "
+          f"grid {s2_qg.get('nmi', float('nan')):.4f} -> "
+          f"{s2_q['path'] if affine_ok else 'rigid'}")
+    if affine_ok:
+        report["gates"]["stage2"] = {"accepted": True, "path": s2_q["path"]}
+    else:
+        report["gates"]["stage2"] = {
+            "accepted": False,
+            "reason": s2_q.get("reject_reason") or s2_q.get("error", "error")}
     report["stage2"] = {k: v for k, v in s2_q.items()
                         if not k.startswith("_")}
-    nmi_current = s2_q["nmi"] if affine_ok else s1["nmi"]
+    report["stage2"]["nmi_rigid"] = n_rigid
+    nmi_current = s2_q["nmi"] if affine_ok else n_rigid
 
     affine_sampling = _compose_sampling(T1, T2 if affine_ok else None)
 
@@ -2013,9 +2064,12 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
     combined, s3_q = stage3_elastic(fixed_grad, moving_pre, hf["hgrad"],
                                     T1, T2 if affine_ok else None, cfg,
                                     px_um=px_um)
+    if combined is not None:
+        s3_q["nmi_internal"] = s3_q.get("nmi")
+        s3_q["nmi"] = score(combined)
     print(f"    [{time.time() - t_slice0:.0f}s] stage3 "
           f"({time.time() - t3_start:.0f}s): nmi={s3_q.get('nmi', float('nan')):.4f} "
-          f"jac_ok={s3_q.get('jac_ok')}")
+          f"vs current {nmi_current:.4f} jac_ok={s3_q.get('jac_ok')}")
     report["stage3"] = s3_q
     elastic_ok = False
     if combined is not None and s3_q.get("jac_ok"):
@@ -2390,6 +2444,29 @@ def selftest():
     print(f"[selftest] stage-1 scale prior / distinct basins / centred "
           f"search: {'OK' if ok_pr else 'FAIL'} / {'OK' if ok_nms else 'FAIL'}"
           f" / {'OK' if ok_c else 'FAIL'}")
+
+    # -- 14d. gate score (sitk sampling) == Stage-1 score (scipy) for a
+    # rigid pose: both scored over the warped tissue mask & fixed mask --
+    pxm = 0.01
+    hmask = np.zeros_like(mv, dtype=bool)
+    hmask[10:-10, 12:-12] = True
+    fmask = np.zeros_like(fx, dtype=bool)
+    fmask[6:-6, 8:-8] = True
+    rot, sc, tx, ty = 2.0, 1.03, 0.02, -0.01
+    n_scipy = weighted_nmi(
+        transform_image(mv, rot, sc, tx, ty, mv.shape, px_mm=pxm), fx,
+        (transform_image(hmask.astype(np.float32), rot, sc, tx, ty, mv.shape,
+                         px_mm=pxm) > 0.5) & fmask)
+    to_sitk = lambda a: (lambda im: (im.SetSpacing((pxm, pxm)), im)[1])(
+        sitk.GetImageFromArray(np.asarray(a, dtype=np.float32)))
+    n_sitk = sampling_nmi(
+        to_sitk(fx), fx, fmask, to_sitk(mv), to_sitk(hmask),
+        _compose_sampling(rigid_to_sitk_sampling(rot, sc, tx, ty, mv.shape,
+                                                 px_mm=pxm)))
+    ok = abs(n_sitk - n_scipy) <= 0.02 * abs(n_scipy)
+    ok_all &= ok
+    print(f"[selftest] gate score == stage-1 score (rigid): "
+          f"{n_sitk:.4f} vs {n_scipy:.4f} -> {'OK' if ok else 'FAIL'}")
 
     # -- 15. pixel calibration survives ventral truncation: an elliptic
     # section at a known 8.0 um/px with its ventral 20 % of height cut off

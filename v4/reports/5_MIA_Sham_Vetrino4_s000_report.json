@@ -18,11 +18,12 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "bounded_grid"
+      "accepted": false,
+      "reason": "NMI improvement -33.2% < 5%"
     },
     "stage3": {
-      "accepted": true
+      "accepted": false,
+      "reason": "NMI 0.0214 below current 0.0214"
     }
   },
   "stage1": {
@@ -97,21 +98,25 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": -0.15433521210432782
     },
-    "nmi": 0.02270425006262882,
-    "improvement_frac": 0.05964268052706013,
-    "accepted": true
+    "improvement_frac": -0.3319887198671989,
+    "nmi_internal": 0.02270425006262882,
+    "nmi": 0.01431302780409721,
+    "accepted": false,
+    "reject_reason": "NMI improvement -33.2% < 5%",
+    "nmi_rigid": 0.02142632651540221
   },
   "stage3": {
-    "nmi": 0.025458002458775414,
-    "jac_min": 0.836284762972753,
-    "jac_max": 0.8782174459918379,
+    "nmi": 0.02139789715715118,
+    "jac_min": 0.947426890173703,
+    "jac_max": 0.9621467232693243,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       30,
       48
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.03905895959254228
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -132,46 +137,46 @@
     "+1.3000": 0.021472652706957574
   },
   "lr_clipped": false,
-  "final_stage": "elastic",
-  "final_nmi": 0.0149125597452374,
-  "n_parcels": 28,
+  "final_stage": "rigid",
+  "final_nmi": 0.020960997671619696,
+  "n_parcels": 27,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 96788,
-      "pct_of_tissue": 27.06,
+      "pixels": 105447,
+      "pct_of_tissue": 29.481,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 31752,
-      "pct_of_tissue": 8.877,
+      "pixels": 35174,
+      "pct_of_tissue": 9.834,
       "minor": false
     },
     {
       "label_id": 417,
       "name": "Primary somatosensory area, forelimb representation",
-      "pixels": 27666,
-      "pct_of_tissue": 7.735,
+      "pixels": 31114,
+      "pct_of_tissue": 8.699,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 23438,
-      "pct_of_tissue": 6.553,
+      "pixels": 26521,
+      "pct_of_tissue": 7.415,
       "minor": false
     },
     {
       "label_id": 408,
       "name": "Primary motor area",
-      "pixels": 22087,
-      "pct_of_tissue": 6.175,
+      "pixels": 24697,
+      "pct_of_tissue": 6.905,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 25.025302087352312,
+  "parcel_low_conf_pct": 22.965907883627175,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/5_MIA_Sham_Vetrino4_s000_montage.png"
 }

@@ -18,8 +18,8 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": true,
-      "path": "bounded_grid"
+      "accepted": false,
+      "reason": "NMI improvement -2.0% < 5%"
     },
     "stage3": {
       "accepted": true
@@ -101,21 +101,25 @@
       "tx_mm": 0.030867042420865565,
       "ty_mm": -0.06173408484173113
     },
-    "nmi": 0.03485802271893344,
-    "improvement_frac": 0.6434251750484564,
-    "accepted": true
+    "improvement_frac": -0.019636594006145966,
+    "nmi_internal": 0.03485802271893344,
+    "nmi": 0.020794089318935453,
+    "accepted": false,
+    "reject_reason": "NMI improvement -2.0% < 5%",
+    "nmi_rigid": 0.021210593124755834
   },
   "stage3": {
-    "nmi": 0.05628403146888592,
-    "jac_min": 0.9987728795621446,
-    "jac_max": 1.0012338926960214,
+    "nmi": 0.02121451921212977,
+    "jac_min": 0.9985915191185636,
+    "jac_max": 1.0015290896837465,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
       50
     ],
-    "accepted": false
+    "accepted": false,
+    "nmi_internal": 0.05625700883883172
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,45 +141,45 @@
   },
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.03458615406618211,
+  "final_nmi": 0.03395934831888914,
   "n_parcels": 29,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 122970,
-      "pct_of_tissue": 28.524,
+      "pixels": 122961,
+      "pct_of_tissue": 28.522,
       "minor": false
     },
     {
       "label_id": 417,
       "name": "Primary somatosensory area, forelimb representation",
-      "pixels": 34805,
-      "pct_of_tissue": 8.073,
+      "pixels": 35083,
+      "pct_of_tissue": 8.138,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 34724,
-      "pct_of_tissue": 8.054,
+      "pixels": 34910,
+      "pct_of_tissue": 8.098,
       "minor": false
     },
     {
       "label_id": 40,
       "name": "Septal region",
-      "pixels": 29122,
-      "pct_of_tissue": 6.755,
+      "pixels": 29113,
+      "pct_of_tissue": 6.753,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 26629,
+      "pixels": 26632,
       "pct_of_tissue": 6.177,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 23.710555859675818,
+  "parcel_low_conf_pct": 23.885450783547814,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino4_s002_montage.png"
 }
