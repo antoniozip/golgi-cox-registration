@@ -25,7 +25,7 @@ exclude_slices:
 # now MEASURED by area conservation: histology tissue pixels must equal
 # atlas brainmask pixels at the prior AP level.
 pixel_calibration:
-  method: auto            # auto | fixed
+  method: fixed           # auto | fixed
   # area | width. s001-s005 lost ~10-16 % of their ventral extent, which
   # biases area conservation (~5-8 % too large a pixel); the left-right
   # width survives it. Sections clipped on a left/right side are skipped.
@@ -35,7 +35,11 @@ pixel_calibration:
   max_p_um: 30.0
   max_working_px: 900     # cap the fine working-grid long side (px)
   coarse_long_side_px: 450  # Stage 0/1 search grid long side
-  # fixed_p_um: 6.18       # uncomment to bypass measurement
+  # pinned 2026-10 to the auto value of the posterior-AP run (b6ce201):
+  # the auto median depends on every section's AP prior, so one slide's
+  # prior change moved p 6.776 -> 6.759 and re-posed 61/68 slices.
+  # Back to auto (and re-pin) when slices or masks change.
+  fixed_p_um: 6.75870407905835
 
 # ── Histology tissue-mask source ──────────────────────────────────
 # 'v1' uses masks/ produced by pipeline.py Phase 2 (threshold>0 + closing).
