@@ -3,9 +3,5 @@
 Transform: CompositeTransform_double_2_2
 #Transform 1
 Transform: AffineTransform_double_2_2
-Parameters: 1.03 0 0 1.03 0.9877453574676981 -0.4321385938921179
-FixedParameters: 5.301414535783661 6.620980599275664
-#Transform 2
-Transform: AffineTransform_double_2_2
-Parameters: 1.06 0 0 1.06 0.12346816968346226 -0.06173408484173113
-FixedParameters: 5.301414535783661 6.620980599275664
+Parameters: 1.03 0 0 1.03 0.7235568200191912 -0.6927671681034809
+FixedParameters: 5.288122716523238 6.604380335919851
