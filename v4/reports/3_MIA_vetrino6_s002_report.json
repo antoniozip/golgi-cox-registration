@@ -18,71 +18,71 @@
       "accepted": true
     },
     "stage2": {
-      "accepted": false,
-      "reason": "NMI improvement +2.9% < 5%"
+      "accepted": true,
+      "path": "bounded_grid"
     },
     "stage3": {
       "accepted": true
     }
   },
   "stage1": {
-    "nmi": 0.011580946145709136,
+    "nmi": 0.011123759232416276,
     "rot_deg": 2.0,
-    "scale": 0.9746,
-    "tx_mm": -0.23150281815649174,
-    "ty_mm": -0.07716760605216391,
-    "score": 0.011060734992175952,
-    "px_um": 15.433521210432783,
+    "scale": 0.9765,
+    "tx_mm": -0.23092238936782697,
+    "ty_mm": -0.07697412978927566,
+    "score": 0.010646873963623397,
+    "px_um": 15.394825957855131,
     "scale_anchored": true,
-    "area_scale_candidate": 1.1075165962056062,
+    "area_scale_candidate": 1.1096078616280418,
     "hypotheses": [
       {
-        "nmi": 0.01137717237266483,
-        "score": 0.011145011088188368,
+        "nmi": 0.010626378064211545,
+        "score": 0.01040953740293729,
         "rot_deg": 0.0,
         "scale": 0.97,
-        "tx_mm": -0.6173408484173113,
-        "ty_mm": 0.07716760605216391
+        "tx_mm": -0.6927671681034809,
+        "ty_mm": 0.18473791149426158
       },
       {
-        "nmi": 0.011812014265427913,
-        "score": 0.01157097964678183,
+        "nmi": 0.011693903190665244,
+        "score": 0.011455278733167257,
         "rot_deg": 0.0,
         "scale": 0.97,
-        "tx_mm": -0.6327743696277441,
-        "ty_mm": 0.015433521210432783
+        "tx_mm": -0.6311878642720604,
+        "ty_mm": 0.015394825957855131
       },
       {
-        "nmi": 0.010463166356688692,
-        "score": 0.010463166356688692,
-        "rot_deg": 0.0,
-        "scale": 1.0,
-        "tx_mm": -0.6945084544694752,
-        "ty_mm": -0.21606929694605895
+        "nmi": 0.011574835245579347,
+        "score": 0.011002992752777146,
+        "rot_deg": 2.0,
+        "scale": 1.03,
+        "tx_mm": -0.8005309498084668,
+        "ty_mm": -0.4310551268199437
       },
       {
-        "nmi": 0.013263935753404647,
-        "score": 0.012054322639790173,
+        "nmi": 0.012961451762992689,
+        "score": 0.011779423870557141,
         "rot_deg": 2.0,
         "scale": 0.9476000000000001,
-        "tx_mm": -0.2006357757356262,
-        "ty_mm": 0.04630056363129835
+        "tx_mm": -0.2001327374521167,
+        "ty_mm": 0.046184477873565395
       },
       {
-        "nmi": 0.011675390966429814,
-        "score": 0.010105372655305495,
+        "nmi": 0.01179202736266071,
+        "score": 0.010206324670743271,
         "rot_deg": -4.0,
         "scale": 1.03,
-        "tx_mm": 1.0186123998885637,
-        "ty_mm": 0.10803464847302947
+        "tx_mm": 1.0160585132184388,
+        "ty_mm": 0.12315860766284105
       },
       {
-        "nmi": 0.01137008359194206,
-        "score": 0.010795384665763288,
+        "nmi": 0.011143265924052475,
+        "score": 0.010580031458017768,
         "rot_deg": 2.0,
         "scale": 0.97,
-        "tx_mm": -0.13890169089389504,
-        "ty_mm": -0.1852022545251934
+        "tx_mm": -0.1385534336206962,
+        "ty_mm": -0.18473791149426158
       }
     ]
   },
@@ -94,32 +94,31 @@
       "scale_y": 0.94,
       "shear_deg": 0.0,
       "det": 0.8835999999999999,
-      "tx_mm": 0.12346816968346226,
-      "ty_mm": -0.015433521210432783
+      "tx_mm": 0.12315860766284105,
+      "ty_mm": 0.030789651915710262
     },
-    "improvement_frac": 0.029071660911810567,
-    "nmi_internal": 0.016307593617308654,
-    "nmi": 0.011917623485095131,
-    "accepted": false,
-    "reject_reason": "NMI improvement +2.9% < 5%",
-    "nmi_rigid": 0.011580946145709136
+    "improvement_frac": 0.09499365664727302,
+    "nmi_internal": 0.017158731909841136,
+    "nmi": 0.012180445797567361,
+    "accepted": true,
+    "nmi_rigid": 0.011123759232416276
   },
   "stage3": {
-    "nmi": 0.011599308203291197,
-    "jac_min": 0.9482969128083015,
-    "jac_max": 0.9622413168570857,
+    "nmi": 0.012186636925160152,
+    "jac_min": 0.8417676008095819,
+    "jac_max": 0.878049219470509,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
       35,
-      53
+      52
     ],
     "accepted": false,
-    "nmi_internal": 0.025728978232074106
+    "nmi_internal": 0.020363857423218095
   },
   "pixel_um": {
-    "calibrated": 6.775692238726588,
-    "working": 15.433521210432783
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
   },
   "start": "centroid",
   "dorsal_edge_shift_um": [
@@ -133,49 +132,49 @@
   "ap_prior_mm": -1.2,
   "ap_mm": -1.2,
   "ap_nmi_at_pose": {
-    "-1.2000": 0.013263935753404647
+    "-1.2000": 0.012961451762992689
   },
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.013598962660327498,
+  "final_nmi": 0.01169013603588479,
   "n_parcels": 64,
   "parcel_top5": [
     {
       "label_id": 425,
       "name": "Primary somatosensory area, barrel field",
-      "pixels": 50727,
-      "pct_of_tissue": 10.704,
+      "pixels": 51123,
+      "pct_of_tissue": 10.788,
       "minor": false
     },
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 39662,
-      "pct_of_tissue": 8.369,
+      "pixels": 35342,
+      "pct_of_tissue": 7.458,
       "minor": false
     },
     {
       "label_id": 422,
       "name": "Secondary somatosensory area",
-      "pixels": 31834,
-      "pct_of_tissue": 6.717,
+      "pixels": 30147,
+      "pct_of_tissue": 6.361,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 31608,
-      "pct_of_tissue": 6.67,
+      "pixels": 29462,
+      "pct_of_tissue": 6.217,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 29927,
-      "pct_of_tissue": 6.315,
+      "pixels": 26702,
+      "pct_of_tissue": 5.634,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 34.647880785478854,
+  "parcel_low_conf_pct": 36.43875738021785,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino6_s002_montage.png"
 }
