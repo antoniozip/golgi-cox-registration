@@ -272,7 +272,14 @@ def calibrate_pixel_size(hd_list, t2s_data, t2s_affine, brainmask_data,
             used.append(p)
         per_slice.append(entry)
 
-    if used:
+    if pcfg.get("method") == "fixed":
+        # pinned: the pooled median depends on every section's AP prior,
+        # so changing one slide's prior moved the pixel size and with it
+        # the Stage-1 pose of nearly every slide (the per-slice estimates
+        # above stay in the diagnostics)
+        p_um = float(pcfg["fixed_p_um"])
+        method = "fixed"
+    elif used:
         p_um = float(np.median(used))
         method = "width_conservation" if estimator == "width" else \
             "area_conservation"
@@ -2506,14 +2513,23 @@ def selftest():
     sec[yy > 190 + 0.6 * b_px] = False            # ventral part lost
     cfg_w = json.loads(json.dumps(cfg))
     cfg_w["pixel_calibration"]["estimator"] = "width"
+    cfg_w["pixel_calibration"]["method"] = "auto"    # measure, not pinned
     cfg_w.setdefault("alignment", {})["scale_anchor"] = "width"
     p_w, _ = calibrate_pixel_size(
         [{"name": "t", "weight": sec.astype(np.float32)}], bmv, aff_, bmv,
         1, ax_, cfg_w)
     ok = abs(p_w - true_p) / true_p < 0.03
-    ok_all &= ok
+    # method fixed returns the pinned value, measurements kept as diagnostics
+    cfg_w["pixel_calibration"].update(method="fixed", fixed_p_um=5.5)
+    p_f, d_f = calibrate_pixel_size(
+        [{"name": "t", "weight": sec.astype(np.float32)}], bmv, aff_, bmv,
+        1, ax_, cfg_w)
+    ok_f = p_f == 5.5 and d_f["method"] == "fixed" and \
+        abs(d_f["per_slice"][0]["p_um"] - true_p) / true_p < 0.03
+    ok_all &= ok and ok_f
     print(f"[selftest] width calibration under truncation: {p_w:.2f} vs "
-          f"{true_p:.2f} um/px -> {'OK' if ok else 'FAIL'}")
+          f"{true_p:.2f} um/px -> {'OK' if ok else 'FAIL'}; pinned "
+          f"{p_f:.2f} -> {'OK' if ok_f else 'FAIL'}")
     set_pixel_scale(HISTOLOGY_PIXEL_SIZE_UM)       # undo the global side effect
 
     # -- 16. truncation-aware alignment in frame k=1 (dorsal = +col): a
