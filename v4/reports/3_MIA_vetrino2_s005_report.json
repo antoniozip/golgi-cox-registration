@@ -19,95 +19,95 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement -73.4% < 5%"
+      "reason": "NMI improvement +2.7% < 5%"
     },
     "stage3": {
       "accepted": true
     }
   },
   "stage1": {
-    "nmi": 0.050943411834586734,
-    "rot_deg": 1.0,
+    "nmi": 0.049979118496313216,
+    "rot_deg": 0.0,
     "scale": 1.0712,
-    "tx_mm": -0.29323690299822286,
-    "ty_mm": 0.10803464847302947,
-    "score": 0.04585987342121765,
+    "tx_mm": -0.354970987839954,
+    "ty_mm": 0.07716760605216391,
+    "score": 0.04499180493421217,
     "px_um": 15.433521210432783,
     "scale_anchored": true,
     "area_scale_candidate": 0.9563900418637441,
     "hypotheses": [
       {
-        "nmi": 0.04844888143453177,
-        "score": 0.04247378183918766,
-        "rot_deg": 1.0,
+        "nmi": 0.047646020530683536,
+        "score": 0.04176993609770563,
+        "rot_deg": 0.0,
         "scale": 1.08,
-        "tx_mm": -0.354970987839954,
+        "tx_mm": -0.29323690299822286,
         "ty_mm": 0.13890169089389504
       },
       {
-        "nmi": 0.04824094445415274,
-        "score": 0.042291489293324595,
-        "rot_deg": 1.0,
+        "nmi": 0.04856946009558633,
+        "score": 0.04257948978522173,
+        "rot_deg": 0.0,
         "scale": 1.08,
-        "tx_mm": -0.354970987839954,
+        "tx_mm": -0.32410394541908844,
         "ty_mm": 0.10803464847302947
       },
       {
-        "nmi": 0.04730441674556006,
-        "score": 0.041470461595608375,
-        "rot_deg": 1.0,
+        "nmi": 0.04676347944485869,
+        "score": 0.04099623696506214,
+        "rot_deg": 0.0,
         "scale": 1.08,
         "tx_mm": -0.3858380302608196,
         "ty_mm": 0.13890169089389504
       },
       {
-        "nmi": 0.04693205100722922,
-        "score": 0.041144018947894746,
-        "rot_deg": -1.0,
+        "nmi": 0.04812721019983871,
+        "score": 0.0421917816476093,
+        "rot_deg": 0.0,
         "scale": 1.08,
-        "tx_mm": -0.3858380302608196,
+        "tx_mm": -0.29323690299822286,
         "ty_mm": 0.10803464847302947
       },
       {
-        "nmi": 0.030599198403277943,
-        "score": 0.030599198403277943,
-        "rot_deg": 5.0,
+        "nmi": 0.02444813784564491,
+        "score": 0.023695947721057938,
+        "rot_deg": 2.0,
         "scale": 1.0,
-        "tx_mm": 0.04630056363129835,
-        "ty_mm": -0.29323690299822286
+        "tx_mm": 0.10803464847302947,
+        "ty_mm": -0.10803464847302947
       },
       {
-        "nmi": 0.02412217028538747,
-        "score": 0.02412217028538747,
-        "rot_deg": -14.0,
+        "nmi": 0.02619403121488224,
+        "score": 0.023116151413337786,
+        "rot_deg": 4.0,
         "scale": 1.0,
-        "tx_mm": -1.0340459210989965,
-        "ty_mm": -0.47843915752341626
+        "tx_mm": 0.015433521210432783,
+        "ty_mm": -0.3858380302608196
       }
     ]
   },
   "stage2": {
+    "path": "bounded_grid",
     "params": {
-      "rotation_deg": 3.764086598042554,
-      "scale_x": 1.213175305175136,
-      "scale_y": 1.0432097781343719,
-      "shear_deg": -3.764086598042563,
-      "det": 1.2655963409498527
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "shear_deg": 0.0,
+      "det": 1.0,
+      "tx_mm": 0.030867042420865565,
+      "ty_mm": 0.030867042420865565
     },
-    "optimizer_iterations": 300,
-    "plausible": true,
-    "improvement_frac": -0.733578043230301,
-    "path": "sitk_affine",
-    "nmi_internal": 0.04085091049279783,
-    "nmi": 0.013572443465495243,
+    "improvement_frac": 0.02707511917634966,
+    "nmi_internal": 0.057986592009522255,
+    "nmi": 0.0513323090859298,
     "accepted": false,
-    "reject_reason": "NMI improvement -73.4% < 5%",
-    "nmi_rigid": 0.050943411834586734
+    "reject_reason": "NMI improvement +2.7% < 5%",
+    "nmi_rigid": 0.049979118496313216
   },
   "stage3": {
-    "nmi": 0.05099706616129766,
-    "jac_min": 1.1429015838690686,
-    "jac_max": 1.1521077216473696,
+    "nmi": 0.050027313411065255,
+    "jac_min": 1.143414168961067,
+    "jac_max": 1.1515230572801085,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -115,7 +115,7 @@
       46
     ],
     "accepted": false,
-    "nmi_internal": 0.09955456236185455
+    "nmi_internal": 0.09877540319225607
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -133,46 +133,46 @@
   "ap_prior_mm": 3.5,
   "ap_mm": 3.5,
   "ap_nmi_at_pose": {
-    "+3.5000": 0.04844888143453177
+    "+3.5000": 0.04856946009558633
   },
   "lr_clipped": false,
   "final_stage": "elastic",
-  "final_nmi": 0.05734719065609481,
+  "final_nmi": 0.057509924483377696,
   "n_parcels": 27,
   "parcel_top5": [
     {
       "label_id": 408,
       "name": "Primary motor area",
-      "pixels": 51647,
-      "pct_of_tissue": 13.937,
+      "pixels": 52003,
+      "pct_of_tissue": 14.033,
       "minor": false
     },
     {
       "label_id": 407,
       "name": "Frontal association area 3",
-      "pixels": 47188,
-      "pct_of_tissue": 12.734,
+      "pixels": 47044,
+      "pct_of_tissue": 12.695,
       "minor": false
     },
     {
       "label_id": 406,
       "name": "Secondary motor area",
-      "pixels": 36283,
-      "pct_of_tissue": 9.791,
+      "pixels": 36880,
+      "pct_of_tissue": 9.952,
       "minor": false
     },
     {
       "label_id": 405,
       "name": "Prelimbic area",
-      "pixels": 32298,
-      "pct_of_tissue": 8.716,
+      "pixels": 32282,
+      "pct_of_tissue": 8.711,
       "minor": false
     },
     {
       "label_id": 410,
       "name": "Agranular insular cortex dorsal area",
-      "pixels": 22517,
-      "pct_of_tissue": 6.076,
+      "pixels": 22209,
+      "pct_of_tissue": 5.993,
       "minor": false
     }
   ],

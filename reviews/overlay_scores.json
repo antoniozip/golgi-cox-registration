@@ -1,0 +1,694 @@
+{
+ "reviews": [
+  {
+   "slice": "3_MIA_vetrino1_s000",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T10:28:43",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.031016196701497547,
+   "tissue_dice": 0.605
+  },
+  {
+   "slice": "3_MIA_vetrino1_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T10:28:56",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.0669441707388559,
+   "tissue_dice": 0.921
+  },
+  {
+   "slice": "3_MIA_vetrino1_s002",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T10:29:07",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.04774299883749028,
+   "tissue_dice": 0.916
+  },
+  {
+   "slice": "3_MIA_vetrino1_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T10:29:10",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.06020938489657113,
+   "tissue_dice": 0.948
+  },
+  {
+   "slice": "3_MIA_vetrino1_s004",
+   "score": 1,
+   "note": "",
+   "time": "2026-10-06T10:29:15",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.020737462740831023,
+   "tissue_dice": 0.727
+  },
+  {
+   "slice": "3_MIA_vetrino1_s005",
+   "score": 1,
+   "note": "",
+   "time": "2026-10-06T10:29:19",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.023009447852500847,
+   "tissue_dice": 0.66
+  },
+  {
+   "slice": "3_MIA_vetrino1_s006",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T10:29:24",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.06140315392430307,
+   "tissue_dice": 0.966
+  },
+  {
+   "slice": "3_MIA_vetrino1_s007",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T10:29:26",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.05337546908038162,
+   "tissue_dice": 0.951
+  },
+  {
+   "slice": "3_MIA_vetrino2_s000",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T10:29:32",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.057849862168486546,
+   "tissue_dice": 0.969
+  },
+  {
+   "slice": "3_MIA_vetrino2_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T10:29:35",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.07761312321996594,
+   "tissue_dice": 0.972
+  },
+  {
+   "slice": "3_MIA_vetrino2_s002",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T10:29:36",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.07322522036968605,
+   "tissue_dice": 0.978
+  },
+  {
+   "slice": "3_MIA_vetrino2_s003",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T10:30:18",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.06402678237484777,
+   "tissue_dice": 0.957
+  },
+  {
+   "slice": "3_MIA_vetrino2_s004",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T10:30:18",
+   "outputs_commit": "88c9093",
+   "final_stage": "affine",
+   "final_nmi": 0.05032895719226098,
+   "tissue_dice": 0.968
+  },
+  {
+   "slice": "3_MIA_vetrino2_s005",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:20:36",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.05734719065609481,
+   "tissue_dice": 0.969
+  },
+  {
+   "slice": "3_MIA_vetrino2_s006",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:20:39",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.04652852831111328,
+   "tissue_dice": 0.973
+  },
+  {
+   "slice": "3_MIA_vetrino3_s000",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:20:41",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.04532154869581185,
+   "tissue_dice": 0.973
+  },
+  {
+   "slice": "3_MIA_vetrino3_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:20:45",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.05672134440982226,
+   "tissue_dice": 0.949
+  },
+  {
+   "slice": "3_MIA_vetrino3_s002",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:20:50",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.052802537786499425,
+   "tissue_dice": 0.942
+  },
+  {
+   "slice": "3_MIA_vetrino3_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:20:56",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.045710210379916114,
+   "tissue_dice": 0.946
+  },
+  {
+   "slice": "3_MIA_vetrino3_s004",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:20:59",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.03188765262991517,
+   "tissue_dice": 0.942
+  },
+  {
+   "slice": "3_MIA_vetrino3_s005",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:21:03",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.044181401713302135,
+   "tissue_dice": 0.946
+  },
+  {
+   "slice": "3_MIA_vetrino4_s000",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:21:07",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.032434602095683135,
+   "tissue_dice": 0.928
+  },
+  {
+   "slice": "3_MIA_vetrino4_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:21:35",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.03725478266571056,
+   "tissue_dice": 0.912
+  },
+  {
+   "slice": "3_MIA_vetrino4_s002",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:21:37",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.03395934831888914,
+   "tissue_dice": 0.939
+  },
+  {
+   "slice": "3_MIA_vetrino4_s003",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:22:07",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.023266077552838646,
+   "tissue_dice": 0.861
+  },
+  {
+   "slice": "3_MIA_vetrino4_s004",
+   "score": 3,
+   "note": "",
+   "time": "2026-10-06T13:22:13",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.022726495287220663,
+   "tissue_dice": 0.881
+  },
+  {
+   "slice": "3_MIA_vetrino4_s005",
+   "score": 3,
+   "note": "",
+   "time": "2026-10-06T13:22:18",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.027232657069683266,
+   "tissue_dice": 0.865
+  },
+  {
+   "slice": "3_MIA_vetrino5_s000",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:22:21",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.01836987968725938,
+   "tissue_dice": 0.896
+  },
+  {
+   "slice": "3_MIA_vetrino5_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:22:22",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.0259176727631962,
+   "tissue_dice": 0.937
+  },
+  {
+   "slice": "3_MIA_vetrino5_s002",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:22:25",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.02035660858835199,
+   "tissue_dice": 0.929
+  },
+  {
+   "slice": "3_MIA_vetrino5_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:22:26",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.0208659788327722,
+   "tissue_dice": 0.93
+  },
+  {
+   "slice": "3_MIA_vetrino5_s004",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:22:28",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.02131863607186251,
+   "tissue_dice": 0.927
+  },
+  {
+   "slice": "3_MIA_vetrino5_s005",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:22:32",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.020889855199492175,
+   "tissue_dice": 0.918
+  },
+  {
+   "slice": "3_MIA_vetrino6_s000",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:22:48",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.013442689151977005,
+   "tissue_dice": 0.897
+  },
+  {
+   "slice": "3_MIA_vetrino6_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:22:51",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.012628119134577032,
+   "tissue_dice": 0.927
+  },
+  {
+   "slice": "3_MIA_vetrino6_s002",
+   "score": 3,
+   "note": "",
+   "time": "2026-10-06T13:22:55",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.013912264461380544,
+   "tissue_dice": 0.881
+  },
+  {
+   "slice": "3_MIA_vetrino6_s003",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:23:04",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.011922452973187002,
+   "tissue_dice": 0.872
+  },
+  {
+   "slice": "3_MIA_vetrino6_s004",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:23:10",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.014669660900213193,
+   "tissue_dice": 0.857
+  },
+  {
+   "slice": "3_MIA_vetrino6_s005",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:23:27",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.01432653850770746,
+   "tissue_dice": 0.839
+  },
+  {
+   "slice": "3_MIA_vetrino7_s000",
+   "score": 3,
+   "note": "",
+   "time": "2026-10-06T13:23:37",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.013659525046291447,
+   "tissue_dice": 0.917
+  },
+  {
+   "slice": "3_MIA_vetrino7_s001",
+   "score": 3,
+   "note": "",
+   "time": "2026-10-06T13:23:55",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.01337055946407956,
+   "tissue_dice": 0.859
+  },
+  {
+   "slice": "3_MIA_vetrino7_s002",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:23:57",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.011199570688477033,
+   "tissue_dice": 0.854
+  },
+  {
+   "slice": "3_MIA_vetrino7_s003",
+   "score": 3,
+   "note": "",
+   "time": "2026-10-06T13:24:18",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.01389170578676102,
+   "tissue_dice": 0.883
+  },
+  {
+   "slice": "3_MIA_vetrino7_s004",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:24:28",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.012504275815511187,
+   "tissue_dice": 0.928
+  },
+  {
+   "slice": "3_MIA_vetrino7_s005",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:24:48",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.010684563967095637,
+   "tissue_dice": 0.806
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s000",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:24:58",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.043758017538521383,
+   "tissue_dice": 0.907
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s001",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:24:59",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.06122894752118611,
+   "tissue_dice": 0.904
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s002",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:25:01",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.0500230000167101,
+   "tissue_dice": 0.903
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s003",
+   "score": 3,
+   "note": "",
+   "time": "2026-10-06T13:25:03",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.025789128594317375,
+   "tissue_dice": 0.791
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s004",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:25:47",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.06495363989076244,
+   "tissue_dice": 0.92
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s005",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:25:55",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.05414813969259698,
+   "tissue_dice": 0.895
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s006",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:26:03",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.050211304241961234,
+   "tissue_dice": 0.917
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s007",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:26:15",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.043602522828576365,
+   "tissue_dice": 0.939
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino4_s000",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:26:36",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.020960997671619696,
+   "tissue_dice": 0.896
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino4_s001",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:26:50",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.016858281857260245,
+   "tissue_dice": 0.834
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino4_s002",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:26:54",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.02363744223194995,
+   "tissue_dice": 0.921
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino5_s000",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:26:57",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.024341548594380084,
+   "tissue_dice": 0.881
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino5_s001",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-06T13:27:00",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.020816741004451814,
+   "tissue_dice": 0.884
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino5_s002",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:27:01",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.018238933119247427,
+   "tissue_dice": 0.888
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino5_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:27:04",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.024134523485702886,
+   "tissue_dice": 0.896
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino5_s004",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:27:05",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.023306875981394793,
+   "tissue_dice": 0.898
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino5_s005",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-06T13:27:06",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.02323168590798971,
+   "tissue_dice": 0.899
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s000",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:27:10",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.01611804856774516,
+   "tissue_dice": 0.853
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s001",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:27:16",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.013356651551002014,
+   "tissue_dice": 0.861
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s002",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:27:18",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.021005940496885016,
+   "tissue_dice": 0.814
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s003",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:27:28",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.01625467718526943,
+   "tissue_dice": 0.874
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s004",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:27:45",
+   "outputs_commit": "88c9093",
+   "final_stage": "elastic",
+   "final_nmi": 0.022179266513319168,
+   "tissue_dice": 0.869
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s005",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:27:54",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.015602370529845436,
+   "tissue_dice": 0.89
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s005",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-06T13:27:56",
+   "outputs_commit": "88c9093",
+   "final_stage": "rigid",
+   "final_nmi": 0.015602370529845436,
+   "tissue_dice": 0.89
+  }
+ ]
+}

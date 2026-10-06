@@ -127,6 +127,10 @@ rigid_search:
   # registrations. sigma 0.15: 1.05 -> x0.95, 1.15 -> x0.65, 1.23 -> x0.39.
   hypotheses: 6
   scale_prior_sigma: 0.15
+  # ... times exp(-rot^2 / (2 sigma^2)): the user's overlay scores (2026-10-06)
+  # gave 5 only to |rot| <= 5 deg, 4 up to 9 deg; the 15 poses at 8-22 deg
+  # averaged 2.4/5. sigma 8: 5 deg -> x0.82, 8 -> x0.61, 14 -> x0.22, 22 -> x0.02
+  rotation_prior_sigma_deg: 8.0
   # Fine pass (Stage 1 final search, around coarse best +/- 1 step)
   rotations_deg: [-16, -8, -4, -2, 0, 2, 4, 8, 16]
   scales: [0.8, 0.85, 0.9, 1.0, 1.1, 1.2, 1.25]

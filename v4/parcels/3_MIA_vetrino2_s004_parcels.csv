@@ -1,26 +1,26 @@
 label_id,name,pixels,pct_of_tissue,minor
-408,Primary motor area,51022,14.149,False
-407,Frontal association area 3,39151,10.857,False
-406,Secondary motor area,38249,10.607,False
-405,Prelimbic area,32708,9.07,False
-410,Agranular insular cortex dorsal area,27880,7.731,False
-401,Lateral orbital area,18996,5.268,False
-82,"Basal forebrain region, unspecified",18430,5.111,False
-411,Cingulate area 1,15481,4.293,False
-66,"Olfactory bulb, unspecified",13861,3.844,False
-67,corpus callosum and associated subcortical white matter,11230,3.114,False
-409,"Agranular insular cortex, ventral area",10849,3.009,False
-181,"Piriform cortex, layer 1",10781,2.99,False
-402,Ventral orbital area,10362,2.873,False
-413,Infralimbic area,8600,2.385,False
-412,Claustrum,7858,2.179,False
-400,Ventrolateral orbital area,7579,2.102,False
-500,Endopiriform nucleus,7455,2.067,False
-183,"Piriform cortex, layer 3",7315,2.029,False
-182,"Piriform cortex, layer 2",5981,1.659,False
-180,lateral olfactory tract,3690,1.023,False
-73,"anterior commissure, intrabulbar part",2810,0.779,False
-192,"Nucleus accumbens, shell",1726,0.479,True
-193,Ventral pallidum,1131,0.314,True
-33,"Ventricular system, unspecified",201,0.056,True
-414,Dysgranular insular cortex,1,0.0,True
+408,Primary motor area,50536,14.014,False
+407,Frontal association area 3,39382,10.921,False
+406,Secondary motor area,37088,10.285,False
+405,Prelimbic area,32030,8.882,False
+410,Agranular insular cortex dorsal area,27650,7.668,False
+82,"Basal forebrain region, unspecified",20286,5.626,False
+401,Lateral orbital area,18602,5.159,False
+411,Cingulate area 1,15019,4.165,False
+66,"Olfactory bulb, unspecified",13760,3.816,False
+67,corpus callosum and associated subcortical white matter,10983,3.046,False
+409,"Agranular insular cortex, ventral area",10780,2.989,False
+181,"Piriform cortex, layer 1",10633,2.949,False
+402,Ventral orbital area,10105,2.802,False
+413,Infralimbic area,8401,2.33,False
+412,Claustrum,7591,2.105,False
+400,Ventrolateral orbital area,7344,2.037,False
+500,Endopiriform nucleus,7327,2.032,False
+183,"Piriform cortex, layer 3",7144,1.981,False
+182,"Piriform cortex, layer 2",5831,1.617,False
+180,lateral olfactory tract,4130,1.145,False
+73,"anterior commissure, intrabulbar part",2720,0.754,False
+192,"Nucleus accumbens, shell",1675,0.464,True
+193,Ventral pallidum,1072,0.297,True
+33,"Ventricular system, unspecified",193,0.054,True
+414,Dysgranular insular cortex,16,0.004,True

@@ -19,33 +19,34 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement -24.6% < 5%"
+      "reason": "NMI improvement +0.8% < 5%"
     },
     "stage3": {
-      "accepted": true
+      "accepted": false,
+      "reason": "NMI 0.0193 below current 0.0193"
     }
   },
   "stage1": {
-    "nmi": 0.019452157222949757,
-    "rot_deg": -2.0,
-    "scale": 1.0,
-    "tx_mm": -0.6636414120486096,
-    "ty_mm": -0.24693633936692452,
-    "score": 0.019452157222949757,
+    "nmi": 0.019267261971958615,
+    "rot_deg": 0.0,
+    "scale": 1.03,
+    "tx_mm": -0.8642771877842358,
+    "ty_mm": -0.354970987839954,
+    "score": 0.01889677594762161,
     "coarse": {
-      "nmi": 0.026477745585288613,
+      "nmi": 0.021160204815544953,
       "rot_deg": 0.0,
       "scale": 1.0
     },
     "px_um": 15.433521210432783,
     "hypotheses": [
       {
-        "nmi": 0.019452157222949757,
-        "score": 0.019452157222949757,
-        "rot_deg": -2.0,
-        "scale": 1.0,
-        "tx_mm": -0.6636414120486096,
-        "ty_mm": -0.24693633936692452
+        "nmi": 0.019259426104828118,
+        "score": 0.018889090754689898,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": -0.9414447938363998,
+        "ty_mm": -0.3395374666295212
       },
       {
         "nmi": 0.019267261971958615,
@@ -56,36 +57,36 @@
         "ty_mm": -0.354970987839954
       },
       {
-        "nmi": 0.018636952634056268,
-        "score": 0.018636952634056268,
-        "rot_deg": -3.0,
+        "nmi": 0.0191887430584811,
+        "score": 0.018598367500107134,
+        "rot_deg": -2.0,
         "scale": 1.0,
         "tx_mm": -0.6636414120486096,
-        "ty_mm": -0.24693633936692452
+        "ty_mm": -0.21606929694605895
       },
       {
-        "nmi": 0.019158115568879856,
-        "score": 0.019158115568879856,
-        "rot_deg": -1.0,
+        "nmi": 0.0191887430584811,
+        "score": 0.018598367500107134,
+        "rot_deg": -2.0,
         "scale": 1.0,
         "tx_mm": -0.6636414120486096,
-        "ty_mm": -0.23150281815649174
+        "ty_mm": -0.21606929694605895
       },
       {
-        "nmi": 0.017242812103717333,
-        "score": 0.017242812103717333,
-        "rot_deg": -6.0,
+        "nmi": 0.01693416528108388,
+        "score": 0.016139656915978497,
+        "rot_deg": 0.0,
+        "scale": 1.0476,
+        "tx_mm": -0.3858380302608196,
+        "ty_mm": 0.27780338178779007
+      },
+      {
+        "nmi": 0.01670475158167066,
+        "score": 0.01670475158167066,
+        "rot_deg": 0.0,
         "scale": 1.0,
-        "tx_mm": -0.46300563631298347,
-        "ty_mm": -0.10803464847302947
-      },
-      {
-        "nmi": 0.013896640058965811,
-        "score": 0.013613066803650804,
-        "rot_deg": 12.0,
-        "scale": 0.97,
-        "tx_mm": -0.46300563631298347,
-        "ty_mm": 0.9105777514155342
+        "tx_mm": -0.07716760605216391,
+        "ty_mm": -0.13890169089389504
       }
     ],
     "area_scale_candidate": 1.110658758835453
@@ -94,24 +95,24 @@
     "path": "bounded_grid",
     "params": {
       "rotation_deg": 0.0,
-      "scale_x": 0.94,
-      "scale_y": 0.94,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
       "shear_deg": 0.0,
-      "det": 0.8835999999999999,
-      "tx_mm": 0.12346816968346226,
-      "ty_mm": 0.030867042420865565
+      "det": 1.0,
+      "tx_mm": -0.015433521210432783,
+      "ty_mm": -0.015433521210432783
     },
-    "improvement_frac": -0.24598894690773385,
-    "nmi_internal": 0.018777347868051665,
-    "nmi": 0.014667141552592678,
+    "improvement_frac": 0.007812719322366692,
+    "nmi_internal": 0.02114961635222488,
+    "nmi": 0.019417791681856037,
     "accepted": false,
-    "reject_reason": "NMI improvement -24.6% < 5%",
-    "nmi_rigid": 0.019452157222949757
+    "reject_reason": "NMI improvement +0.8% < 5%",
+    "nmi_rigid": 0.019267261971958615
   },
   "stage3": {
-    "nmi": 0.019458337876043817,
-    "jac_min": 0.9976321584161567,
-    "jac_max": 1.001449482382432,
+    "nmi": 0.01925407380572594,
+    "jac_min": 1.045122977667269,
+    "jac_max": 1.0626613612016977,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -119,7 +120,7 @@
       53
     ],
     "accepted": false,
-    "nmi_internal": 0.028804631849399426
+    "nmi_internal": 0.03217852329114722
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,49 +138,49 @@
   "ap_prior_mm": 0.3,
   "ap_mm": 0.3,
   "ap_nmi_at_pose": {
-    "+0.3000": 0.019452157222949757
+    "+0.3000": 0.019267261971958615
   },
   "lr_clipped": false,
-  "final_stage": "elastic",
-  "final_nmi": 0.018238933119247427,
-  "n_parcels": 34,
+  "final_stage": "rigid",
+  "final_nmi": 0.020614666953686214,
+  "n_parcels": 33,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 117964,
-      "pct_of_tissue": 27.902,
+      "pixels": 123836,
+      "pct_of_tissue": 29.291,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 42026,
-      "pct_of_tissue": 9.94,
+      "pixels": 42259,
+      "pct_of_tissue": 9.996,
       "minor": false
     },
     {
       "label_id": 417,
       "name": "Primary somatosensory area, forelimb representation",
-      "pixels": 31566,
-      "pct_of_tissue": 7.466,
+      "pixels": 33577,
+      "pct_of_tissue": 7.942,
       "minor": false
     },
     {
       "label_id": 40,
       "name": "Septal region",
-      "pixels": 27479,
-      "pct_of_tissue": 6.5,
+      "pixels": 29097,
+      "pct_of_tissue": 6.882,
       "minor": false
     },
     {
       "label_id": 67,
       "name": "corpus callosum and associated subcortical white matter",
-      "pixels": 26111,
-      "pct_of_tissue": 6.176,
+      "pixels": 27623,
+      "pct_of_tissue": 6.534,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 25.632128445661788,
+  "parcel_low_conf_pct": 24.4092644366547,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/5_MIA_Sham_Vetrino5_s002_montage.png"
 }

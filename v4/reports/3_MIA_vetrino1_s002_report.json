@@ -19,20 +19,19 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement -33.7% < 5%"
+      "reason": "NMI improvement -48.5% < 5%"
     },
     "stage3": {
-      "accepted": false,
-      "reason": "NMI 0.0411 below current 0.0412"
+      "accepted": true
     }
   },
   "stage1": {
-    "nmi": 0.041192020651141296,
-    "rot_deg": -2.0,
+    "nmi": 0.04057742620080402,
+    "rot_deg": 0.0,
     "scale": 1.03,
-    "tx_mm": -0.8797107089946686,
+    "tx_mm": -0.9723118362572654,
     "ty_mm": 0.4012715514712524,
-    "score": 0.04039994817153003,
+    "score": 0.03979717162530474,
     "coarse": {
       "nmi": 0.042052616656315434,
       "rot_deg": 0.0,
@@ -41,78 +40,78 @@
     "px_um": 15.433521210432783,
     "hypotheses": [
       {
-        "nmi": 0.041192020651141296,
-        "score": 0.04039994817153003,
-        "rot_deg": -2.0,
+        "nmi": 0.04057742620080402,
+        "score": 0.03979717162530474,
+        "rot_deg": 0.0,
         "scale": 1.03,
-        "tx_mm": -0.8797107089946686,
+        "tx_mm": -0.9723118362572654,
         "ty_mm": 0.4012715514712524
       },
       {
-        "nmi": 0.03165289604421585,
-        "score": 0.03165289604421585,
-        "rot_deg": 3.0,
+        "nmi": 0.035988338506463075,
+        "score": 0.03529632650833076,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": -0.8797107089946686,
+        "ty_mm": 0.29323690299822286
+      },
+      {
+        "nmi": 0.02682513139211303,
+        "score": 0.02546925972406502,
+        "rot_deg": -2.0,
+        "scale": 0.97,
+        "tx_mm": 0.15433521210432782,
+        "ty_mm": -0.9568783150468325
+      },
+      {
+        "nmi": 0.0325312732241887,
+        "score": 0.0325312732241887,
+        "rot_deg": 0.0,
         "scale": 1.0,
         "tx_mm": -0.6790749332590424,
-        "ty_mm": 0.30867042420865565
+        "ty_mm": 0.3395374666295212
       },
       {
-        "nmi": 0.027918517292934323,
-        "score": 0.027918517292934323,
-        "rot_deg": -5.0,
+        "nmi": 0.02578159853045805,
+        "score": 0.024988382133646413,
+        "rot_deg": -2.0,
         "scale": 1.0,
-        "tx_mm": 0.10803464847302947,
-        "ty_mm": -0.8642771877842358
+        "tx_mm": 0.27780338178779007,
+        "ty_mm": -0.9568783150468325
       },
       {
-        "nmi": 0.02351947765005017,
-        "score": 0.02306722668768033,
-        "rot_deg": 16.0,
-        "scale": 1.03,
-        "tx_mm": -0.10803464847302947,
-        "ty_mm": 0.6327743696277441
-      },
-      {
-        "nmi": 0.037511056186439115,
-        "score": 0.03678976417850245,
-        "rot_deg": -6.0,
-        "scale": 1.03,
-        "tx_mm": -1.0494794423094291,
-        "ty_mm": 0.46300563631298347
-      },
-      {
-        "nmi": 0.0236586552198261,
-        "score": 0.02172904367787934,
-        "rot_deg": 16.0,
-        "scale": 0.94,
-        "tx_mm": 0.8951442302051014,
-        "ty_mm": 0.2623698605773573
+        "nmi": 0.02819388266573065,
+        "score": 0.024373294982099242,
+        "rot_deg": -4.0,
+        "scale": 0.97,
+        "tx_mm": 0.04630056363129835,
+        "ty_mm": -0.8179766241529375
       }
     ],
     "area_scale_candidate": 1.0044289934306374
   },
   "stage2": {
     "params": {
-      "rotation_deg": 5.677562214537807,
-      "scale_x": 1.241194671688957,
-      "scale_y": 0.9479220733245682,
-      "shear_deg": -5.677562214537805,
-      "det": 1.1765558265868028
+      "rotation_deg": 6.380190336003497,
+      "scale_x": 1.2984819381761203,
+      "scale_y": 0.9450095339859274,
+      "shear_deg": -6.380190336003498,
+      "det": 1.2270778112849592
     },
     "optimizer_iterations": 300,
     "plausible": true,
-    "improvement_frac": -0.3369500057328617,
+    "improvement_frac": -0.48488091362640984,
     "path": "sitk_affine",
-    "nmi_internal": 0.04411948110947281,
-    "nmi": 0.02731236905659108,
+    "nmi_internal": 0.04357414487370954,
+    "nmi": 0.020902206711949946,
     "accepted": false,
-    "reject_reason": "NMI improvement -33.7% < 5%",
-    "nmi_rigid": 0.041192020651141296
+    "reject_reason": "NMI improvement -48.5% < 5%",
+    "nmi_rigid": 0.04057742620080402
   },
   "stage3": {
-    "nmi": 0.04111969915985434,
-    "jac_min": 1.0550306827930693,
-    "jac_max": 1.0688697693203741,
+    "nmi": 0.04068757231367673,
+    "jac_min": 1.056473490086828,
+    "jac_max": 1.0663892927027157,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -120,7 +119,7 @@
       44
     ],
     "accepted": false,
-    "nmi_internal": 0.07899982153762597
+    "nmi_internal": 0.08325568370540745
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -138,49 +137,49 @@
   "ap_prior_mm": 4.7,
   "ap_mm": 4.7,
   "ap_nmi_at_pose": {
-    "+4.7000": 0.041192020651141296
+    "+4.7000": 0.04057742620080402
   },
   "lr_clipped": false,
-  "final_stage": "rigid",
-  "final_nmi": 0.04774299883749028,
+  "final_stage": "elastic",
+  "final_nmi": 0.04791064811389477,
   "n_parcels": 16,
   "parcel_top5": [
     {
       "label_id": 406,
       "name": "Secondary motor area",
-      "pixels": 80358,
-      "pct_of_tissue": 32.573,
+      "pixels": 83394,
+      "pct_of_tissue": 33.803,
       "minor": false
     },
     {
       "label_id": 66,
       "name": "Olfactory bulb, unspecified",
-      "pixels": 32483,
-      "pct_of_tissue": 13.167,
+      "pixels": 30866,
+      "pct_of_tissue": 12.511,
       "minor": false
     },
     {
       "label_id": 404,
       "name": "Dorsolateral orbital area",
-      "pixels": 26595,
-      "pct_of_tissue": 10.78,
+      "pixels": 26527,
+      "pct_of_tissue": 10.753,
       "minor": false
     },
     {
       "label_id": 405,
       "name": "Prelimbic area",
-      "pixels": 20797,
-      "pct_of_tissue": 8.43,
+      "pixels": 20890,
+      "pct_of_tissue": 8.468,
       "minor": false
     },
     {
       "label_id": 401,
       "name": "Lateral orbital area",
-      "pixels": 19707,
-      "pct_of_tissue": 7.988,
+      "pixels": 19747,
+      "pct_of_tissue": 8.004,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 24.019570090351557,
+  "parcel_low_conf_pct": 24.086452130699666,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino1_s002_montage.png"
 }
