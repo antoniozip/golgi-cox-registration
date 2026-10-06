@@ -982,6 +982,25 @@ def scale_prior(scale, sigma):
     return float(np.exp(-np.log(scale) ** 2 / (2.0 * sigma ** 2)))
 
 
+def stage1_prior(cfg):
+    """(scale sigma, rotation sigma deg) of the Stage-1 pose prior."""
+    rs = cfg["rigid_search"]
+    return rs["scale_prior_sigma"], rs["rotation_prior_sigma_deg"]
+
+
+def pose_prior(scale, rot_deg, prior):
+    """Stage-1 pose prior: scale_prior times a Gaussian in the in-plane
+    rotation (prior = stage1_prior(cfg); None = flat). The user's overlay
+    scores: every 5 had |rot| <= 5 deg, the 4s <= 9; the 15 poses at 8-22
+    deg averaged 2.4/5 - NMI drifts to large rotations as it does to
+    magnified scales."""
+    if not prior:
+        return 1.0
+    s_sig, r_sig = prior
+    return scale_prior(scale, s_sig) * float(
+        np.exp(-rot_deg ** 2 / (2.0 * r_sig ** 2)))
+
+
 def distinct_poses(poses, k, rot_step, scale_step, t_step_mm):
     """Up to k poses, best score first, from distinct basins: a pose within
     one grid step of an already kept pose in every parameter is the same
@@ -1002,7 +1021,7 @@ def distinct_poses(poses, k, rot_step, scale_step, t_step_mm):
 
 def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
                       rotations, scales, t_range_mm, t_step_mm,
-                      px_um=None, n_threads=None, scale_sigma=None, top=None,
+                      px_um=None, n_threads=None, prior=None, top=None,
                       t_center_mm=(0.0, 0.0)):
     """Grid search (rot, scale, tx, ty) scored by weighted NMI; the
     translations span +/- t_range_mm around t_center_mm.
@@ -1012,8 +1031,8 @@ def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
     maximum), so the result is identical to the sequential search for any
     thread count.
 
-    scale_sigma: rank by NMI * scale_prior(scale) ("score"; "nmi" stays
-    the raw NMI) instead of NMI. top: return the `top` best poses from
+    prior: rank by NMI * pose_prior(scale, rot, prior) ("score"; "nmi"
+    stays the raw NMI) instead of NMI. top: return the `top` best poses from
     distinct basins (distinct_poses, best first) instead of the best one.
     """
     px = px_um / 1000.0 if px_um is not None else WORKING_PIXEL_SIZE_MM
@@ -1040,8 +1059,7 @@ def rigid_grid_search(hgrad, hmask, fixed_grad, fixed_mask,
 
     poses = [{"nmi": float(nmi), "rot_deg": float(rot), "scale": float(scale),
               "tx_mm": float(tx * px), "ty_mm": float(ty * px),
-              "score": float(nmi) * (scale_prior(scale, scale_sigma)
-                                     if scale_sigma else 1.0)}
+              "score": float(nmi) * pose_prior(scale, rot, prior)}
              for (rot, scale, tx, ty), nmi in zip(cands, scores)
              if nmi is not None]
     if top:
@@ -1063,12 +1081,12 @@ def stage1_rigid(hgrad, hmask, fixed_grad, fixed_mask, cfg, px_um):
     competing basins scoring within ~0.005 NMI. Returns the refined
     hypotheses, best first ([] if no valid placement)."""
     rs = cfg["rigid_search"]
-    sig = rs["scale_prior_sigma"]
+    pri = stage1_prior(cfg)
     basins = rigid_grid_search(
         hgrad, hmask, fixed_grad, fixed_mask,
         rs["coarse_rotations_deg"], rs["coarse_scales"],
         rs["coarse_translation_range_mm"], rs["coarse_translation_step_mm"],
-        px_um=px_um, scale_sigma=sig, top=10 ** 6)
+        px_um=px_um, prior=pri, top=10 ** 6)
     hyps = basins[:rs["hypotheses"]]
     if not any(h["scale"] == 1.0 for h in hyps):
         hyps += [b for b in basins if b["scale"] == 1.0][:1]
@@ -1082,7 +1100,7 @@ def stage1_rigid(hgrad, hmask, fixed_grad, fixed_mask, cfg, px_um):
             sorted({max(0.7, min(1.4, s))
                     for s in (sc0 * 0.92, sc0, sc0 * 1.08)}),
             t_range_mm=0.2, t_step_mm=rs["translation_step_mm"],
-            px_um=px_um, scale_sigma=sig,
+            px_um=px_um, prior=pri,
             t_center_mm=(h["tx_mm"], h["ty_mm"]))
         best = dict(fine if fine["score"] > h["score"] else h)
         best["coarse"] = {k: h[k] for k in ("nmi", "rot_deg", "scale")}
@@ -1853,7 +1871,7 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
                               center_R, center_S, hf, cfg)
     fixed_grad, fixed_mask = ff["grad"], ff["mask"]
     rs = cfg["rigid_search"]
-    sig = rs["scale_prior_sigma"]
+    pri = stage1_prior(cfg)
 
     def _score_pose(pose, fgrad=None, fmask=None):
         fgrad = fixed_grad if fgrad is None else fgrad
@@ -1878,11 +1896,12 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
             sorted({max(0.7, min(1.4, s)) for s in
                     (h["scale"] * 0.94, h["scale"] * 0.97, h["scale"],
                      h["scale"] * 1.03, h["scale"] * 1.06)}),
-            t_range_mm=0.2, t_step_mm=0.1, px_um=px_um, scale_sigma=sig,
+            t_range_mm=0.2, t_step_mm=0.1, px_um=px_um, prior=pri,
             t_center_mm=(h["tx_mm"], h["ty_mm"]))
         on_fine = {k: h[k] for k in ("rot_deg", "scale", "tx_mm", "ty_mm")}
         on_fine["nmi"] = float(_score_pose(h))
-        on_fine["score"] = on_fine["nmi"] * scale_prior(h["scale"], sig)
+        on_fine["score"] = on_fine["nmi"] * pose_prior(h["scale"],
+                                                       h["rot_deg"], pri)
         c = dict(ref_fine if ref_fine["score"] >= on_fine["score"]
                  else on_fine)
         c["coarse"] = h["coarse"]
@@ -1913,13 +1932,14 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
         ap_vox = ap_mm_to_voxel(ap_mm, t2s_affine, ap_axis,
                                 t2s_data.shape[ap_axis])
         here = dict(s1, nmi=float(ap_nmi[j]),
-                    score=float(ap_nmi[j]) * scale_prior(s1["scale"], sig))
+                    score=float(ap_nmi[j]) * pose_prior(
+                        s1["scale"], s1["rot_deg"], pri))
         loc = rigid_grid_search(
             hf["hgrad"], hf["mask"], fixed_grad, fixed_mask,
             [s1["rot_deg"] - 2.0, s1["rot_deg"], s1["rot_deg"] + 2.0],
             sorted({max(0.7, min(1.4, s1["scale"] * f))
                     for f in (0.97, 1.0, 1.03)}),
-            t_range_mm=0.1, t_step_mm=0.1, px_um=px_um, scale_sigma=sig,
+            t_range_mm=0.1, t_step_mm=0.1, px_um=px_um, prior=pri,
             t_center_mm=(s1["tx_mm"], s1["ty_mm"]))
         if loc["score"] > here["score"]:
             here.update({k: loc[k] for k in ("nmi", "score", "rot_deg",
@@ -1956,7 +1976,7 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
             hf["hgrad"], hf["mask"], fixed_grad, fixed_mask,
             sorted({s1["rot_deg"] - 4.0, s1["rot_deg"], s1["rot_deg"] + 4.0}),
             anchor_scales,
-            t_range_mm=0.5, t_step_mm=0.1, px_um=px_um, scale_sigma=sig,
+            t_range_mm=0.5, t_step_mm=0.1, px_um=px_um, prior=pri,
             t_center_mm=(s1["tx_mm"], s1["ty_mm"]))
         print(f"    stage1 scale anchor: NMI pose scale {s1['scale']:.3f} "
               f"outside geometric band [{band_lo:.3f}, {band_hi:.3f}] "
@@ -2430,6 +2450,9 @@ def selftest():
     pr = [scale_prior(s, 0.15) for s in (1.0, 1.05, 1.15, 1.23)]
     ok_pr = (pr[0] == 1.0 and abs(pr[1] - 0.95) < 0.01 and
              abs(pr[2] - 0.65) < 0.01 and abs(pr[3] - 0.39) < 0.01)
+    ok_pr &= (pose_prior(1.0, 0.0, None) == 1.0 and
+              abs(pose_prior(1.0, 8.0, (0.15, 8.0)) - 0.61) < 0.01 and
+              abs(pose_prior(1.15, -14.0, (0.15, 8.0)) - 0.65 * 0.22) < 0.01)
     pose = lambda s, r, t, sc: {"score": s, "rot_deg": r, "scale": sc,
                                 "tx_mm": t, "ty_mm": 0.0}
     kept = distinct_poses([pose(0.9, 0.0, 0.0, 1.0), pose(0.8, 7.0, 0.25, 1.0),
@@ -2441,7 +2464,7 @@ def selftest():
     ok_c = abs(c["tx_mm"] - 0.05) < 1e-9 and abs(c["ty_mm"] + 0.03) < 1e-9
     ok = ok_pr and ok_nms and ok_c
     ok_all &= ok
-    print(f"[selftest] stage-1 scale prior / distinct basins / centred "
+    print(f"[selftest] stage-1 pose prior / distinct basins / centred "
           f"search: {'OK' if ok_pr else 'FAIL'} / {'OK' if ok_nms else 'FAIL'}"
           f" / {'OK' if ok_c else 'FAIL'}")
 
