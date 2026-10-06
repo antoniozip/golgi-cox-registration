@@ -19,24 +19,40 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement -70.3% < 5%"
+      "reason": "NMI improvement -60.2% < 5%"
     },
     "stage3": {
       "accepted": false,
-      "reason": "NMI 0.0376 below current 0.0378"
+      "reason": "NMI 0.0371 below current 0.0372"
     }
   },
   "stage1": {
-    "nmi": 0.037775615906412055,
-    "rot_deg": 2.0,
+    "nmi": 0.037151633490714486,
+    "rot_deg": 0.0,
     "scale": 1.0568,
-    "tx_mm": -0.2623698605773573,
+    "tx_mm": -0.13890169089389504,
     "ty_mm": 0.1697687333147606,
-    "score": 0.035298490579656644,
+    "score": 0.034715425634350656,
     "px_um": 15.433521210432783,
     "scale_anchored": true,
     "area_scale_candidate": 0.9435517378213725,
     "hypotheses": [
+      {
+        "nmi": 0.037521075264764205,
+        "score": 0.03188164711807223,
+        "rot_deg": 2.0,
+        "scale": 1.08,
+        "tx_mm": -0.3858380302608196,
+        "ty_mm": 0.13890169089389504
+      },
+      {
+        "nmi": 0.045038243129140926,
+        "score": 0.03948377044932103,
+        "rot_deg": 0.0,
+        "scale": 1.08,
+        "tx_mm": -0.2006357757356262,
+        "ty_mm": 0.10803464847302947
+      },
       {
         "nmi": 0.021133752353239835,
         "score": 0.020727375987979947,
@@ -46,69 +62,53 @@
         "ty_mm": 0.1697687333147606
       },
       {
-        "nmi": 0.0254517710456209,
-        "score": 0.024962364430360706,
-        "rot_deg": 1.0,
-        "scale": 1.03,
-        "tx_mm": 0.13890169089389504,
-        "ty_mm": 0.07716760605216391
-      },
-      {
-        "nmi": 0.024421592933249022,
-        "score": 0.02264677254702873,
-        "rot_deg": -10.0,
-        "scale": 1.06,
-        "tx_mm": 0.4475721151025507,
-        "ty_mm": 0.07716760605216391
-      },
-      {
-        "nmi": 0.024189826556036405,
-        "score": 0.023724685599153646,
-        "rot_deg": -10.0,
-        "scale": 1.03,
-        "tx_mm": -0.5093061999442818,
-        "ty_mm": -0.32410394541908844
-      },
-      {
-        "nmi": 0.03176685866141334,
-        "score": 0.02784911817467678,
-        "rot_deg": -6.0,
+        "nmi": 0.042846079174103734,
+        "score": 0.037561961507089875,
+        "rot_deg": 0.0,
         "scale": 1.08,
-        "tx_mm": 0.10803464847302947,
-        "ty_mm": 0.04630056363129835
+        "tx_mm": -0.13890169089389504,
+        "ty_mm": 0.13890169089389504
       },
       {
-        "nmi": 0.03147722821838007,
-        "score": 0.02918964499248698,
-        "rot_deg": -2.0,
+        "nmi": 0.020921781431721055,
+        "score": 0.020494853941161604,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": 0.6327743696277441,
+        "ty_mm": 0.10803464847302947
+      },
+      {
+        "nmi": 0.019414658522769905,
+        "score": 0.01744979720067897,
+        "rot_deg": 2.0,
         "scale": 1.06,
-        "tx_mm": 0.04630056363129835,
-        "ty_mm": 0.2006357757356262
+        "tx_mm": 0.8488436665738031,
+        "ty_mm": -0.13890169089389504
       }
     ]
   },
   "stage2": {
     "params": {
-      "rotation_deg": 0.2259225351922665,
-      "scale_x": 1.2682398428115225,
-      "scale_y": 1.0497937274452853,
-      "shear_deg": -0.22592253519226535,
-      "det": 1.3313902318797308
+      "rotation_deg": -0.05839096018939067,
+      "scale_x": 1.255975793496927,
+      "scale_y": 1.0226018508376296,
+      "shear_deg": 0.05839096018939844,
+      "det": 1.2843631710372174
     },
     "optimizer_iterations": 300,
     "plausible": true,
-    "improvement_frac": -0.7034039041739513,
+    "improvement_frac": -0.6017629816981835,
     "path": "sitk_affine",
-    "nmi_internal": 0.055332880975506246,
-    "nmi": 0.0112041001952662,
+    "nmi_internal": 0.05661200939953138,
+    "nmi": 0.01479515574638404,
     "accepted": false,
-    "reject_reason": "NMI improvement -70.3% < 5%",
-    "nmi_rigid": 0.037775615906412055
+    "reject_reason": "NMI improvement -60.2% < 5%",
+    "nmi_rigid": 0.037151633490714486
   },
   "stage3": {
-    "nmi": 0.03755975780807144,
-    "jac_min": 1.1094770036923849,
-    "jac_max": 1.1253933179907998,
+    "nmi": 0.03713472843972755,
+    "jac_min": 1.106789437773746,
+    "jac_max": 1.125108197006295,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -116,7 +116,7 @@
       46
     ],
     "accepted": false,
-    "nmi_internal": 0.10500146428515617
+    "nmi_internal": 0.1029493936713286
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -134,49 +134,49 @@
   "ap_prior_mm": 3.4,
   "ap_mm": 3.4,
   "ap_nmi_at_pose": {
-    "+3.4000": 0.03147722821838007
+    "+3.4000": 0.045038243129140926
   },
   "lr_clipped": false,
   "final_stage": "rigid",
-  "final_nmi": 0.04652852831111328,
+  "final_nmi": 0.044695834913914115,
   "n_parcels": 28,
   "parcel_top5": [
     {
       "label_id": 407,
       "name": "Frontal association area 3",
-      "pixels": 56857,
-      "pct_of_tissue": 14.619,
+      "pixels": 56720,
+      "pct_of_tissue": 14.584,
       "minor": false
     },
     {
       "label_id": 408,
       "name": "Primary motor area",
-      "pixels": 48218,
-      "pct_of_tissue": 12.398,
+      "pixels": 48211,
+      "pct_of_tissue": 12.396,
       "minor": false
     },
     {
       "label_id": 406,
       "name": "Secondary motor area",
-      "pixels": 31986,
-      "pct_of_tissue": 8.224,
+      "pixels": 30679,
+      "pct_of_tissue": 7.888,
       "minor": false
     },
     {
       "label_id": 405,
       "name": "Prelimbic area",
-      "pixels": 29180,
-      "pct_of_tissue": 7.503,
+      "pixels": 29273,
+      "pct_of_tissue": 7.527,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 25583,
-      "pct_of_tissue": 6.578,
+      "pixels": 27492,
+      "pct_of_tissue": 7.069,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 29.46099593490709,
+  "parcel_low_conf_pct": 29.405457663638632,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino2_s006_montage.png"
 }

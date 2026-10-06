@@ -19,19 +19,20 @@
     },
     "stage2": {
       "accepted": false,
-      "reason": "NMI improvement -10.6% < 5%"
+      "reason": "NMI improvement -10.8% < 5%"
     },
     "stage3": {
-      "accepted": true
+      "accepted": false,
+      "reason": "NMI 0.0172 below current 0.0172"
     }
   },
   "stage1": {
-    "nmi": 0.01700503882641967,
+    "nmi": 0.01716906764012801,
     "rot_deg": -2.0,
     "scale": 0.97,
-    "tx_mm": -0.4475721151025507,
-    "ty_mm": 0.21606929694605895,
-    "score": 0.01665803593965678,
+    "tx_mm": -0.46300563631298347,
+    "ty_mm": 0.2006357757356262,
+    "score": 0.016301260059252788,
     "coarse": {
       "nmi": 0.01856735272820639,
       "rot_deg": 0.0,
@@ -40,52 +41,52 @@
     "px_um": 15.433521210432783,
     "hypotheses": [
       {
-        "nmi": 0.014326003102958233,
-        "score": 0.014326003102958233,
-        "rot_deg": 2.0,
+        "nmi": 0.015106347579617511,
+        "score": 0.014641574125716574,
+        "rot_deg": -2.0,
         "scale": 1.0,
-        "tx_mm": -0.1697687333147606,
-        "ty_mm": -0.030867042420865565
+        "tx_mm": -0.4475721151025507,
+        "ty_mm": 0.06173408484173113
       },
       {
-        "nmi": 0.01700503882641967,
-        "score": 0.01665803593965678,
+        "nmi": 0.014921895056151028,
+        "score": 0.014617400564058917,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": -0.5556067635755801,
+        "ty_mm": -0.07716760605216391
+      },
+      {
+        "nmi": 0.01716906764012801,
+        "score": 0.016301260059252788,
+        "rot_deg": -2.0,
+        "scale": 0.97,
+        "tx_mm": -0.46300563631298347,
+        "ty_mm": 0.2006357757356262
+      },
+      {
+        "nmi": 0.016802537665520357,
+        "score": 0.015953256279383814,
         "rot_deg": -2.0,
         "scale": 0.97,
         "tx_mm": -0.4475721151025507,
-        "ty_mm": 0.21606929694605895
+        "ty_mm": 0.1697687333147606
       },
       {
-        "nmi": 0.01565547818582281,
-        "score": 0.01565547818582281,
+        "nmi": 0.014743006273515063,
+        "score": 0.014442162165560136,
         "rot_deg": 0.0,
-        "scale": 1.0,
-        "tx_mm": -0.7253754968903408,
-        "ty_mm": 0.04630056363129835
-      },
-      {
-        "nmi": 0.013738619098370972,
-        "score": 0.013738619098370972,
-        "rot_deg": 6.0,
-        "scale": 1.0,
-        "tx_mm": -0.4167050726816851,
-        "ty_mm": -0.13890169089389504
-      },
-      {
-        "nmi": 0.013318760546695653,
-        "score": 0.013046979434933256,
-        "rot_deg": -6.0,
         "scale": 0.97,
-        "tx_mm": -0.29323690299822286,
-        "ty_mm": 0.32410394541908844
+        "tx_mm": -0.5556067635755801,
+        "ty_mm": -0.10803464847302947
       },
       {
-        "nmi": 0.01440622493265393,
-        "score": 0.01440622493265393,
-        "rot_deg": 3.0,
+        "nmi": 0.014037194598575732,
+        "score": 0.013605315523751424,
+        "rot_deg": 2.0,
         "scale": 1.0,
         "tx_mm": -0.1697687333147606,
-        "ty_mm": 0.030867042420865565
+        "ty_mm": -0.07716760605216391
       }
     ],
     "area_scale_candidate": 1.0594244412834157
@@ -101,17 +102,17 @@
       "tx_mm": 0.12346816968346226,
       "ty_mm": -0.06173408484173113
     },
-    "improvement_frac": -0.10552544461140373,
-    "nmi_internal": 0.02331800096989321,
-    "nmi": 0.01521057454362755,
+    "improvement_frac": -0.10757797935727535,
+    "nmi_internal": 0.023277432937860804,
+    "nmi": 0.015322054035954654,
     "accepted": false,
-    "reject_reason": "NMI improvement -10.6% < 5%",
-    "nmi_rigid": 0.01700503882641967
+    "reject_reason": "NMI improvement -10.8% < 5%",
+    "nmi_rigid": 0.01716906764012801
   },
   "stage3": {
-    "nmi": 0.01700534709955871,
-    "jac_min": 0.9396747584429398,
-    "jac_max": 0.9556001593696554,
+    "nmi": 0.017162788179366294,
+    "jac_min": 0.9395433613392752,
+    "jac_max": 0.9555900370836545,
     "jac_ok": true,
     "n_clamped_coefficients": 0,
     "grid_nx_ny": [
@@ -119,7 +120,7 @@
       53
     ],
     "accepted": false,
-    "nmi_internal": 0.032919050700577206
+    "nmi_internal": 0.032261194265494855
   },
   "pixel_um": {
     "calibrated": 6.775692238726588,
@@ -137,49 +138,49 @@
   "ap_prior_mm": 0.3,
   "ap_mm": 0.3,
   "ap_nmi_at_pose": {
-    "+0.3000": 0.01700503882641967
+    "+0.3000": 0.01716906764012801
   },
   "lr_clipped": false,
-  "final_stage": "elastic",
-  "final_nmi": 0.02035660858835199,
+  "final_stage": "rigid",
+  "final_nmi": 0.02035520353994448,
   "n_parcels": 36,
   "parcel_top5": [
     {
       "label_id": 197,
       "name": "Caudate putamen",
-      "pixels": 111285,
-      "pct_of_tissue": 23.739,
+      "pixels": 111287,
+      "pct_of_tissue": 23.74,
       "minor": false
     },
     {
       "label_id": 420,
       "name": "Primary somatosensory area, face representation",
-      "pixels": 41979,
-      "pct_of_tissue": 8.955,
+      "pixels": 42060,
+      "pct_of_tissue": 8.972,
       "minor": false
     },
     {
       "label_id": 82,
       "name": "Basal forebrain region, unspecified",
-      "pixels": 31429,
-      "pct_of_tissue": 6.704,
+      "pixels": 31021,
+      "pct_of_tissue": 6.617,
       "minor": false
     },
     {
       "label_id": 417,
       "name": "Primary somatosensory area, forelimb representation",
-      "pixels": 30575,
+      "pixels": 30574,
       "pct_of_tissue": 6.522,
       "minor": false
     },
     {
       "label_id": 40,
       "name": "Septal region",
-      "pixels": 25855,
-      "pct_of_tissue": 5.515,
+      "pixels": 25856,
+      "pct_of_tissue": 5.516,
       "minor": false
     }
   ],
-  "parcel_low_conf_pct": 27.631607015627733,
+  "parcel_low_conf_pct": 27.64013976645861,
   "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/3_MIA_vetrino5_s002_montage.png"
 }
