@@ -201,3 +201,12 @@ alignment:
   # anchor only sections whose height/width falls short of the atlas's
   # by more than this (s000 2 %, s001-s005 9.5-15.5 %)
   truncation_threshold: 0.05
+  # Slides whose atlas crop centre S is moved to meet their dorsal edge
+  # (median over the slide's sections, at the AP priors) instead of
+  # keeping the ROI-grid NMI centre. Sham V7 lost ~20 % of its ventral
+  # extent and its ROI centre (S 1.13 mm; other slides 1.39-2.54) sat
+  # 1.46 mm ventral of the dorsal edge (other slides +0.06..+0.77; the
+  # coarse window is 0.75): the right pose lay outside the Stage-1 search,
+  # poses scattered over tx -1.05..+0.52 mm and the dorsal cortex fell off
+  # the frame. Moved: tx -0.14..+0.05, tissue Dice 0.878 -> 0.912.
+  dorsal_centre_series: [5_MIA_Sham_Vetrino7]

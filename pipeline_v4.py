@@ -494,6 +494,26 @@ def dorsal_edge_shift_px(hist_mask, atlas_mask, atlas_origin_rc, k):
     return tuple(d)
 
 
+def dorsal_centre_shift_mm(hd, k, cfg, t2s_data, t2s_affine, brainmask_data,
+                           ap_axis, center_R, center_S):
+    """S shift (mm) of the atlas crop centre that meets the section's
+    dorsal edge with the atlas brain's at its AP prior: the crop moves
+    instead of the histology (dorsal_edge_shift_px), so neither is pushed
+    against the frame edge."""
+    hf = histology_frame(hd, k, cfg)
+    px = hf["px_um"] / 1000.0
+    hf["fov_rc_mm"] = (hf["shape"][0] * px, hf["shape"][1] * px)
+    hf["tilt"] = slice_tilt(hd["name"], cfg, t2s_affine, center_R, center_S)
+    vox = ap_mm_to_voxel(ap_prior_mm(hd["name"], cfg), t2s_affine, ap_axis,
+                         t2s_data.shape[ap_axis])
+    ff = fixed_frame_features(t2s_data, t2s_affine, brainmask_data, vox,
+                              ap_axis, k, center_R, center_S, hf, cfg)
+    r0, c0 = center_crop_offset(ff["crop_shape"], hf["shape"])
+    d = dorsal_edge_shift_px(hf["mask"], ff["crop_mask"] > 0.5, (-r0, -c0), k)
+    axis, sign = dorsal_axis(k)
+    return float(d[axis] * px * sign)
+
+
 def start_score(hd, extra_um, t2s_data, t2s_affine, brainmask_data, vox,
                 ap_axis, k, center_R, center_S, cfg):
     """Coarse Stage-1b NMI reachable from a histology start frame."""
@@ -2563,6 +2583,37 @@ def selftest():
           f"shift {np.round(sh, 1)}, scale {sc:.3f} -> "
           f"{'OK' if ok else 'FAIL'}")
 
+    # -- 18. dorsal-edge crop centre: the test-15 brain (in a volume large
+    # enough that the crop is not clamped) with a section whose ventral
+    # 20 % is lost, started 0.8 mm ventral, must be recentred where the
+    # tissue centroid's atlas point is (brain centre + the centroid's
+    # dorsal offset), and recentring again must not move it. Tolerance:
+    # the crop centre is rounded to an atlas voxel --
+    set_pixel_scale(true_p)
+    rr, ss = np.mgrid[:260, :240]                             # (R, S) voxels
+    plane = (((rr - 130) / 40.0) ** 2 + ((ss - 120) / 28.0) ** 2 <= 1)
+    vol = np.repeat(plane[:, None, :], 3, axis=1).astype(np.float32)
+    a_f, b_f = 40 * ax_ * 1000 / true_p, 28 * ax_ * 1000 / true_p
+    rr, cc = np.mgrid[:520, :400]                 # frame k=1: dorsal = +col
+    sec = ((rr - 260) / a_f) ** 2 + ((cc - 190) / b_f) ** 2 <= 1
+    sec[cc < 190 - 0.6 * b_f] = False
+    sec_l = frame_to_histology(sec.astype(np.float32), 1, cfg)
+    hd_t = {"name": "selftest_s000", "image": sec_l, "weight": sec_l}
+    want_S = 120 * ax_ + (np.nonzero(sec)[1].mean() - 190) * true_p / 1000
+    cS0 = want_S - 0.8
+    dS = dorsal_centre_shift_mm(hd_t, 1, cfg, vol, aff_, vol, 1,
+                                130 * ax_, cS0)
+    dS2 = dorsal_centre_shift_mm(hd_t, 1, cfg, vol, aff_, vol, 1,
+                                 130 * ax_, cS0 + dS)
+    wpx = _effective_working_px_um(
+        true_p, cfg["pixel_calibration"]["max_working_px"]) / 1000
+    ok18 = abs(cS0 + dS - want_S) <= ax_ + 2 * wpx and abs(dS2) <= ax_
+    ok_all &= ok18
+    print(f"[selftest] dorsal-edge crop centre: S {cS0 + dS:.3f} vs "
+          f"{want_S:.3f} mm, re-centre {dS2:+.3f} -> "
+          f"{'OK' if ok18 else 'FAIL'}")
+    set_pixel_scale(HISTOLOGY_PIXEL_SIZE_UM)       # undo the global side effect
+
     print(f"[selftest] {'ALL OK' if ok_all else 'FAILED'}")
     return 0 if ok_all else 1
 
@@ -2697,6 +2748,21 @@ def main():
                    "histology_rotation_k": histology_rotation_k(cfg),
                    "diagnostics": ori_diag}, f, indent=2)
 
+    # Slides listed in alignment.dorsal_centre_series: crop centre S moved
+    # by the median dorsal-edge shift of their sections (needs the frame k)
+    centre_shifts = {}
+    for series in cfg.get("alignment", {}).get("dorsal_centre_series") or []:
+        hs = [hd for hd in histo_all if series_of(hd["name"])[0] == series]
+        if not hs:
+            continue
+        cR, cS = centers[series]
+        centre_shifts[series] = float(np.median([dorsal_centre_shift_mm(
+            hd, orientation_k, cfg, t2s_data, t2s_affine, brainmask_data,
+            ap_axis, cR, cS) for hd in hs]))
+        centers[series] = (cR, cS + centre_shifts[series])
+        print(f"  {series}: dorsal-edge centre S {cS:.3f} -> "
+              f"{centers[series][1]:.3f} mm")
+
     slices = histo_all if args.slice is None else \
         [h for h in histo_all if h["name"] == args.slice
          or h["name"].endswith("_" + args.slice)]
@@ -2738,6 +2804,7 @@ def main():
                    "center_S_mm": center_S,
                    "centers_by_series": {k: list(v)
                                          for k, v in centers.items()},
+                   "dorsal_centre_shift_mm": centre_shifts,
                    "orientation_k": orientation_k,
                    "slices": merged}, f, indent=2, default=str)
     print(f"\nWrote {summary_path} ({len(merged)} slices)")
