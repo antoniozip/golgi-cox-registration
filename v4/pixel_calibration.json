@@ -1,5 +1,5 @@
 {
-  "method": "width_conservation",
+  "method": "fixed",
   "p_um": 6.75870407905835,
   "per_slice": [
     {
@@ -25,11 +25,11 @@
     {
       "name": "3_MIA_vetrino1_s002",
       "ap_vox": 743,
-      "mask_px": 1277468,
+      "mask_px": 1274803,
       "clipped": false,
-      "area_used": 1277468.0,
+      "area_used": 1274803.0,
       "area_source": "width",
-      "p_um": 6.429842202970297,
+      "p_um": 6.494140625,
       "used": true
     },
     {
@@ -65,9 +65,9 @@
     {
       "name": "3_MIA_vetrino1_s006",
       "ap_vox": 733,
-      "mask_px": 1590948,
+      "mask_px": 1590109,
       "clipped": false,
-      "area_used": 1590948.0,
+      "area_used": 1590109.0,
       "area_source": "width",
       "p_um": 6.3516260162601625,
       "used": true
@@ -85,9 +85,9 @@
     {
       "name": "3_MIA_vetrino2_s000",
       "ap_vox": 725,
-      "mask_px": 1667924,
+      "mask_px": 1662184,
       "clipped": false,
-      "area_used": 1667924.0,
+      "area_used": 1662184.0,
       "area_source": "width",
       "p_um": 6.484508243320068,
       "used": true
@@ -115,9 +115,9 @@
     {
       "name": "3_MIA_vetrino2_s003",
       "ap_vox": 718,
-      "mask_px": 1908629,
+      "mask_px": 1904889,
       "clipped": false,
-      "area_used": 1908629.0,
+      "area_used": 1904889.0,
       "area_source": "width",
       "p_um": 6.29222972972973,
       "used": true
@@ -125,9 +125,9 @@
     {
       "name": "3_MIA_vetrino2_s004",
       "ap_vox": 715,
-      "mask_px": 1869819,
+      "mask_px": 1862913,
       "clipped": false,
-      "area_used": 1869819.0,
+      "area_used": 1862913.0,
       "area_source": "width",
       "p_um": 6.474918211559433,
       "used": true
@@ -185,9 +185,9 @@
     {
       "name": "3_MIA_vetrino3_s003",
       "ap_vox": 687,
-      "mask_px": 2079755,
+      "mask_px": 2078803,
       "clipped": true,
-      "area_used": 2116952.304010764,
+      "area_used": 2112373.119793052,
       "area_source": "width",
       "p_um": 6.5399646999495715,
       "used": true
@@ -205,9 +205,9 @@
     {
       "name": "3_MIA_vetrino3_s005",
       "ap_vox": 682,
-      "mask_px": 2046475,
+      "mask_px": 2042907,
       "clipped": true,
-      "area_used": 2104912.9113027304,
+      "area_used": 2091877.5581327528,
       "area_source": "clipped_left_right",
       "p_um": null,
       "used": false
@@ -215,9 +215,9 @@
     {
       "name": "3_MIA_vetrino4_s000",
       "ap_vox": 656,
-      "mask_px": 2178289,
+      "mask_px": 2173927,
       "clipped": false,
-      "area_used": 2178289.0,
+      "area_used": 2173927.0,
       "area_source": "width",
       "p_um": 6.665050896752303,
       "used": true
@@ -225,9 +225,9 @@
     {
       "name": "3_MIA_vetrino4_s001",
       "ap_vox": 654,
-      "mask_px": 2223371,
+      "mask_px": 2221224,
       "clipped": false,
-      "area_used": 2223371.0,
+      "area_used": 2221224.0,
       "area_source": "width",
       "p_um": 6.610002390057361,
       "used": true
@@ -245,9 +245,9 @@
     {
       "name": "3_MIA_vetrino4_s003",
       "ap_vox": 649,
-      "mask_px": 2231810,
+      "mask_px": 2229509,
       "clipped": false,
-      "area_used": 2231810.0,
+      "area_used": 2229509.0,
       "area_source": "width",
       "p_um": 6.77710843373494,
       "used": true
@@ -255,9 +255,9 @@
     {
       "name": "3_MIA_vetrino4_s004",
       "ap_vox": 646,
-      "mask_px": 2089433,
+      "mask_px": 2087034,
       "clipped": false,
-      "area_used": 2089433.0,
+      "area_used": 2087034.0,
       "area_source": "width",
       "p_um": 6.773843930635838,
       "used": true
@@ -265,11 +265,11 @@
     {
       "name": "3_MIA_vetrino4_s005",
       "ap_vox": 643,
-      "mask_px": 2115958,
+      "mask_px": 2115521,
       "clipped": false,
-      "area_used": 2115958.0,
+      "area_used": 2115521.0,
       "area_source": "width",
-      "p_um": 7.116491491491492,
+      "p_um": 7.206664977192093,
       "used": true
     },
     {
@@ -365,11 +365,11 @@
     {
       "name": "3_MIA_vetrino6_s003",
       "ap_vox": 590,
-      "mask_px": 2532927,
+      "mask_px": 2532301,
       "clipped": false,
-      "area_used": 2532927.0,
+      "area_used": 2532301.0,
       "area_source": "width",
-      "p_um": 6.938277087033748,
+      "p_um": 6.944444444444445,
       "used": true
     },
     {
@@ -405,9 +405,9 @@
     {
       "name": "3_MIA_vetrino7_s001",
       "ap_vox": 579,
-      "mask_px": 2652923,
+      "mask_px": 2652365,
       "clipped": false,
-      "area_used": 2652923.0,
+      "area_used": 2652365.0,
       "area_source": "width",
       "p_um": 6.773549543676662,
       "used": true
@@ -515,9 +515,9 @@
     {
       "name": "5_MIA_Sham_Vetrino1_s006",
       "ap_vox": 738,
-      "mask_px": 1357984,
+      "mask_px": 1357486,
       "clipped": false,
-      "area_used": 1357984.0,
+      "area_used": 1357486.0,
       "area_source": "width",
       "p_um": 6.19533527696793,
       "used": true
@@ -545,9 +545,9 @@
     {
       "name": "5_MIA_Sham_Vetrino4_s001",
       "ap_vox": 654,
-      "mask_px": 1887538,
+      "mask_px": 1886482,
       "clipped": true,
-      "area_used": 1922071.3675502508,
+      "area_used": 1906643.570540868,
       "area_source": "width",
       "p_um": 6.959297936587821,
       "used": true
@@ -625,9 +625,9 @@
     {
       "name": "5_MIA_Sham_Vetrino7_s000",
       "ap_vox": 587,
-      "mask_px": 2472219,
+      "mask_px": 2462314,
       "clipped": false,
-      "area_used": 2472219.0,
+      "area_used": 2462314.0,
       "area_source": "width",
       "p_um": 6.766333693304536,
       "used": true
@@ -645,9 +645,9 @@
     {
       "name": "5_MIA_Sham_Vetrino7_s002",
       "ap_vox": 582,
-      "mask_px": 2474096,
+      "mask_px": 2473025,
       "clipped": false,
-      "area_used": 2474096.0,
+      "area_used": 2473025.0,
       "area_source": "width",
       "p_um": 6.746545768566494,
       "used": true
@@ -665,9 +665,9 @@
     {
       "name": "5_MIA_Sham_Vetrino7_s004",
       "ap_vox": 577,
-      "mask_px": 2519757,
+      "mask_px": 2519349,
       "clipped": false,
-      "area_used": 2519757.0,
+      "area_used": 2519349.0,
       "area_source": "width",
       "p_um": 6.761142362613588,
       "used": true
@@ -675,9 +675,9 @@
     {
       "name": "5_MIA_Sham_Vetrino7_s005",
       "ap_vox": 574,
-      "mask_px": 2554912,
+      "mask_px": 2550012,
       "clipped": false,
-      "area_used": 2554912.0,
+      "area_used": 2550012.0,
       "area_source": "width",
       "p_um": 6.7569384681583475,
       "used": true

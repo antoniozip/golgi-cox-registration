@@ -81,6 +81,11 @@ P = dict(
                                 # black frame: the black->bright step and the
                                 # scanner edge line leave a ~3.5 sigma non-flat
                                 # halo between them
+    spur_open_px=10,            # thin attachments: what an opening of this
+                                # radius removes (< ~20 px = 135 um wide) ...
+    spur_reach_px=25,           # ... and that reaches farther than this from
+                                # the opened section (dark coverslip-edge bars,
+                                # fibers, bubble rims glued to the section)
     gray_region_flat_frac=0.042,  # region median local std / tissue mode:
                                 # gray margins and bubbles 0.029-0.035, pale
                                 # layer-I tissue near the frame 0.047-0.065
@@ -438,6 +443,26 @@ def gray_margin(img, sm, t_mode, ref, black, white):
     return np.isin(lc, keep)
 
 
+def drop_spurs(m):
+    """Remove thin structures attached to the section: dark line artifacts
+    in the margin (coverslip edges, fibers, bubble rims - not black, white
+    or flat gray, so the concentric rule keeps them; 14-16 px wide bars on
+    Sham V7 s000/s005). Parts an opening removes are put back when they lie
+    within spur_reach_px of the opened section (ordinary edge detail), and
+    dropped when they reach farther (spurs, bars)."""
+    body = morphology.binary_opening(m, morphology.disk(P["spur_open_px"]))
+    if not body.any():
+        return m, 0
+    thin = m & ~body
+    reach = ndimage.distance_transform_edt(~body)
+    lab, n = ndimage.label(thin)
+    if n == 0:
+        return m, 0
+    far = np.asarray(ndimage.maximum(reach, lab, np.arange(1, n + 1)))
+    spur = np.isin(lab, 1 + np.flatnonzero(far > P["spur_reach_px"]))
+    return m & ~spur, int(spur.sum())
+
+
 def detect_slice_concentric(img):
     """Concentric rule (user's description of the scans): from the image
     periphery toward the centre one first leaves the TOTAL BLACK (scanner
@@ -481,6 +506,7 @@ def detect_slice_concentric(img):
     m, small_dropped = drop_small_fragments(m, P["min_final_fragment_frac"])
     m = per_component_close(m, P["close_polish_px"])   # narrow inlets
     m = fill_all_holes(m)
+    m, spur_px = drop_spurs(m)
     diag_clipped = clipped_sides(m, img, t_mode, sat_lo)
     margins = side_margins(m)
     m = clear_frame_border(m, fpx)
@@ -491,7 +517,7 @@ def detect_slice_concentric(img):
     diag = dict(
         method="concentric", bright_cut=cut, tissue_mode=t_mode,
         sat_center=sat_center, low_cut=low_cut, white_thr=white_thr,
-        gray_margin_px=int(gray.sum()),
+        gray_margin_px=int(gray.sum()), spur_px=spur_px,
         annex_px=0, area_px=int(m.sum()),
         area_ellipse_px=ellipse_area_px(m),
         fragments_px=sizes[1:],

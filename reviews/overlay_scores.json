@@ -2064,6 +2064,226 @@
    "final_nmi": 0.016271426148729527,
    "tissue_dice": 0.884,
    "transform_sha": "e59d737c4b39728d80f8c7d0473e7ee4dc968b02"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:01",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.05892367423118506,
+   "tissue_dice": 0.925,
+   "transform_sha": "6213edad45bb961426fb4f8c8eb14d38e1b17271"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s002",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:16",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.04725807975848495,
+   "tissue_dice": 0.922,
+   "transform_sha": "0bf7c1dcc8ed797d34d6ec8ea1d1eac7694842ed"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s006",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:20",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.06162654701954185,
+   "tissue_dice": 0.964,
+   "transform_sha": "6ba96af7a83f53171aa2a98bed5fe71f5b32c4c7"
+  },
+  {
+   "slice": "3_MIA_vetrino2_s000",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:23",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.05420430781866117,
+   "tissue_dice": 0.968,
+   "transform_sha": "61b4acf2a201bba7471498368971ea6269821815"
+  },
+  {
+   "slice": "3_MIA_vetrino2_s003",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-07T09:48:27",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.06421211599486953,
+   "tissue_dice": 0.963,
+   "transform_sha": "7bcce7e3b3446450072e3dcd3281817ac9c1d8e2"
+  },
+  {
+   "slice": "3_MIA_vetrino3_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:30",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.04627758109534991,
+   "tissue_dice": 0.946,
+   "transform_sha": "5fa210a00e0f474c73bf07fb8e17c0cf7c58cd88"
+  },
+  {
+   "slice": "3_MIA_vetrino3_s005",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:33",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.04598131871839898,
+   "tissue_dice": 0.946,
+   "transform_sha": "c2a8eac9ffac6c5bc7adb02b048019472b661ee3"
+  },
+  {
+   "slice": "3_MIA_vetrino4_s000",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:36",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.033356688436739265,
+   "tissue_dice": 0.925,
+   "transform_sha": "6518d8d80229faf333d92435dd8cba54943af445"
+  },
+  {
+   "slice": "3_MIA_vetrino4_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:37",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.03079240500470905,
+   "tissue_dice": 0.899,
+   "transform_sha": "cf258d3ccca5e86b495ae1a3ffe2931bcbbaf132"
+  },
+  {
+   "slice": "3_MIA_vetrino4_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:40",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.026204118163326844,
+   "tissue_dice": 0.909,
+   "transform_sha": "329093cd1e1f2426b914287f684bf5073f057dc6"
+  },
+  {
+   "slice": "3_MIA_vetrino4_s004",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:45",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.02333799807589996,
+   "tissue_dice": 0.885,
+   "transform_sha": "90f3f797d1c8e8a000de2253c2ddbe7afe0e3096"
+  },
+  {
+   "slice": "3_MIA_vetrino4_s005",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:49",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.032870115511350634,
+   "tissue_dice": 0.912,
+   "transform_sha": "4cb9d01c2e32f21fb89b87ca8654572fba46f64b"
+  },
+  {
+   "slice": "3_MIA_vetrino6_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:52",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.015863657429901475,
+   "tissue_dice": 0.926,
+   "transform_sha": "9f6d626361e0d286ceef87de85ec04e4ac74419a"
+  },
+  {
+   "slice": "3_MIA_vetrino7_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:48:54",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.014893057199553512,
+   "tissue_dice": 0.947,
+   "transform_sha": "548222ddbc3f90a6592b28aa87641424a71d4837"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino1_s006",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-07T09:48:58",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.05203436040841685,
+   "tissue_dice": 0.916,
+   "transform_sha": "5a6709bb4da8565d183eb36d3440b17e6ae07111"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino4_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T09:49:02",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "affine",
+   "final_nmi": 0.018375235131771136,
+   "tissue_dice": 0.95,
+   "transform_sha": "a402b8700be926e90ea75557eb1248a406ac97d4"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s000",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-07T09:49:16",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.018345116944442234,
+   "tissue_dice": 0.898,
+   "transform_sha": "32276482275da8c28a8e7c20244a9fe7f55f176a"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s002",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-07T09:49:21",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.018120292954580113,
+   "tissue_dice": 0.866,
+   "transform_sha": "7182c02c909ef347d563de644bf91652cd8f5591"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s004",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-07T09:49:28",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.01566890605892076,
+   "tissue_dice": 0.856,
+   "transform_sha": "ebb57090d3f678fdd34a764fc67863b2d56da751"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s005",
+   "score": 2,
+   "note": "",
+   "time": "2026-10-07T09:49:32",
+   "outputs_commit": "b6ce201+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.012300913603549403,
+   "tissue_dice": 0.859,
+   "transform_sha": "c55f80a1fd5abfd63af282cd007e558cfd8b69a1"
   }
  ]
 }
