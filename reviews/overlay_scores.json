@@ -2284,6 +2284,160 @@
    "final_nmi": 0.012300913603549403,
    "tissue_dice": 0.859,
    "transform_sha": "c55f80a1fd5abfd63af282cd007e558cfd8b69a1"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s000",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-07T17:03:43",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.03165642068956902,
+   "tissue_dice": 0.853,
+   "transform_sha": "49fe693337ca34e4acb4964719a20ba30c1c401e"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:03:46",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.06603491809107696,
+   "tissue_dice": 0.921,
+   "transform_sha": "4f58491e6c81d4125d621fc63d653793bc89a451"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s002",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:03:49",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.04849674100611993,
+   "tissue_dice": 0.927,
+   "transform_sha": "75ce923f581f87940f395b9d5e640edfbceede96"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:03:52",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.05987034172831291,
+   "tissue_dice": 0.949,
+   "transform_sha": "b29ca1ea18c59a69feb254b38cd853de17ac3217"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s004",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:03:55",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.06203314677437129,
+   "tissue_dice": 0.881,
+   "transform_sha": "fbdf417dd12509909c5f9e4a3c3b36246e3149de"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s005",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:03:58",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "affine",
+   "final_nmi": 0.060886770035727934,
+   "tissue_dice": 0.918,
+   "transform_sha": "5b17fe5406cdb04d99b0bb0c0725be63e8a1bcd0"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s006",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:04:01",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.06116912755396378,
+   "tissue_dice": 0.965,
+   "transform_sha": "aaf1084260683650ddacd3a30b62f3ac033f750d"
+  },
+  {
+   "slice": "3_MIA_vetrino1_s007",
+   "score": 4,
+   "note": "",
+   "time": "2026-10-07T17:04:06",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.05410247941267148,
+   "tissue_dice": 0.95,
+   "transform_sha": "9f32a503db5540c9ba9f41f2c2689d29bbd8f492"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s000",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:04:12",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.01421937776655342,
+   "tissue_dice": 0.916,
+   "transform_sha": "c89dcdeb774caf3bc96a00e4a641236945157e19"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s001",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:04:15",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "elastic",
+   "final_nmi": 0.018631233664818215,
+   "tissue_dice": 0.919,
+   "transform_sha": "dfba94840e5f01209f0994c5436ddffe15d2b143"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s002",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:04:18",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.017581290067261873,
+   "tissue_dice": 0.904,
+   "transform_sha": "1f923007f589a2eb50338092ff993e2de07cfd8f"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s003",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:04:20",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.016849909955962753,
+   "tissue_dice": 0.909,
+   "transform_sha": "d644204d2f3c0b36aa5f02f3565944cb10db1a50"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s004",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:04:22",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.025295567525966563,
+   "tissue_dice": 0.91,
+   "transform_sha": "8760a4e31019e077de466003631123cbfb20bb94"
+  },
+  {
+   "slice": "5_MIA_Sham_Vetrino7_s005",
+   "score": 5,
+   "note": "",
+   "time": "2026-10-07T17:04:26",
+   "outputs_commit": "edc4246+dirty",
+   "final_stage": "rigid",
+   "final_nmi": 0.019972690560674917,
+   "tissue_dice": 0.915,
+   "transform_sha": "dda7af464f5ae484c12d51874c8c2565a3444e63"
   }
  ]
 }
