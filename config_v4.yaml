@@ -209,4 +209,9 @@ alignment:
   # coarse window is 0.75): the right pose lay outside the Stage-1 search,
   # poses scattered over tx -1.05..+0.52 mm and the dorsal cortex fell off
   # the frame. Moved: tx -0.14..+0.05, tissue Dice 0.878 -> 0.912.
-  dorsal_centre_series: [5_MIA_Sham_Vetrino7]
+  # vetrino1: centre 1.18 mm ventral (sections +0.89..+1.59; s005 -0.02
+  # from an air bubble inside its mask, outvoted by the median); six
+  # sections sat at the edge of the search (tx -1.08..-1.17), s000/s005 in
+  # wrong basins (Dice 0.611/0.671). Moved: tx -0.31..+0.14, s000/s005
+  # Dice 0.853/0.918, the others within +/-0.005.
+  dorsal_centre_series: [5_MIA_Sham_Vetrino7, 3_MIA_vetrino1]
