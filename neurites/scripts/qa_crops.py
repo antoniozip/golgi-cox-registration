@@ -12,6 +12,7 @@ import logging
 import time
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import tifffile
 from aicspylibczi import CziFile
@@ -19,24 +20,19 @@ from aicspylibczi import CziFile
 from neurites.config import REPO_ROOT, load_config
 from neurites.czi_io import read_gray_stack, scene_ref
 from neurites.neurite import segment_neurites
-from neurites.qa import crop_panels, load_gridmap
+from neurites.qa import crop_panels, load_gridmap, parcel_points
 from neurites.soma import detect_somata
 
 logger = logging.getLogger("qa_crops")
 
 
 def top_parcel_points(name: str, n: int) -> list[tuple[str, float, float]]:
-    """(label, work row, work col) of the median pixel of the n largest parcels."""
+    """(label, work row, work col) of the n largest non-minor parcels, each at
+    the parcel pixel nearest to its centroid."""
     labels = tifffile.imread(REPO_ROOT / "v4" / "parcels" / f"{name}_labels.tif")
     with open(REPO_ROOT / "v4" / "parcels" / f"{name}_parcels.csv") as fh:
-        rows = list(csv.DictReader(fh))
-    pts: list[tuple[str, float, float]] = []
-    for r in rows:
-        if r["minor"] == "True" or len(pts) == n:
-            continue
-        ys, xs = np.nonzero(labels == int(r["label_id"]))
-        pts.append((r["label_id"], float(np.median(ys)), float(np.median(xs))))
-    return pts
+        ids = [int(r["label_id"]) for r in csv.DictReader(fh) if r["minor"] != "True"]
+    return [(str(i), y, x) for i, y, x in parcel_points(labels, ids, n)]
 
 
 def main() -> int:
@@ -46,6 +42,8 @@ def main() -> int:
     ap.add_argument("--at-tiff", type=float, nargs=2, metavar=("ROW", "COL"))
     ap.add_argument("--size-um", type=float, default=400.0)
     args = ap.parse_args()
+    if not args.at_tiff and not args.top_parcels:
+        ap.error("give --at-tiff and/or --top-parcels")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     cfg = load_config()
     gm = load_gridmap(args.section, cfg)
@@ -64,12 +62,13 @@ def main() -> int:
     out_dir = REPO_ROOT / cfg.io.out_dir / "qa_crops"
     out_dir.mkdir(parents=True, exist_ok=True)
     size = int(args.size_um / ref.um_per_px)
+    ch, cw = min(size, ref.h), min(size, ref.w)
     for tag, ty, tx in points:
         t0 = time.perf_counter()
         sy, sx = gm.tiff_to_scene(ty, tx)
-        y0 = int(np.clip(sy - size // 2, 0, ref.h - size))
-        x0 = int(np.clip(sx - size // 2, 0, ref.w - size))
-        stack = read_gray_stack(czi, ref, y0, x0, size, size, cfg.io.scale, cfg.io.z_workers)
+        y0 = int(max(0, min(sy - ch // 2, ref.h - ch)))
+        x0 = int(max(0, min(sx - cw // 2, ref.w - cw)))
+        stack = read_gray_stack(czi, ref, y0, x0, ch, cw, cfg.io.scale, cfg.io.z_workers)
         t1 = time.perf_counter()
         px_um = ref.um_per_px / cfg.io.scale
         somas, _ = detect_somata(stack, px_um, cfg.soma)
@@ -79,6 +78,7 @@ def main() -> int:
         fig = crop_panels(stack, somas, nm, px_um)
         out = out_dir / f"{args.section}_{tag}.png"
         fig.savefig(out, dpi=110)
+        plt.close(fig)
         logger.info("%s: %d somata, neurite fraction %.3f -> %s "
                     "[read %.1fs, soma %.1fs, neurite %.1fs, total %.1fs]",
                     tag, len(somas), nm.mean(), out.name, t1 - t0, t2 - t1, t3 - t2,

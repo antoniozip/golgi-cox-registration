@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import Sequence
 
 import matplotlib
@@ -18,6 +19,8 @@ from neurites.config import REPO_ROOT, NeuritesConfig          # noqa: E402
 from neurites.czi_io import parse_scaling                       # noqa: E402
 from neurites.grid import GridMap, gridmap_from_record         # noqa: E402
 from neurites.soma import Soma                                  # noqa: E402
+
+logger = logging.getLogger(__name__)
 
 
 def load_gridmap(name: str, cfg: NeuritesConfig) -> GridMap:
@@ -60,3 +63,24 @@ def crop_panels(stack: np.ndarray, somas: Sequence[Soma], neurite_mask: np.ndarr
         ax.imshow(lut[lab])
     fig.tight_layout()
     return fig
+
+
+def parcel_points(labels: np.ndarray, ids: Sequence[int],
+                  n: int) -> list[tuple[int, float, float]]:
+    """(id, row, col) of the first n ids present in `labels`.
+
+    The point is the parcel pixel nearest to the parcel's pixel centroid, so it
+    always lies inside the parcel even when the parcel is non-convex. Ids absent
+    from `labels` are skipped with a warning.
+    """
+    pts: list[tuple[int, float, float]] = []
+    for pid in ids:
+        if len(pts) == n:
+            break
+        ys, xs = np.nonzero(labels == pid)
+        if ys.size == 0:
+            logger.warning("parcel %s has no pixels in the label image; skipped", pid)
+            continue
+        k = int(np.argmin((ys - ys.mean()) ** 2 + (xs - xs.mean()) ** 2))
+        pts.append((int(pid), float(ys[k]), float(xs[k])))
+    return pts
