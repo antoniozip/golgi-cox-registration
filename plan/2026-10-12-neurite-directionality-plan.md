@@ -385,8 +385,7 @@ def test_list_sections_excludes(tmp_path: Path):
         (tmp_path / "slices" / g / f"{n}.tif").write_bytes(b"")
     (tmp_path / "config_v4.yaml").write_text("exclude_slices: [3_MIA_vetrino8]\n")
     secs = list_sections(tmp_path)
-    assert [s.name for s in secs] == ["3_MIA_vetrino1_s000", "5_MIA_Sham_Vetrino1_s001"] or \
-           sorted(s.name for s in secs) == ["3_MIA_vetrino1_s000", "5_MIA_Sham_Vetrino1_s001"]
+    assert sorted(s.name for s in secs) == ["3_MIA_vetrino1_s000", "5_MIA_Sham_Vetrino1_s001"]
     assert {s.group for s in secs} == {"MIA", "Veh_MIA"}
 
 
@@ -985,7 +984,7 @@ if __name__ == "__main__":
 
 Run: `cd neurites && uv run python scripts/bench_czi.py` (about 2-4 minutes).
 Run (background, about 1-2 h): `cd neurites && uv run python scripts/map_scenes.py --workers 4`
-Expected: `bench_czi.json` with seconds per tile (expectation from the exploration: ~50 s with 1 worker for a 4600 px region at scale 0.5; the throughput target is ≤ ~50 s per tile); `scene_map.json` with 68 records, ncc well above 0.6, ops consistent within a slide.
+Expected: `bench_czi.json` with seconds per tile (expectation from the exploration: ~60 s per tile for a 4600 px region at scale 0.5, i.e. ~1 h per section at ~60 tiles; the throughput target is ≤ ~60 s per tile); `scene_map.json` with 68 records, ncc well above 0.6, ops consistent within a slide.
 
 - [ ] **Step 7: Commit code (data after the checkpoint)**
 
@@ -1409,6 +1408,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import logging
 from pathlib import Path
 
@@ -1448,10 +1448,8 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     cfg = load_config()
     gm = load_gridmap(args.section, cfg)
-    rec_czi = Path(__import__("json").load(open(
-        REPO_ROOT / cfg.io.out_dir / "scene_map.json"))[args.section]["czi"])
-    scene = __import__("json").load(open(
-        REPO_ROOT / cfg.io.out_dir / "scene_map.json"))[args.section]["scene"]
+    rec = json.load(open(REPO_ROOT / cfg.io.out_dir / "scene_map.json"))[args.section]
+    rec_czi, scene = Path(rec["czi"]), rec["scene"]
     czi = CziFile(rec_czi)
     ref = scene_ref(czi, rec_czi, scene)
     points = []
@@ -2139,7 +2137,7 @@ git commit -m "feat(model): per-neuron pia-relative direction via directionality
   - `tiling.Tile(iy: int, ix: int, core: tuple[int,int,int,int], read: tuple[int,int,int,int])` (scene full-res px, `(y0, x0, y1, x1)`, half-open); `plan_tiles(scene_h, scene_w, core_px, halo_px) -> list[Tile]`; `tile_owns(tile, y, x) -> bool`; `tiles_with_tissue(tiles, tissue_tiff, gridmap, min_frac=0.01) -> list[Tile]`.
   - `inputs.SectionInputs(tissue_tiff, tissue_work, labels, boundary_um, gridmap, dist_work_um)` and `inputs.load_section_inputs(name, cfg) -> SectionInputs`.
   - `tile.StackResult(somas, layers, table)` and `tile.analyse_stack(stack, px_um, z_um, dist_px, cfg) -> StackResult` — pure; `table` = `direction.neuron_vectors` output plus `soma_y_px, soma_x_px, z_plane, soma_radius_um, centre_offset_um`.
-  - `tile.process_tile(czi, ref, tile, inputs, cfg) -> pd.DataFrame` — neuron rows for the somata owned by the tile, columns: `section, tile_iy, tile_ix, soma_id, scene_y, scene_x, z_plane, soma_radius_um, parcel_id, boundary_um, near_boundary, has_vector, rel_angle_deg, abs_angle_deg, length_um, depth_um, centre_offset_um, area_px, layer`.
+  - `tile.process_tile(czi, ref, tile, inputs, section: str, cfg) -> pd.DataFrame` — neuron rows for the somata owned by the tile, columns: `section, tile_iy, tile_ix, soma_id, scene_y, scene_x, z_plane, soma_radius_um, parcel_id, boundary_um, near_boundary, has_vector, rel_angle_deg, abs_angle_deg, length_um, depth_um, centre_offset_um, area_px, layer`.
   - `run_section.run_section(section, cfg, *, tiles_filter=None, force=False, save_qa=True) -> dict` (the manifest) and a CLI.
 
 - [ ] **Step 1: Write the failing tests (tiling and analyse_stack)**
@@ -3066,6 +3064,7 @@ Needs the QA bundles written by run_section (save_qa)."""
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 
 import matplotlib
@@ -3077,7 +3076,10 @@ import pandas as pd                      # noqa: E402
 from matplotlib import cm                # noqa: E402
 from skimage.segmentation import find_boundaries   # noqa: E402
 
+from aicspylibczi import CziFile         # noqa: E402
+
 from neurites.config import REPO_ROOT, load_config   # noqa: E402
+from neurites.czi_io import parse_scaling            # noqa: E402
 
 logger = logging.getLogger("render_review")
 
@@ -3105,10 +3107,6 @@ def render_section(name: str) -> bool:
     cfg = load_config()
     base = REPO_ROOT / cfg.io.out_dir
     neurons = pd.read_csv(base / f"{name}_neurons.csv")
-    manifest_core = None
-    import json
-    from aicspylibczi import CziFile
-    from neurites.czi_io import parse_scaling
     rec = json.load(open(base / "scene_map.json"))[name]
     um = parse_scaling(CziFile(rec["czi"]).meta)["X"]
     core_px = int(cfg.tile.core_um / um)
@@ -3195,7 +3193,7 @@ git add -f v4/neurites/*_neurons.csv v4/neurites/*_parcels.csv v4/neurites/parce
 git commit -m "docs(data): neurite directionality per parcel for the 68 sections"
 ```
 
-(The `v4/neurites/<name>/tiles` and `qa` folders stay untracked: add them to `.gitignore` as `v4/neurites/*/tiles/` and `v4/neurites/*/qa/` before the first data commit.)
+(`v4/` is git-ignored but tracked via `git add -f`; the per-section `tiles/` and `qa/` folders are simply never added.)
 
 ---
 
