@@ -33,29 +33,59 @@ def load_gridmap(name: str, cfg: NeuritesConfig) -> GridMap:
     return gridmap_from_record(rec, labels.shape, ref_um)
 
 
+def stretch(img: np.ndarray, lo_pct: float = 1.0, hi_pct: float = 99.5) -> np.ndarray:
+    """Float image clipped to the lo/hi percentiles and scaled to [0, 1]."""
+    f = img.astype(np.float32)
+    lo, hi = np.percentile(f, [lo_pct, hi_pct])
+    if hi <= lo:
+        return np.zeros_like(f)
+    return np.clip((f - lo) / (hi - lo), 0.0, 1.0)
+
+
 def _show(ax: Axes, img: np.ndarray, title: str) -> None:
-    ax.imshow(img, cmap="gray", vmin=0, vmax=255)
+    ax.imshow(stretch(img), cmap="gray", vmin=0, vmax=1)
     ax.set_title(title, fontsize=9)
     ax.axis("off")
 
 
+def default_focus_z(somas: Sequence[Soma], n_z: int) -> int:
+    """Most frequent soma z (ties -> lower z); middle plane without somata."""
+    if not somas:
+        return n_z // 2
+    zs, counts = np.unique([s.z for s in somas], return_counts=True)
+    return int(zs[int(np.argmax(counts))])
+
+
 def crop_panels(stack: np.ndarray, somas: Sequence[Soma], neurite_mask: np.ndarray,
-                px_um: float,
-                extra: Sequence[tuple[str, np.ndarray]] | None = None) -> Figure:
-    """Minimum projection, somata + neurite overlay, and optional label panels."""
+                px_um: float, extra: Sequence[tuple[str, np.ndarray]] | None = None,
+                focus_z: int | None = None) -> Figure:
+    """Panel 1: stretched min projection, all somata coloured by focal plane.
+    Panel 2: plane `focus_z` with somata within |dz|<=1 and that plane's neurite
+    mask. Further panels: label images over the focal plane."""
+    n_z = stack.shape[0]
+    fz = default_focus_z(somas, n_z) if focus_z is None else int(focus_z)
     proj = stack.min(axis=0)
+    plane = stack[fz]
     n = 2 + len(extra or [])
     fig, axes = plt.subplots(1, n, figsize=(6 * n, 6))
-    _show(axes[0], proj, f"min projection ({px_um:.2f} um/px)")
-    _show(axes[1], proj, f"{len(somas)} somata, neurites (cyan)")
-    ov = np.zeros(proj.shape + (4,), np.float32)
-    ov[neurite_mask.any(axis=0)] = (0.0, 1.0, 1.0, 0.45)
-    axes[1].imshow(ov)
+    _show(axes[0], proj, f"min projection ({px_um:.2f} um/px); circle colour = focal plane z")
+    cmap = plt.get_cmap("viridis")
     for s in somas:
+        axes[0].add_patch(plt.Circle(
+            (s.x, s.y), max(s.radius_um / px_um, 3), fill=False,
+            color=cmap(s.z / max(n_z - 1, 1)), lw=1.4))
+    near = [s for s in somas if abs(s.z - fz) <= 1]
+    pm = neurite_mask[fz]
+    _show(axes[1], plane, f"plane z={fz}: {len(near)} somata (|dz|<=1), "
+                          f"neurite px {100.0 * pm.mean():.1f}% of plane")
+    ov = np.zeros(plane.shape + (4,), np.float32)
+    ov[pm] = (0.0, 1.0, 1.0, 0.45)
+    axes[1].imshow(ov)
+    for s in near:
         axes[1].add_patch(plt.Circle((s.x, s.y), max(s.radius_um / px_um, 3), fill=False,
                                      color="red", lw=1.2))
     for ax, (title, lab) in zip(axes[2:], extra or []):
-        _show(ax, proj, title)
+        _show(ax, plane, title)
         rng = np.random.default_rng(1)
         k = int(lab.max())
         lut = np.vstack([[0, 0, 0, 0], np.column_stack(

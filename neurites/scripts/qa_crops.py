@@ -20,7 +20,7 @@ from aicspylibczi import CziFile
 from neurites.config import REPO_ROOT, load_config
 from neurites.czi_io import read_gray_stack, scene_ref
 from neurites.neurite import segment_neurites
-from neurites.qa import crop_panels, load_gridmap, parcel_points
+from neurites.qa import crop_panels, default_focus_z, load_gridmap, parcel_points
 from neurites.soma import detect_somata
 
 logger = logging.getLogger("qa_crops")
@@ -40,6 +40,7 @@ def main() -> int:
     ap.add_argument("--section", required=True)
     ap.add_argument("--top-parcels", type=int, default=0)
     ap.add_argument("--at-tiff", type=float, nargs=2, metavar=("ROW", "COL"))
+    ap.add_argument("--focus-z", type=int, default=None)
     ap.add_argument("--size-um", type=float, default=400.0)
     args = ap.parse_args()
     if not args.at_tiff and not args.top_parcels:
@@ -75,13 +76,14 @@ def main() -> int:
         t2 = time.perf_counter()
         nm = segment_neurites(stack, px_um, cfg.neurite)
         t3 = time.perf_counter()
-        fig = crop_panels(stack, somas, nm, px_um)
+        fig = crop_panels(stack, somas, nm, px_um, focus_z=args.focus_z)
         out = out_dir / f"{args.section}_{tag}.png"
         fig.savefig(out, dpi=110)
         plt.close(fig)
-        logger.info("%s: %d somata, neurite fraction %.3f -> %s "
+        fz = default_focus_z(somas, stack.shape[0]) if args.focus_z is None else args.focus_z
+        logger.info("%s: %d somata, neurite fraction %.3f (3D), focal z=%d plane %.3f -> %s "
                     "[read %.1fs, soma %.1fs, neurite %.1fs, total %.1fs]",
-                    tag, len(somas), nm.mean(), out.name, t1 - t0, t2 - t1, t3 - t2,
+                    tag, len(somas), nm.mean(), fz, nm[fz].mean(), out.name, t1 - t0, t2 - t1, t3 - t2,
                     time.perf_counter() - t0)
     return 0
 
