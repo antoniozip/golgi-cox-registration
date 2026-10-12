@@ -1,0 +1,90 @@
+"""Render soma/neurite segmentation crops of one section for visual review.
+
+  uv run python scripts/qa_crops.py --section 3_MIA_vetrino3_s000 --top-parcels 5
+  uv run python scripts/qa_crops.py --section NAME --at-tiff 700 900 --size-um 400
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import logging
+import time
+from pathlib import Path
+
+import numpy as np
+import tifffile
+from aicspylibczi import CziFile
+
+from neurites.config import REPO_ROOT, load_config
+from neurites.czi_io import read_gray_stack, scene_ref
+from neurites.neurite import segment_neurites
+from neurites.qa import crop_panels, load_gridmap
+from neurites.soma import detect_somata
+
+logger = logging.getLogger("qa_crops")
+
+
+def top_parcel_points(name: str, n: int) -> list[tuple[str, float, float]]:
+    """(label, work row, work col) of the median pixel of the n largest parcels."""
+    labels = tifffile.imread(REPO_ROOT / "v4" / "parcels" / f"{name}_labels.tif")
+    with open(REPO_ROOT / "v4" / "parcels" / f"{name}_parcels.csv") as fh:
+        rows = list(csv.DictReader(fh))
+    pts: list[tuple[str, float, float]] = []
+    for r in rows:
+        if r["minor"] == "True" or len(pts) == n:
+            continue
+        ys, xs = np.nonzero(labels == int(r["label_id"]))
+        pts.append((r["label_id"], float(np.median(ys)), float(np.median(xs))))
+    return pts
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--section", required=True)
+    ap.add_argument("--top-parcels", type=int, default=0)
+    ap.add_argument("--at-tiff", type=float, nargs=2, metavar=("ROW", "COL"))
+    ap.add_argument("--size-um", type=float, default=400.0)
+    args = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    cfg = load_config()
+    gm = load_gridmap(args.section, cfg)
+    with open(REPO_ROOT / cfg.io.out_dir / "scene_map.json") as fh:
+        rec = json.load(fh)[args.section]
+    rec_czi, scene = Path(rec["czi"]), rec["scene"]
+    czi = CziFile(rec_czi)
+    ref = scene_ref(czi, rec_czi, scene)
+    points: list[tuple[str, float, float]] = []
+    if args.at_tiff:
+        points.append(("at", args.at_tiff[0], args.at_tiff[1]))
+    if args.top_parcels:
+        for lab, wy, wx in top_parcel_points(args.section, args.top_parcels):
+            ty, tx = gm.work_to_tiff(wy, wx)
+            points.append((f"parcel{lab}", float(ty), float(tx)))
+    out_dir = REPO_ROOT / cfg.io.out_dir / "qa_crops"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    size = int(args.size_um / ref.um_per_px)
+    for tag, ty, tx in points:
+        t0 = time.perf_counter()
+        sy, sx = gm.tiff_to_scene(ty, tx)
+        y0 = int(np.clip(sy - size // 2, 0, ref.h - size))
+        x0 = int(np.clip(sx - size // 2, 0, ref.w - size))
+        stack = read_gray_stack(czi, ref, y0, x0, size, size, cfg.io.scale, cfg.io.z_workers)
+        t1 = time.perf_counter()
+        px_um = ref.um_per_px / cfg.io.scale
+        somas, _ = detect_somata(stack, px_um, cfg.soma)
+        t2 = time.perf_counter()
+        nm = segment_neurites(stack, px_um, cfg.neurite)
+        t3 = time.perf_counter()
+        fig = crop_panels(stack, somas, nm, px_um)
+        out = out_dir / f"{args.section}_{tag}.png"
+        fig.savefig(out, dpi=110)
+        logger.info("%s: %d somata, neurite fraction %.3f -> %s "
+                    "[read %.1fs, soma %.1fs, neurite %.1fs, total %.1fs]",
+                    tag, len(somas), nm.mean(), out.name, t1 - t0, t2 - t1, t3 - t2,
+                    time.perf_counter() - t0)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
