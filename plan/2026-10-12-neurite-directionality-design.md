@@ -151,3 +151,15 @@ stored outputs.
 Group statistics; other groups of the archive (CCI, SNI, SNL, BTZ); manual
 ground-truth annotation; 3D direction vectors (directions stay in the
 section plane).
+
+## Amendments (2026-10-12, found while writing the implementation plan)
+
+These supersede the text above where they differ.
+
+1. **Parcel lookup.** `v4/parcels/<name>_labels.tif` is already on the unshifted working grid in the TIFF's own orientation, so a soma's parcel is read by index scaling (scene → TIFF → working grid, corner-aligned like the registration's `ndimage.zoom`); the `.tfm` chain is not needed.
+2. **Pixel-size check.** The "stop when the scale disagrees by > 1 %" rule is dropped: the scene-to-TIFF pixel (~6.9 µm) differs ~2.4 % from the registration's area-calibrated 6.759 µm by construction. Physical lengths come from the CZI metadata (0.347 µm/px); indices use pixel-count ratios. The value is logged at Checkpoint 1.
+3. **Hemisphere.** Dropped: the sections are hemisections and the atlas labels carry no side.
+4. **Statistics.** The package's relative angle is unsigned (`|angle| mod 360`, 0-180°), so the axial doubled-angle mean and resultant length do not apply. Reported per parcel: mean cos(angle) (polarity toward the pia), mean ± SD angle, share toward (< 45°) and away (> 135°), arbor length, depth, boundary fraction.
+5. **Layers.** Neurons whose xy projections overlap are placed in separate 2D label images ("layers", greedy graph colouring) so the package analyses each neuron intact; a single flattened label image would overwrite one of two overlapping neurons.
+6. **Pia target.** Tissue contour pixels within 200 µm of the atlas brain surface (excludes the hemisection cut edge, ventricles, tears and ventral truncation by construction), instead of "brain outline minus straight scan/cut edges". Distance is computed once per section on the working grid and sampled per tile (the pia is usually outside a 1 mm tile).
+7. **Throughput.** ~1 h per section is ~3 days for 68 sections on one worker; the machine (32 cores, 503 GB) allows parallel sections if the disk keeps up (measured at Checkpoint 1).
