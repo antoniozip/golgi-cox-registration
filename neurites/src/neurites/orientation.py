@@ -8,6 +8,8 @@ the pia are the same axis) is compared with the local pia axis. The deviation ru
 parallel to the surface."""
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
 from skimage.feature import structure_tensor
@@ -35,8 +37,19 @@ def _ridge_phi(mask: np.ndarray) -> np.ndarray:
     return 0.5 * np.arctan2(2 * arc, arr - acc) + np.pi / 2
 
 
-def _one(layers: list[np.ndarray], soma: Soma, dist_px: np.ndarray, radius_px: int,
-         min_skel_px: int) -> tuple[float, float, int]:
+@dataclass(frozen=True)
+class LocalAxis:
+    phi: float                 # mean skeleton axis, atan2(dc, dr), in (-pi/2, pi/2]
+    coherence: float           # 0 = isotropic, 1 = one direction
+    rows: np.ndarray           # skeleton pixels used (layer coordinates)
+    cols: np.ndarray
+    pia_phi: float             # direction toward the pia, same convention
+
+
+def local_axis(layers: list[np.ndarray], soma: Soma, dist_px: np.ndarray, radius_px: int,
+               min_skel_px: int) -> LocalAxis | None:
+    """Mean axis of the soma's own skeleton within radius_px of the soma; None if the
+    neuron is not in any layer or has fewer than min_skel_px skeleton pixels."""
     cy, cx = int(round(soma.y)), int(round(soma.x))
     r0, c0 = max(0, cy - radius_px), max(0, cx - radius_px)
     r1, c1 = cy + radius_px + 1, cx + radius_px + 1
@@ -45,17 +58,25 @@ def _one(layers: list[np.ndarray], soma: Soma, dist_px: np.ndarray, radius_px: i
         if win.any():
             break
     else:
-        return _NAN_ROW
+        return None
     ys, xs = np.nonzero(skeletonize(win))
     inside = (ys + r0 - cy) ** 2 + (xs + c0 - cx) ** 2 <= radius_px ** 2
     ys, xs = ys[inside], xs[inside]
     if len(ys) < min_skel_px:
-        return _NAN_ROW
+        return None
     phi = _ridge_phi(win)[ys, xs]
     cm, sm = np.cos(2 * phi).mean(), np.sin(2 * phi).mean()
-    mean = 0.5 * np.arctan2(sm, cm)
-    dev = np.abs((mean - _pia_phi(dist_px, cy, cx) + np.pi / 2) % np.pi - np.pi / 2)
-    return float(np.degrees(dev)), float(np.hypot(cm, sm)), int(len(ys))
+    return LocalAxis(float(0.5 * np.arctan2(sm, cm)), float(np.hypot(cm, sm)),
+                     ys + r0, xs + c0, _pia_phi(dist_px, cy, cx))
+
+
+def _one(layers: list[np.ndarray], soma: Soma, dist_px: np.ndarray, radius_px: int,
+         min_skel_px: int) -> tuple[float, float, int]:
+    ax = local_axis(layers, soma, dist_px, radius_px, min_skel_px)
+    if ax is None:
+        return _NAN_ROW
+    dev = np.abs((ax.phi - ax.pia_phi + np.pi / 2) % np.pi - np.pi / 2)
+    return float(np.degrees(dev)), ax.coherence, int(len(ax.rows))
 
 
 def neuron_orientation(layers: list[np.ndarray], somas: list[Soma], dist_px: np.ndarray,

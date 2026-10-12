@@ -85,3 +85,15 @@ def test_soma_in_the_second_layer_and_empty_input():
     df = neuron_orientation([a, b], [_soma()], _dist_up(), PX, 100.0, 20)
     assert list(df["soma_id"]) == [1] and df.iloc[0]["orient_dev_deg"] < 10
     assert len(neuron_orientation([a], [], _dist_up(), PX, 100.0, 20)) == 0
+
+
+def test_local_axis_exposes_axis_and_pixels_used():
+    from neurites.orientation import local_axis
+    img = np.zeros((H, W), np.int32)
+    _draw(img, 1, 130, 130, [(-1, 0), (1, 0)])
+    ax = local_axis([img], _soma(), _dist_up(), int(100 / PX), 20)
+    assert abs(np.sin(ax.phi)) < 0.1                       # axis along the rows (vertical)
+    assert abs(np.cos(ax.pia_phi)) > 0.99 and ax.coherence > 0.7
+    assert len(ax.rows) == len(ax.cols) > 20
+    assert np.all((ax.rows - 130) ** 2 + (ax.cols - 130) ** 2 <= int(100 / PX) ** 2)
+    assert local_axis([np.zeros((H, W), np.int32)], _soma(), _dist_up(), int(100 / PX), 20) is None
