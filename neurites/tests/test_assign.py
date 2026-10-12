@@ -1,6 +1,8 @@
 import numpy as np
+import pytest
 
-from neurites.assign import assign_geodesic
+from neurites.assign import assign_flat_watershed, assign_geodesic, assign_neurites
+from neurites.config import AssignCfg
 
 PX, ZUM = 1.0, 5.0
 
@@ -91,3 +93,31 @@ def test_shape_mismatch_raises():
     import pytest
     with pytest.raises(ValueError):
         assign_geodesic(np.zeros((2, 3, 3), bool), np.zeros((2, 3, 4), np.int32), PX, ZUM, 10.0)
+
+
+def _crossing():
+    shape = (10, 80, 120)
+    soma = np.zeros(shape, np.int32)
+    neu = np.zeros(shape, bool)
+    soma[2, 38:43, 20:25] = 1                    # A: soma end x=25, crosses at x=62 (37 px)
+    neu[2, 40, 25:110] = True
+    soma[8, 10:15, 60:65] = 2                    # B: soma end y=15, crosses at y=40 (25 px)
+    neu[8, 15:70, 62] = True
+    return neu, soma
+
+
+def test_flat_baseline_merges_across_depth_geodesic_does_not():
+    neu, soma = _crossing()
+    flat = assign_flat_watershed(neu, soma, PX, max_arbor_um=500.0)
+    assert len(flat) == 1
+    assert flat[0][40, 100] == 2          # characterisation: B's flood runs through
+                                          # the crossing and steals A's far dendrite
+    geo = assign_neurites(neu, soma, PX, ZUM, AssignCfg(method="geodesic", max_arbor_um=500.0))
+    owners = {int(l[40, 100]) for l in geo}
+    assert owners == {0, 1}               # neuron A keeps it (in its own layer)
+
+
+def test_dispatch_unknown_method():
+    neu, soma = _crossing()
+    with pytest.raises(ValueError, match="nope"):
+        assign_neurites(neu, soma, PX, ZUM, AssignCfg(method="nope"))

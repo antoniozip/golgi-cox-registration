@@ -2,8 +2,12 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy import sparse
+from scipy import ndimage, sparse
 from scipy.sparse.csgraph import dijkstra
+from skimage.segmentation import watershed
+
+from neurites.config import AssignCfg
+from neurites.layers import flatten_layers
 
 _OFFSETS = [(dz, dy, dx) for dz in (-1, 0, 1) for dy in (-1, 0, 1)
             for dx in (-1, 0, 1) if (dz, dy, dx) > (0, 0, 0)]       # 13 of 26
@@ -72,3 +76,30 @@ def assign_geodesic(neurite_mask: np.ndarray, soma_labels: np.ndarray, px_um: fl
     node_label[reached] = lookup[src[reached]]
     out[mask] = node_label
     return out
+
+
+def assign_flat_watershed(neurite_mask: np.ndarray, soma_labels: np.ndarray,
+                          px_um: float, max_arbor_um: float) -> list[np.ndarray]:
+    """Baseline: flood from the somata over the stack's minimum projection (all
+    depths collapsed). Neurons overlapping in xy but not in depth get merged or
+    stolen from; kept to compare against assign_geodesic."""
+    soma2d = soma_labels.max(axis=0)
+    mask2d = neurite_mask.any(axis=0) | (soma2d > 0)
+    if not (soma2d > 0).any():
+        return []
+    lab = watershed(np.zeros(mask2d.shape, np.float32), markers=soma2d, mask=mask2d,
+                    connectivity=2).astype(np.int32)
+    far = ndimage.distance_transform_edt(soma2d == 0) * px_um > max_arbor_um
+    lab[far] = 0
+    return [lab]
+
+
+def assign_neurites(neurite_mask: np.ndarray, soma_labels: np.ndarray, px_um: float,
+                    z_um: float, cfg: AssignCfg) -> list[np.ndarray]:
+    """Neuron label layers (2D int32 images, labels = soma labels)."""
+    if cfg.method == "geodesic":
+        lab3d = assign_geodesic(neurite_mask, soma_labels, px_um, z_um, cfg.max_arbor_um)
+        return flatten_layers(lab3d)
+    if cfg.method == "flat":
+        return assign_flat_watershed(neurite_mask, soma_labels, px_um, cfg.max_arbor_um)
+    raise ValueError(f"unknown assign method: {cfg.method!r}")

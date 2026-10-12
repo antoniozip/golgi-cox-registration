@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import dataclasses
 import json
 import logging
 import time
@@ -17,6 +18,7 @@ import numpy as np
 import tifffile
 from aicspylibczi import CziFile
 
+from neurites.assign import assign_neurites
 from neurites.config import REPO_ROOT, load_config
 from neurites.czi_io import read_gray_stack, scene_ref
 from neurites.neurite import segment_neurites
@@ -72,19 +74,32 @@ def main() -> int:
         stack = read_gray_stack(czi, ref, y0, x0, ch, cw, cfg.io.scale, cfg.io.z_workers)
         t1 = time.perf_counter()
         px_um = ref.um_per_px / cfg.io.scale
-        somas, _ = detect_somata(stack, px_um, cfg.soma)
+        somas, soma_labels = detect_somata(stack, px_um, cfg.soma)
         t2 = time.perf_counter()
         nm = segment_neurites(stack, px_um, cfg.neurite)
         t3 = time.perf_counter()
-        fig = crop_panels(stack, somas, nm, px_um, focus_z=args.focus_z)
+        extra, n_layers, assign_s = [], {}, {}
+        for method in ("geodesic", "flat"):
+            ta = time.perf_counter()
+            acfg = dataclasses.replace(cfg.assign, method=method)
+            layers = assign_neurites(nm, soma_labels, px_um, ref.z_um, acfg)
+            assign_s[method] = time.perf_counter() - ta
+            n_layers[method] = len(layers)
+            comp = np.zeros(stack.shape[1:], np.int32)
+            for lay in layers:                       # later layers fill the gaps
+                comp = np.where(comp == 0, lay, comp)
+            extra.append((f"{method}: {len(layers)} layer(s)", comp))
+        fig = crop_panels(stack, somas, nm, px_um, extra=extra, focus_z=args.focus_z)
         out = out_dir / f"{args.section}_{tag}.png"
         fig.savefig(out, dpi=110)
         plt.close(fig)
         fz = default_focus_z(somas, stack.shape[0]) if args.focus_z is None else args.focus_z
         logger.info("%s: %d somata, neurite fraction %.3f (3D), focal z=%d plane %.3f -> %s "
-                    "[read %.1fs, soma %.1fs, neurite %.1fs, total %.1fs]",
-                    tag, len(somas), nm.mean(), fz, nm[fz].mean(), out.name, t1 - t0, t2 - t1, t3 - t2,
-                    time.perf_counter() - t0)
+                    "layers geodesic=%d flat=%d "
+                    "[read %.1fs, soma %.1fs, neurite %.1fs, assign geodesic %.1fs flat %.1fs, total %.1fs]",
+                    tag, len(somas), nm.mean(), fz, nm[fz].mean(), out.name,
+                    n_layers["geodesic"], n_layers["flat"], t1 - t0, t2 - t1, t3 - t2,
+                    assign_s["geodesic"], assign_s["flat"], time.perf_counter() - t0)
     return 0
 
 
