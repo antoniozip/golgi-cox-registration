@@ -68,6 +68,8 @@ class StatsCfg:
     boundary_um: float = 78.0
     min_area_px: int = 30
     centre_offset_flag_um: float = 15.0
+    orient_radius_um: float = 100.0         # local arbor orientation: skeleton within this of the soma
+    orient_min_skel_px: int = 20            # fewer skeleton pixels -> orientation NaN
 
 
 @dataclass(frozen=True)

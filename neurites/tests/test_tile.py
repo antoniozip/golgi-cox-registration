@@ -26,6 +26,7 @@ def test_analyse_stack_finds_neuron_pointing_to_pia():
     assert bool(row["has_vector"]) and row["rel_angle_deg"] < 30
     assert abs(row["soma_x_px"] - 100) < 3 and abs(row["soma_y_px"] - 120) < 3
     assert row["centre_offset_um"] < 15
+    assert row["orient_dev_deg"] < 25 and row["orient_coherence"] > 0.3   # dendrite along the pia axis
 
 
 def test_empty_stack_gives_empty_result():

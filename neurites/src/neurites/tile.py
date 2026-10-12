@@ -14,6 +14,7 @@ from neurites.czi_io import SceneRef, read_gray_stack
 from neurites.direction import neuron_vectors
 from neurites.inputs import SectionInputs
 from neurites.neurite import segment_neurites
+from neurites.orientation import neuron_orientation
 from neurites.soma import Soma, detect_somata
 from neurites.tiling import Tile, tile_owns
 
@@ -22,7 +23,8 @@ logger = logging.getLogger(__name__)
 NEURON_COLUMNS = ["section", "tile_iy", "tile_ix", "soma_id", "scene_y", "scene_x",
                   "z_plane", "soma_radius_um", "parcel_id", "boundary_um",
                   "near_boundary", "has_vector", "rel_angle_deg", "abs_angle_deg",
-                  "length_um", "depth_um", "centre_offset_um", "area_px", "layer"]
+                  "length_um", "depth_um", "centre_offset_um", "area_px", "layer",
+                  "orient_dev_deg", "orient_coherence", "orient_n_px"]
 
 
 @dataclass(frozen=True)
@@ -46,7 +48,9 @@ def analyse_stack(stack: np.ndarray, px_um: float, z_um: float,
         return StackResult(somas, layers, vec)
     info = pd.DataFrame([{"soma_id": s.label, "soma_y_px": s.y, "soma_x_px": s.x,
                           "z_plane": s.z, "soma_radius_um": s.radius_um} for s in somas])
-    table = vec.merge(info, on="soma_id", how="left")
+    orient = neuron_orientation(layers, somas, dist_px, px_um, cfg.stats.orient_radius_um,
+                                cfg.stats.orient_min_skel_px)
+    table = vec.merge(info, on="soma_id", how="left").merge(orient, on="soma_id", how="left")
     table["centre_offset_um"] = px_um * np.hypot(table["centre_x_px"] - table["soma_x_px"],
                                                  table["centre_y_px"] - table["soma_y_px"])
     return StackResult(somas, layers, table)
@@ -90,6 +94,6 @@ def process_tile(czi, ref: SceneRef, tile: Tile, inputs: SectionInputs, section:
     t["boundary_um"] = inputs.boundary_um[iy, ix]
     t["near_boundary"] = t["boundary_um"] < cfg.stats.boundary_um
     far = t["depth_um"] > cfg.pia.max_distance_um
-    t.loc[far, ["rel_angle_deg", "abs_angle_deg"]] = np.nan
+    t.loc[far, ["rel_angle_deg", "abs_angle_deg", "orient_dev_deg"]] = np.nan
     t["section"], t["tile_iy"], t["tile_ix"] = section, tile.iy, tile.ix
     return t[NEURON_COLUMNS].reset_index(drop=True)
