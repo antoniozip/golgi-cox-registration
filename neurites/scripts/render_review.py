@@ -50,6 +50,14 @@ def pick_cells(neurons: pd.DataFrame, core_px: int, cell_px: int,
     return chosen
 
 
+def _crop(a: np.ndarray, y0: int, x0: int, n: int) -> np.ndarray:
+    """a[y0:y0+n, x0:x0+n] padded with zeros to (n, n) where it leaves the bundle."""
+    out = np.zeros((n, n), a.dtype)
+    sub = a[max(0, y0):y0 + n, max(0, x0):x0 + n]
+    out[:sub.shape[0], :sub.shape[1]] = sub
+    return out
+
+
 def render_section(name: str) -> bool:
     cfg = load_config()
     base = REPO_ROOT / cfg.io.out_dir
@@ -76,9 +84,10 @@ def render_section(name: str) -> bool:
         oy, ox = qa["origin"]
         sy0, sx0 = iy * core_px + ky * cell_px, ix * core_px + kx * cell_px
         y0, x0 = int((sy0 - oy) * scale), int((sx0 - ox) * scale)
-        gray = qa["gray_min"][y0:y0 + n, x0:x0 + n]
-        lab = qa["labels"][y0:y0 + n, x0:x0 + n]
-        ax.imshow(gray, cmap="gray", vmin=0, vmax=255)
+        gray = _crop(qa["gray_min"], y0, x0, n)
+        lab = _crop(qa["labels"], y0, x0, n)
+        lo, hi = np.percentile(gray[gray > 0], [1, 99]) if (gray > 0).any() else (0, 255)
+        ax.imshow(gray, cmap="gray", vmin=lo, vmax=hi)
         rows = neurons[(neurons.tile_iy == iy) & (neurons.tile_ix == ix)].set_index("soma_id")
         edge = find_boundaries(lab, mode="inner")
         rgba = np.zeros(lab.shape + (4,), np.float32)
@@ -96,6 +105,8 @@ def render_section(name: str) -> bool:
                         color=CMAP(NORM(r["orient_dev_deg"])), lw=3, solid_capstyle="round")
                 ax.plot(x, y, ".", color="yellow", ms=4)
         parcel = int(rows.loc[rows["orient_dev_deg"].notna(), "parcel_id"].mode().iat[0])
+        ax.set_xlim(0, n)
+        ax.set_ylim(n, 0)
         ax.set_title(f"tile ({iy},{ix}) cell ({ky},{kx}), parcel {parcel}", fontsize=10)
         ax.axis("off")
     valid = int(neurons["orient_dev_deg"].notna().sum())
