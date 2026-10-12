@@ -47,3 +47,47 @@ def test_no_somata_gives_empty():
     neu = np.ones((2, 5, 5), bool)
     lab = assign_geodesic(neu, np.zeros((2, 5, 5), np.int32), PX, ZUM, 100.0)
     assert not lab.any()
+
+
+def _col(shape=(8, 12, 12)):
+    return np.zeros(shape, np.int32), np.zeros(shape, bool)
+
+
+def test_dendrite_climbs_planes():
+    soma, neu = _col()
+    soma[2, 5, 5] = 1
+    for k in range(1, 5):
+        neu[2 + k, 5, 5 + k] = True
+    lab = assign_geodesic(neu, soma, PX, ZUM, 500.0)
+    assert all(lab[2 + k, 5, 5 + k] == 1 for k in range(1, 5))
+
+
+def test_z_step_weighted_by_z_um():
+    soma, neu = _col()
+    soma[1, 5, 5] = 1
+    neu[2:6, 5, 5] = True                       # 4 planes up: 20 um
+    assert assign_geodesic(neu, soma, PX, ZUM, 20.1)[5, 5, 5] == 1
+    assert assign_geodesic(neu, soma, PX, ZUM, 19.9)[5, 5, 5] == 0
+
+
+def test_diagonal_edge_length():
+    soma, neu = _col()
+    soma[2, 5, 5] = 1
+    neu[3, 6, 6] = True                         # sqrt(25 + 1 + 1) = 5.196 um
+    assert assign_geodesic(neu, soma, PX, ZUM, 5.2)[3, 6, 6] == 1
+    assert assign_geodesic(neu, soma, PX, ZUM, 5.19)[3, 6, 6] == 0
+
+
+def test_isolated_and_touching_somata_keep_labels():
+    soma, neu = _col()
+    soma[1, 2, 2] = 7
+    soma[4, 8, 8] = 3
+    soma[4, 8, 9] = 4
+    lab = assign_geodesic(neu, soma, PX, ZUM, 100.0)
+    assert lab[1, 2, 2] == 7 and lab[4, 8, 8] == 3 and lab[4, 8, 9] == 4
+
+
+def test_shape_mismatch_raises():
+    import pytest
+    with pytest.raises(ValueError):
+        assign_geodesic(np.zeros((2, 3, 3), bool), np.zeros((2, 3, 4), np.int32), PX, ZUM, 10.0)
