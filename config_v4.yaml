@@ -224,6 +224,13 @@ neurites:
   tile:
     core_um: 1000.0
     halo_um: 300.0
+  soma:                        # tuned at Checkpoint 2 (user: somata up to ~10x larger than 8-20 um)
+    min_diam_um: 12.0
+    max_diam_um: 70.0
+  neurite:
+    rel_thresh: 0.40
+    min_response: 0.06
+    min_component_um: 40.0
   assign:
     method: geodesic           # geodesic | flat (flattened-watershed baseline)
     max_arbor_um: 300.0
