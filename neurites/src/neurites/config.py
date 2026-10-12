@@ -21,7 +21,8 @@ class IoCfg:
     out_dir: str = "v4/neurites"
     registration_px_um: float = 6.75870407905835   # pinned registration pixel
     thumb_width: int = 2048                 # scene thumbnail width for mapping
-    ncc_min: float = 0.6                    # scene/TIFF match below this is flagged
+    tiff_downsample: float = 20.0           # registration TIFF = scene / this
+    match_min: float = 0.8                  # scene/TIFF footprint IoU below this is flagged
 
 
 @dataclass(frozen=True)

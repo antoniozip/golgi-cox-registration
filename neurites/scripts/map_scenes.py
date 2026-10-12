@@ -1,5 +1,6 @@
-"""Match every CZI scene to its registered section (scene <-> TIFF, dihedral op,
-shift) and write v4/neurites/scene_map.json. Resumable per slide; slides run in
+"""Match every CZI scene to its registered section (scanned-footprint IoU between
+the scene at 1/tiff_downsample and the TIFF, top-left aligned) and write
+v4/neurites/scene_map.json. Resumable per slide; slides run in
 parallel processes. A one-time cost of ~25 min per slide (one plane decoded)."""
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from scipy.optimize import linear_sum_assignment
 
 from neurites.config import REPO_ROOT, load_config
 from neurites.czi_io import SceneRef, find_slide_czi, scene_ref
-from neurites.grid import fit_scene_to_tiff
+from neurites.grid import footprint_iou
 from neurites.sections import list_sections
 
 logger = logging.getLogger("map_scenes")
@@ -37,10 +38,18 @@ def _dump_json(path: Path, obj: dict) -> None:
     os.replace(tmp, path)
 
 
-def read_thumb(czi: CziFile, ref: SceneRef, out_w: int) -> np.ndarray:
-    """Gray thumbnail (middle z plane) of one scene, `out_w` pixels wide."""
+def content_hw(tiff: np.ndarray) -> tuple[int, int]:
+    """Extent of the TIFF content (bbox of tiff > 0, top-left anchored)."""
+    ys, xs = np.nonzero(tiff > 0)
+    if ys.size == 0:
+        return 0, 0
+    return int(ys.max()) + 1, int(xs.max()) + 1
+
+
+def read_thumb(czi: CziFile, ref: SceneRef, downsample: float) -> np.ndarray:
+    """Gray thumbnail (middle z plane) of one scene at 1/downsample."""
     a = czi.read_mosaic(region=(ref.x0, ref.y0, ref.w, ref.h),
-                        scale_factor=out_w / ref.w, C=0, Z=ref.n_z // 2)
+                        scale_factor=1.0 / downsample, C=0, Z=ref.n_z // 2)
     return np.asarray(a).reshape(a.shape[-3:])[..., :3].mean(-1).astype(np.float32)
 
 
@@ -76,11 +85,11 @@ def map_slide(series: str, names: list[str], tiffs: dict[str, str]) -> dict:
     czi = CziFile(path)
     n_scenes = len(czi.get_dims_shape())
     refs = [scene_ref(czi, path, s) for s in range(n_scenes)]
-    thumbs = [read_thumb(czi, r, cfg.io.thumb_width) for r in refs]
-    tiff_imgs = {n: tifffile.imread(tiffs[n]).astype(np.float32) for n in names}
-    fits = {(s, n): fit_scene_to_tiff(thumbs[s], tiff_imgs[n])
+    thumbs = [read_thumb(czi, r, cfg.io.tiff_downsample) for r in refs]
+    tiff_imgs = {n: tifffile.imread(tiffs[n]) for n in names}
+    ious = {(s, n): footprint_iou(thumbs[s], tiff_imgs[n])
             for s in range(n_scenes) for n in names}
-    cost = np.array([[-fits[(s, n)].ncc for n in names] for s in range(n_scenes)])
+    cost = np.array([[-ious[(s, n)] for n in names] for s in range(n_scenes)])
     if n_scenes != len(names):
         logger.warning("slide %s: %d scenes but %d sections", series, n_scenes, len(names))
     pairs, missing, spare = match_scenes(cost, names)
@@ -90,11 +99,12 @@ def map_slide(series: str, names: list[str], tiffs: dict[str, str]) -> dict:
         logger.warning("slide %s: scene %d has no section", series, s)
     out = {}
     for s, c in pairs:
-        n, f = names[c], fits[(s, names[c])]
-        out[n] = {"scene": int(s), "op": f.op, "shift_yx": list(f.shift_yx),
-                  "ncc": f.ncc, "scene_hw": [refs[s].h, refs[s].w],
-                  "thumb_hw": list(thumbs[s].shape), "tiff_hw": list(tiff_imgs[n].shape),
-                  "czi": str(path)}
+        n = names[c]
+        out[n] = {"scene": int(s), "op": "id", "shift_yx": [0.0, 0.0],
+                  "iou": ious[(s, n)], "scene_hw": [refs[s].h, refs[s].w],
+                  "thumb_hw": list(thumbs[s].shape),
+                  "tiff_hw": list(content_hw(tiff_imgs[n])),
+                  "canvas_hw": list(tiff_imgs[n].shape), "czi": str(path)}
     return {"records": out, "missing": missing}
 
 
@@ -135,8 +145,8 @@ def main() -> int:
             _dump_json(miss_path, missing)
             logger.info("mapped %s", ser)
     absent = [n for n in expected if n not in done]
-    low = {n: r["ncc"] for n, r in done.items() if r["ncc"] < cfg.io.ncc_min}
-    logger.info("%d of %d sections mapped; %d absent: %s; %d below ncc_min: %s",
+    low = {n: r["iou"] for n, r in done.items() if r["iou"] < cfg.io.match_min}
+    logger.info("%d of %d sections mapped; %d absent: %s; %d below match_min: %s",
                 len(done), len(expected), len(absent), absent, len(low), low)
     if failed:
         logger.error("%d slides failed: %s", len(failed), failed)

@@ -51,3 +51,10 @@ def test_pick_regions_non_overlapping_and_central_first():
             assert abs(y - y2) >= 400 or abs(x - x2) >= 400
     assert bench.pick_regions(300, 300, 400, 3) == []
     assert len(bench.pick_regions(500, 500, 400, 3)) == 1
+
+
+def test_content_hw():
+    t = np.zeros((50, 60), np.uint16)
+    t[0:12, 0:30] = 7
+    assert ms.content_hw(t) == (12, 30)
+    assert ms.content_hw(np.zeros((5, 5), np.uint16)) == (0, 0)

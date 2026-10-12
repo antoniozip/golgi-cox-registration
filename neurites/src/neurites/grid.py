@@ -10,8 +10,6 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import ArrayLike
-from scipy import ndimage
-from skimage.registration import phase_cross_correlation
 
 DIHEDRAL_OPS: tuple[str, ...] = ("id", "r90", "r180", "r270", "fx", "fy", "tr", "atr")
 INVERSE_OP: dict[str, str] = {"id": "id", "r90": "r270", "r270": "r90", "r180": "r180",
@@ -44,49 +42,22 @@ def op_point(op: str, y: ArrayLike, x: ArrayLike, h: int, w: int) -> Coords:
             "tr": lambda: (x, y), "atr": lambda: (w - 1 - x, h - 1 - y)}[op]()
 
 
-@dataclass(frozen=True)
-class SceneFit:
-    op: str
-    shift_yx: tuple[float, float]
-    ncc: float
-
-
-def _standardise(a: np.ndarray) -> np.ndarray:
-    a = a.astype(np.float32)
-    a = a - a.mean()
-    s = a.std()
-    return a / (s if s > 0 else 1.0)
-
-
-def _fit_shape(a: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
-    out = np.zeros(shape, a.dtype)
+def _pad_crop(a: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """Top-left aligned pad (False) / crop of a boolean array to `shape`."""
+    out = np.zeros(shape, bool)
     h, w = min(shape[0], a.shape[0]), min(shape[1], a.shape[1])
     out[:h, :w] = a[:h, :w]
     return out
 
 
-def fit_scene_to_tiff(thumb: np.ndarray, tiff: np.ndarray) -> SceneFit:
-    """Dihedral op (and residual translation) that registers a scene thumbnail
-    onto the registration TIFF; ncc = normalised cross-correlation after it."""
-    ref = _standardise(ndimage.gaussian_filter(tiff.astype(np.float32), 2))
-    best: tuple[float, str, np.ndarray] | None = None
-    for op in DIHEDRAL_OPS:
-        t = apply_op(thumb.astype(np.float32), op)
-        t = ndimage.zoom(t, (tiff.shape[0] / t.shape[0], tiff.shape[1] / t.shape[1]),
-                         order=1)
-        t = _standardise(ndimage.gaussian_filter(_fit_shape(t, tiff.shape), 2))
-        ncc = float((t * ref).mean())
-        if best is None or ncc > best[0]:
-            best = (ncc, op, t)
-    assert best is not None
-    ncc, op, t = best
-    # Plain (un-whitened) cross-correlation: phase whitening is noise-dominated on
-    # smooth tissue images and returns a zero shift.
-    shift, _, _ = phase_cross_correlation(ref, t, upsample_factor=1, normalization=None)
-    ncc2 = float((ndimage.shift(t, shift, order=1) * ref).mean())
-    if ncc2 > ncc:
-        return SceneFit(op, (float(shift[0]), float(shift[1])), ncc2)
-    return SceneFit(op, (0.0, 0.0), ncc)
+def footprint_iou(thumb: np.ndarray, tiff: np.ndarray) -> float:
+    """IoU of the scanned-region footprints of a scene thumbnail (<250: tissue
+    on a white background) and a registration TIFF (>0: bright on a 0
+    background), both padded/cropped top-left to the TIFF canvas."""
+    ft = _pad_crop(np.asarray(thumb) < 250, tiff.shape)
+    fr = np.asarray(tiff) > 0
+    union = np.logical_or(ft, fr).sum()
+    return float(np.logical_and(ft, fr).sum() / union) if union else 0.0
 
 
 def _scale(p: ArrayLike, n_in: int, n_out: int) -> np.ndarray:
@@ -102,6 +73,11 @@ class GridMap:
     op: str
     shift_yx: tuple[float, float]
     ref_um: float                      # scene um per pixel (CZI metadata)
+    canvas_hw: tuple[int, int] | None = None   # TIFF file shape; None = tiff_hw
+
+    @property
+    def _canvas(self) -> tuple[int, int]:
+        return self.canvas_hw if self.canvas_hw is not None else self.tiff_hw
 
     def scene_to_tiff(self, y: ArrayLike, x: ArrayLike) -> Coords:
         (sh, sw), (th, tw), (H, W) = self.scene_hw, self.thumb_hw, self.tiff_hw
@@ -119,11 +95,11 @@ class GridMap:
         return _scale(y, th, sh), _scale(x, tw, sw)
 
     def tiff_to_work(self, ty: ArrayLike, tx: ArrayLike) -> Coords:
-        (H, W), (wh, ww) = self.tiff_hw, self.work_hw
+        (H, W), (wh, ww) = self._canvas, self.work_hw
         return _scale(ty, H, wh), _scale(tx, W, ww)
 
     def work_to_tiff(self, wy: ArrayLike, wx: ArrayLike) -> Coords:
-        (H, W), (wh, ww) = self.tiff_hw, self.work_hw
+        (H, W), (wh, ww) = self._canvas, self.work_hw
         return _scale(wy, wh, H), _scale(wx, ww, W)
 
     def scene_to_work(self, y: ArrayLike, x: ArrayLike) -> Coords:
@@ -140,4 +116,5 @@ def gridmap_from_record(rec: dict, work_hw: tuple[int, int], ref_um: float) -> G
     """Build a GridMap from a scene_map.json record."""
     return GridMap(tuple(rec["scene_hw"]), tuple(rec["thumb_hw"]),
                    tuple(rec["tiff_hw"]), tuple(work_hw), rec["op"],
-                   tuple(rec["shift_yx"]), ref_um)
+                   tuple(rec["shift_yx"]), ref_um,
+                   tuple(rec["canvas_hw"]) if rec.get("canvas_hw") else None)
