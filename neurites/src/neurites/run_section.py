@@ -57,7 +57,8 @@ def run_section(section: Section, cfg: NeuritesConfig, *, tiles_filter=None,
                 continue
             for attempt in (1, 2):
                 try:
-                    df = process_tile(czi, ref, tile, inputs, section.name, cfg)
+                    qa = (out / "qa" / f"tile_{tile.iy:02d}_{tile.ix:02d}.npz") if save_qa else None
+                    df = process_tile(czi, ref, tile, inputs, section.name, cfg, qa)
                     df.to_csv(csv, index=False)
                     break
                 except Exception:                            # noqa: BLE001 - retry once

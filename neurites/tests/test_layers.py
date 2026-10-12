@@ -25,3 +25,12 @@ def test_separate_neurons_share_one_layer():
 
 def test_empty_volume():
     assert flatten_layers(np.zeros((3, 8, 8), np.int32)) == []
+
+
+def test_composite_first_layer_wins():
+    from neurites.layers import composite_layers
+    a = np.zeros((6, 6), np.int32); a[1:3, 1:3] = 1
+    b = np.zeros((6, 6), np.int32); b[2:5, 2:5] = 2
+    c = composite_layers([a, b])
+    assert c[1, 1] == 1 and c[2, 2] == 1 and c[4, 4] == 2 and c[0, 0] == 0
+    assert composite_layers([]).shape == (0, 0)

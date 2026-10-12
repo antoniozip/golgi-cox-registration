@@ -17,9 +17,9 @@ from skimage.morphology import skeletonize
 
 from neurites.soma import Soma
 
-COLUMNS = ["soma_id", "orient_dev_deg", "orient_coherence", "orient_n_px"]
+COLUMNS = ["soma_id", "orient_dev_deg", "orient_coherence", "orient_n_px", "orient_axis_deg"]
 _GRAD_BASE_PX = 10                       # baseline of the central difference for the pia axis
-_NAN_ROW = (np.nan, np.nan, 0)
+_NAN_ROW = (np.nan, np.nan, 0, np.nan)
 
 
 def _pia_phi(dist_px: np.ndarray, cy: int, cx: int) -> float:
@@ -71,23 +71,24 @@ def local_axis(layers: list[np.ndarray], soma: Soma, dist_px: np.ndarray, radius
 
 
 def _one(layers: list[np.ndarray], soma: Soma, dist_px: np.ndarray, radius_px: int,
-         min_skel_px: int) -> tuple[float, float, int]:
+         min_skel_px: int) -> tuple[float, float, int, float]:
     ax = local_axis(layers, soma, dist_px, radius_px, min_skel_px)
     if ax is None:
         return _NAN_ROW
     dev = np.abs((ax.phi - ax.pia_phi + np.pi / 2) % np.pi - np.pi / 2)
-    return float(np.degrees(dev)), ax.coherence, int(len(ax.rows))
+    return float(np.degrees(dev)), ax.coherence, int(len(ax.rows)), float(np.degrees(ax.phi))
 
 
 def neuron_orientation(layers: list[np.ndarray], somas: list[Soma], dist_px: np.ndarray,
                        px_um: float, radius_um: float, min_skel_px: int) -> pd.DataFrame:
     """One row per soma: axial deviation (deg) of its local skeleton orientation from
     the pia axis, the orientation coherence (0 = isotropic, 1 = one direction) and
-    the number of skeleton pixels used. NaN where the arbor is too small."""
+    the number of skeleton pixels used and the mean axis angle (deg, atan2(dc, dr) in layer
+    pixel coordinates, so (dr, dc) = (cos, sin)). NaN where the arbor is too small."""
     radius_px = max(1, int(round(radius_um / px_um)))
     rows = []
     for soma in somas:
-        dev, coh, n = _one(layers, soma, dist_px, radius_px, min_skel_px)
-        rows.append({"soma_id": soma.label, "orient_dev_deg": dev,
-                     "orient_coherence": coh, "orient_n_px": n})
+        dev, coh, n, axis = _one(layers, soma, dist_px, radius_px, min_skel_px)
+        rows.append({"soma_id": soma.label, "orient_dev_deg": dev, "orient_coherence": coh,
+                     "orient_n_px": n, "orient_axis_deg": axis})
     return pd.DataFrame(rows, columns=COLUMNS)

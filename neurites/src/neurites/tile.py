@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -13,6 +14,7 @@ from neurites.config import NeuritesConfig
 from neurites.czi_io import SceneRef, read_gray_stack
 from neurites.direction import neuron_vectors
 from neurites.inputs import SectionInputs
+from neurites.layers import composite_layers
 from neurites.neurite import segment_neurites
 from neurites.orientation import neuron_orientation
 from neurites.soma import Soma, detect_somata
@@ -24,7 +26,7 @@ NEURON_COLUMNS = ["section", "tile_iy", "tile_ix", "soma_id", "scene_y", "scene_
                   "z_plane", "soma_radius_um", "parcel_id", "boundary_um",
                   "near_boundary", "has_vector", "rel_angle_deg", "abs_angle_deg",
                   "length_um", "depth_um", "centre_offset_um", "area_px", "layer",
-                  "orient_dev_deg", "orient_coherence", "orient_n_px"]
+                  "orient_dev_deg", "orient_coherence", "orient_n_px", "orient_axis_deg"]
 
 
 @dataclass(frozen=True)
@@ -68,13 +70,18 @@ def _dist_for_tile(inputs: SectionInputs, tile: Tile, shape_hw: tuple[int, int],
 
 
 def process_tile(czi, ref: SceneRef, tile: Tile, inputs: SectionInputs, section: str,
-                 cfg: NeuritesConfig) -> pd.DataFrame:
+                 cfg: NeuritesConfig, qa_path: Path | None = None) -> pd.DataFrame:
     scale = cfg.io.scale
     y0, x0, y1, x1 = tile.read
     stack = read_gray_stack(czi, ref, y0, x0, y1 - y0, x1 - x0, scale, cfg.io.z_workers)
     px_um = ref.um_per_px / scale
     dist_px = _dist_for_tile(inputs, tile, stack.shape[1:], scale, px_um)
     res = analyse_stack(stack, px_um, ref.z_um, dist_px, cfg)
+    if qa_path is not None and res.layers:
+        qa_path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(qa_path, gray_min=stack.min(axis=0),
+                            labels=composite_layers(res.layers),
+                            origin=np.array([y0, x0]), scale=scale)
     if len(res.somas) > cfg.tile.max_somata:
         logger.warning("tile %d,%d: %d somata (> %d), flagged", tile.iy, tile.ix,
                        len(res.somas), cfg.tile.max_somata)
@@ -94,6 +101,7 @@ def process_tile(czi, ref: SceneRef, tile: Tile, inputs: SectionInputs, section:
     t["boundary_um"] = inputs.boundary_um[iy, ix]
     t["near_boundary"] = t["boundary_um"] < cfg.stats.boundary_um
     far = t["depth_um"] > cfg.pia.max_distance_um
-    t.loc[far, ["rel_angle_deg", "abs_angle_deg", "orient_dev_deg"]] = np.nan
+    t.loc[far, ["rel_angle_deg", "abs_angle_deg", "orient_dev_deg",
+                 "orient_axis_deg"]] = np.nan
     t["section"], t["tile_iy"], t["tile_ix"] = section, tile.iy, tile.ix
     return t[NEURON_COLUMNS].reset_index(drop=True)

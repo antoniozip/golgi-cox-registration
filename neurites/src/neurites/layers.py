@@ -32,3 +32,13 @@ def flatten_layers(labels3d: np.ndarray) -> list[np.ndarray]:
         occ[ys, xs] |= m
         img[ys, xs][m] = lab
     return layers
+
+
+def composite_layers(layers: list[np.ndarray]) -> np.ndarray:
+    """One label image from the layers: the first layer wins, later ones fill gaps."""
+    if not layers:
+        return np.zeros((0, 0), np.int32)
+    out = layers[0].copy()
+    for lay in layers[1:]:
+        out = np.where(out == 0, lay, out)
+    return out

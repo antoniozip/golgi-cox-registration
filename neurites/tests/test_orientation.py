@@ -36,6 +36,7 @@ def test_arbor_along_the_pia_axis_is_orthogonal_to_the_surface():
     _draw(img, 1, 130, 130, [(-1, 0), (1, 0)])
     row = _run(img, _dist_up()).iloc[0]
     assert row["orient_dev_deg"] < 10 and row["orient_coherence"] > 0.7
+    assert abs(np.sin(np.radians(row["orient_axis_deg"]))) < 0.1      # axis along the rows
 
 
 def test_arbor_across_the_pia_axis_is_parallel_to_the_surface():
