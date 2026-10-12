@@ -215,3 +215,15 @@ alignment:
   # wrong basins (Dice 0.611/0.671). Moved: tx -0.31..+0.14, s000/s005
   # Dice 0.853/0.918, the others within +/-0.005.
   dorsal_centre_series: [5_MIA_Sham_Vetrino7, 3_MIA_vetrino1]
+
+# ── Neurite directionality (neurites/ package, own environment) ──────
+# Defaults live in neurites/src/neurites/config.py; keys listed here override.
+neurites:
+  io:
+    scale: 0.5                 # CZI read scale (0.694 um/px)
+  tile:
+    core_um: 1000.0
+    halo_um: 300.0
+  assign:
+    method: geodesic           # geodesic | flat (flattened-watershed baseline)
+    max_arbor_um: 300.0
