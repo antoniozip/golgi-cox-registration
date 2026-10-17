@@ -6,11 +6,13 @@ pia normal: 0 = orthogonal to the cortical surface, 90 = parallel)."""
 from __future__ import annotations
 
 import csv
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from neurites.conditions import section_condition
 from neurites.config import REPO_ROOT, NeuritesConfig
 from neurites.sections import series_of
 
@@ -77,9 +79,18 @@ def write_section_tables(name: str, cfg: NeuritesConfig,
     return out
 
 
+@lru_cache(maxsize=1)
+def _conditions() -> dict:
+    from neurites.conditions import load_conditions
+    path = REPO_ROOT / "config" / "animals.yaml"
+    return load_conditions(path) if path.exists() else {}
+
+
 def animal_group(name: str) -> tuple[str, str]:
-    """('<animal>', 'MIA' | 'Sham') from a section name."""
-    return name.split("_")[0], ("Sham" if "_sham_" in name.lower() else "MIA")
+    """('<animal>', arm label) from a section name; 'MIA'/'Sham' for the MIA batch."""
+    from neurites.conditions import arm_label, section_condition
+    animal, model, role = section_condition(name, _conditions())
+    return animal, arm_label(model, role)
 
 
 def collect_parcel_tables(out_root: Path) -> pd.DataFrame:
@@ -90,10 +101,13 @@ def collect_parcel_tables(out_root: Path) -> pd.DataFrame:
         name = p.name[: -len("_parcels.csv")]
         df = pd.read_csv(p)
         animal, group = animal_group(name)
+        _, model, role = section_condition(name, _conditions())
         df.insert(0, "section", name)
         df.insert(1, "series", series_of(name)[0])
         df.insert(2, "animal", animal)
         df.insert(3, "group", group)
+        df.insert(4, "model", model)
+        df.insert(5, "role", role)
         frames.append(df)
     allp = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
     allp.to_csv(out_root / "parcel_stats_all.csv", index=False)

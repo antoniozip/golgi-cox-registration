@@ -70,3 +70,9 @@ def test_collect_parcel_tables(tmp_path):
     assert set(allp["group"]) == {"MIA", "Sham"}
     assert set(allp["series"]) == {"3_MIA_vetrino3", "5_MIA_Sham_Vetrino1"}
     assert (tmp_path / "parcel_stats_all.csv").exists()
+
+
+def test_animal_group_unchanged_for_the_mia_batch():
+    from neurites.aggregate import animal_group
+    assert animal_group("3_MIA_vetrino3_s000") == ("3", "MIA")
+    assert animal_group("5_MIA_Sham_Vetrino7_s002") == ("5", "Sham")

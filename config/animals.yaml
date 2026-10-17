@@ -1,0 +1,46 @@
+# config/animals.yaml — approved animal -> model/role table (overrides the file names).
+# Generated from neurites/scripts/inventory.py (role = what the slide names say, majority per animal).
+# Animals 5 and 12 had slides named both ways; resolved by majority (see the ledger ruling) — CONFIRM.
+# SNI / SNI_sham are out of scope (user, 2026-10-17).
+animals:
+  '3': {model: MIA, role: case}
+  '4': {model: SNL, role: case}
+  '5': {model: MIA, role: control}   # slides: 8 control-named, 1 case-named
+  '6': {model: SNL, role: control}
+  '7': {model: SNL, role: case}
+  '8': {model: MIA, role: case}
+  '9': {model: MIA, role: control}
+  '10': {model: SNL, role: control}
+  '11': {model: MIA, role: case}
+  '12': {model: MIA, role: control}   # slides: 5 control-named, 1 case-named
+  '13': {model: SNL, role: case}
+  '14': {model: SNL, role: control}
+  '15': {model: SNL, role: case}
+  '16': {model: MIA, role: case}
+  '17': {model: MIA, role: case}
+  '18': {model: MIA, role: control}
+  '19': {model: SNL, role: control}
+  '21': {model: MIA, role: control}
+  '25': {model: BTZ, role: case}
+  '26': {model: BTZ, role: control}
+  '27': {model: BTZ, role: case}
+  '28': {model: BTZ, role: control}
+  '29': {model: BTZ, role: case}
+  '30': {model: BTZ, role: control}
+  '31': {model: BTZ, role: case}
+  '33': {model: BTZ, role: case}
+  '34': {model: BTZ, role: control}
+  '35': {model: BTZ, role: case}
+  '36': {model: BTZ, role: control}
+  '37': {model: BTZ, role: case}
+  '38': {model: BTZ, role: control}
+  '39': {model: SNL, role: case}
+  '41': {model: SNL, role: control}
+  '42': {model: MIA, role: control}
+  '43': {model: MIA, role: case}
+  '44': {model: MIA, role: control}
+  '46': {model: MIA, role: case}
+  '47': {model: MIA, role: control}
+  '48': {model: BTZ, role: control}
+  '50': {model: CCI, role: case}
+  '51': {model: CCI, role: control}
