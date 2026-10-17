@@ -19,9 +19,12 @@ def test_list_sections_excludes(tmp_path: Path):
     assert {s.group for s in secs} == {"MIA", "Veh_MIA"}
 
 
-def test_repo_has_68_sections():
+def test_repo_lists_at_least_the_first_68_sections_once():
+    """The archive grows wave by wave: the 68 sections of the first batch stay listed, no name repeats."""
     from neurites.config import REPO_ROOT
     if not (REPO_ROOT / "slices").exists():
         import pytest
         pytest.skip("no slices/")
-    assert len(list_sections()) == 68
+    names = [s.name for s in list_sections()]
+    assert len(names) == len(set(names)) >= 68
+    assert "3_MIA_vetrino3_s000" in names and "5_MIA_Sham_Vetrino7_s005" in names
