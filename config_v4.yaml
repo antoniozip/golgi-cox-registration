@@ -34,6 +34,12 @@ exclude_slices:
   - 10_SNLsham_vetrino7-004
   - 6_SNLsham_vetrino8-1
 
+# Archive folders (groups/<name>) that are out of scope: the coverage report skips them.
+# SNI / SNI_sham have CZIs but no TIFF exports; discarded by the user (2026-10-17).
+exclude_groups:
+  - SNI
+  - SNI_sham
+
 # ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
 # failure mode) ──────────────────────────────────────────────────
 # The scan TIFFs carry no resolution metadata, and the nominal
