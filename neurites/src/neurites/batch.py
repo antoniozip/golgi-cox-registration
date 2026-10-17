@@ -8,20 +8,24 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from neurites.aggregate import collect_parcel_tables, write_section_tables
-from neurites.config import REPO_ROOT, load_config
+from neurites.config import REPO_ROOT, config_fingerprint, load_config
 from neurites.run_section import run_section
 from neurites.sections import Section, list_sections
 
 logger = logging.getLogger(__name__)
 
 
-def pending_sections(sections: list[Section], out_root: Path,
-                     force: bool = False) -> list[Section]:
+def pending_sections(sections: list[Section], out_root: Path, force: bool = False,
+                     config: str | None = None) -> list[Section]:
+    """Sections still to run. A complete section made with another config (fingerprint
+    `config`) is pending again; one with no fingerprint is a legacy manifest and is kept."""
     todo = []
     for s in sections:
         m = out_root / s.name / "manifest.json"
-        if not force and m.exists() and json.load(open(m)).get("status") == "complete":
-            continue
+        if not force and m.exists():
+            done = json.load(open(m))
+            if done.get("status") == "complete" and done.get("config", config) == config:
+                continue
         todo.append(s)
     return todo
 
@@ -59,7 +63,7 @@ def main() -> int:
     cfg = load_config()
     out_root = REPO_ROOT / cfg.io.out_dir
     sections = [s for s in list_sections() if not args.only or s.name in args.only]
-    todo = pending_sections(sections, out_root, args.force)
+    todo = pending_sections(sections, out_root, args.force, config_fingerprint(cfg))
     logger.info("%d of %d sections to run", len(todo), len(sections))
     results = run_batch([s.name for s in todo], args.workers, args.force)
     collect_parcel_tables(out_root)

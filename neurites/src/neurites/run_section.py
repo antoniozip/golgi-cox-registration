@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from aicspylibczi import CziFile
 
-from neurites.config import REPO_ROOT, NeuritesConfig, load_config
+from neurites.config import REPO_ROOT, NeuritesConfig, config_fingerprint, load_config
 from neurites.czi_io import scene_ref
 from neurites.inputs import SectionInputs, load_section_inputs
 from neurites.sections import Section, list_sections
@@ -28,22 +28,39 @@ def _atomic_json(path: Path, obj: dict) -> None:
     os.replace(tmp, path)
 
 
+def scene_match_flags(rec: dict, match_min: float) -> list[str]:
+    return [f"low scene match iou={rec['iou']:.2f}"] if rec["iou"] < match_min else []
+
+
+def _made_with_other_config(manifest_path: Path, fingerprint: str) -> bool:
+    """True when an earlier manifest names a different config (no name = legacy, kept)."""
+    if not manifest_path.exists():
+        return False
+    return json.load(open(manifest_path)).get("config", fingerprint) != fingerprint
+
+
 def run_section(section: Section, cfg: NeuritesConfig, *, tiles_filter=None,
                 force: bool = False, save_qa: bool = True) -> dict:
     out = REPO_ROOT / cfg.io.out_dir / section.name
     tiles_dir = out / "tiles"
     tiles_dir.mkdir(parents=True, exist_ok=True)
+    fingerprint = config_fingerprint(cfg)
+    if _made_with_other_config(out / "manifest.json", fingerprint):
+        logger.warning("%s: earlier tiles were made with other settings; redoing them", section.name)
+        force = True
     manifest: dict = {"section": section.name, "status": "failed", "failed_tiles": [],
-                      "n_tiles": 0, "n_neurons": 0, "flags": []}
+                      "n_tiles": 0, "n_neurons": 0, "flags": [], "config": fingerprint}
     t_start = time.time()
     try:
         recs = json.load(open(REPO_ROOT / cfg.io.out_dir / "scene_map.json"))
         rec = recs[section.name]
-        if rec["iou"] < cfg.io.match_min:
-            manifest["flags"].append(f"low scene match ncc={rec['ncc']:.2f}")
+        manifest["flags"] += scene_match_flags(rec, cfg.io.match_min)
         czi = CziFile(rec["czi"])
         ref = scene_ref(czi, Path(rec["czi"]), rec["scene"])
         inputs = load_section_inputs(section.name, cfg, rec, ref.um_per_px)
+        manifest["pia_mode"] = inputs.pia_mode
+        if cfg.pia.interhemispheric and inputs.pia_mode == "outer":
+            manifest["flags"].append("no interhemispheric axis found: outer pia only")
         core_px = int(cfg.tile.core_um / ref.um_per_px)
         halo_px = int(cfg.tile.halo_um / ref.um_per_px)
         tiles = tiles_with_tissue(plan_tiles(ref.h, ref.w, core_px, halo_px),

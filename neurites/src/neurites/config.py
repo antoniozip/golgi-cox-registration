@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import dataclasses
+import hashlib
+import json
 import typing
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -59,6 +61,7 @@ class AssignCfg:
 @dataclass(frozen=True)
 class PiaCfg:
     atlas_tolerance_um: float = 200.0       # tissue edge counts as pia within this of the atlas surface
+    interhemispheric: bool = True           # the medial wall (mirror axis of the labels, fissure walls) is pia too
     max_distance_um: float = 2000.0         # farther from the pia -> angle NaN
 
 
@@ -92,6 +95,8 @@ def _build(cls: type, data: dict[str, Any] | None) -> Any:
     kwargs: dict[str, Any] = {}
     for key, value in data.items():
         hint = hints[key]
+        if hint is bool and not isinstance(value, bool):
+            raise ValueError(f"{cls.__name__}.{key} must be true or false, got {value!r}")
         if dataclasses.is_dataclass(hint):
             kwargs[key] = _build(hint, value)
         elif isinstance(value, list):
@@ -107,3 +112,12 @@ def load_config(path: Path | None = None) -> NeuritesConfig:
     with open(path) as f:
         raw = yaml.safe_load(f) or {}
     return _build(NeuritesConfig, raw.get("neurites"))
+
+
+def config_fingerprint(cfg: NeuritesConfig) -> str:
+    """Short hash of every setting and the pia algorithm version; stored in the manifest so a resumed run can tell that its
+    finished sections were made with other settings."""
+    from neurites import pia            # the pia code is part of what a run was made with
+    blob = json.dumps({"cfg": dataclasses.asdict(cfg), "pia": pia.ALGORITHM}, sort_keys=True,
+                      default=str)
+    return hashlib.sha1(blob.encode()).hexdigest()[:12]
