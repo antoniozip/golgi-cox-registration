@@ -75,6 +75,25 @@ the local orientation `n_orient, mean/median_orient_dev_deg, frac_orthogonal` (<
 `frac_parallel` (> 60 deg), `mean_orient_coherence`. A statistic is NaN when its count is below
 `stats.min_neurons`. Under uniform random axes `frac_orthogonal` is 0.33 and `frac_parallel` 0.33.
 
+## Running the whole archive
+
+The first batch was 68 MIA/Sham sections; the plan in `plan/2026-10-17-full-archive-coverage-plan.md`
+extends it to every slide under `groups/` except SNI and SNI_sham. Tools, in the order a wave uses them:
+
+```bash
+uv run python scripts/inventory.py        # slides, TIFF counts, role conflicts -> analysis-output/inventory/
+uv run python scripts/stage_slices.py --models BTZ    # copy brainreg_input TIFFs into slices/<arm folder>/
+# repo root: slice_detection.py <stems>, estimate_series_ap.py, pipeline_v4.py all, make_overlay.py
+uv run python scripts/map_scenes.py       # CZI scene <-> section
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 uv run python -m neurites.batch --workers 12
+uv run python scripts/compare_arms.py     # animal-level case vs control -> v4/neurites/arm_comparison.csv
+uv run python scripts/coverage_report.py  # exit 0 only when every in-scope slide is complete
+```
+
+`config/animals.yaml` assigns each animal a model and an arm (it overrides the file names);
+`exclude_slices` and `exclude_groups` in `config_v4.yaml` hold out duplicate scans and out-of-scope folders.
+Statistics use the animal as the unit; arms with fewer than 3 animals get no p-value.
+
 ## Flags and what to do
 
 - `low scene match iou=...` in the manifest: the CZI scene to section mapping is doubtful; check `scene_map.json` and `review/`.
