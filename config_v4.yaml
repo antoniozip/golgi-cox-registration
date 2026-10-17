@@ -16,6 +16,23 @@ parallel_workers: 6
 # make_overlay, extract_s1. The raw TIFFs stay in slices/.
 exclude_slices:
   - 3_MIA_vetrino8        # mis-sliced (user, 2026-09-29)
+  # Duplicate / rescan candidates (user to confirm, 2026-10-17): same slide number as an
+  # unsuffixed slide. Several have the byte-identical CZI size of their base slide (the
+  # same scan filed twice); the rest are rescans or partial exports. Held out so
+  # sections are not counted twice.
+  - 3_MIA_vetrino4-001
+  - 3_MIA_vetrino8-003
+  - 5_MIA_vetrino8-007
+  - 18_MIAveh_vetrino6-Scene-1-ScanRegion0
+  - 18_MIAveh_vetrino6-Scene-2-ScanRegion1
+  - 18_MIAveh_vetrino6-Scene-3-ScanRegion2
+  - 7_SNL_vetrino7-008
+  - 10_SNLsham_vetrino2-009
+  - 10_SNLsham_vetrino3-002
+  - 10_SNLsham_vetrino4-005
+  - 10_SNLsham_vetrino5-006
+  - 10_SNLsham_vetrino7-004
+  - 6_SNLsham_vetrino8-1
 
 # ── Pixel-size calibration (NEW - root-cause fix for the magnified-atlas
 # failure mode) ──────────────────────────────────────────────────
