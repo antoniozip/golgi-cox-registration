@@ -40,7 +40,7 @@ from pipeline import load_histology_data
 from pipeline_v4 import (
     ATLAS_DIR, PROJECT_ROOT, T2S_FILENAME, apply_mask_source, ap_mm_to_voxel,
     center_crop_to, fixed_frame_features, histology_frame, load_atlas_volume,
-    load_brainmask, load_config, orientation_k_from_choice, series_of,
+    excluded, load_brainmask, load_config, orientation_k_from_choice, series_of,
     set_pixel_scale, weighted_nmi,
 )
 
@@ -98,7 +98,7 @@ def score_all():
     t2s, aff = load_atlas_volume(ATLAS_DIR / T2S_FILENAME)
     bm = load_brainmask()
     ap_axis = nib.aff2axcodes(aff).index("A")
-    histo = apply_mask_source(load_histology_data(), cfg)
+    histo = apply_mask_source(load_histology_data(exclude=excluded), cfg)
     _W.update(histo=histo, cfg=cfg, k=k, t2s=t2s, aff=aff, bm=bm,
               ap_axis=ap_axis, cent=_atlas_centroids(t2s, aff, bm, ap_axis))
     with ProcessPoolExecutor(min(len(histo), mp.cpu_count()),
@@ -194,7 +194,7 @@ def plot(res, J, jp):
     bm = load_brainmask()
     ap_axis = nib.aff2axcodes(aff).index("A")
     histo = {h["name"]: h for h in
-             apply_mask_source(load_histology_data(), cfg)}
+             apply_mask_source(load_histology_data(exclude=excluded), cfg)}
     set_pixel_scale(res["pixel_um"])
     cent = _atlas_centroids(t2s, aff, bm, ap_axis)
     ser = list(res["series"].items())
