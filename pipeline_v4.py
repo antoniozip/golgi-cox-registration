@@ -44,6 +44,7 @@ import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
@@ -2008,9 +2009,17 @@ def register_slice(hd, t2s_data, t2s_affine, brainmask_data, labels_data,
         print(f"    stage1 scale anchor: NMI pose scale {s1['scale']:.3f} "
               f"outside geometric band [{band_lo:.3f}, {band_hi:.3f}] "
               f"-> re-search in band (NMI {anchored['nmi']:.4f})")
-        s1 = dict(anchored, px_um=float(px_um), scale_anchored=True,
-                  area_scale_candidate=s_area,
-                  hypotheses=s1["hypotheses"])
+        if "rot_deg" in anchored:
+            s1 = dict(anchored, px_um=float(px_um), scale_anchored=True,
+                      area_scale_candidate=s_area,
+                      hypotheses=s1["hypotheses"])
+        else:
+            # no valid placement in the band (geometric scale far outside
+            # the searched range, e.g. a wrong AP prior or a bad mask):
+            # keep the NMI pose and flag it for the gate
+            print("    WARNING: no valid pose in the scale band; keeping "
+                  "the NMI pose (scale_anchor_failed)")
+            s1["scale_anchor_failed"] = True
     t1c_done = time.time()
     print(f"    [{time.time() - t_slice0:.0f}s] stage1 done "
           f"(fine {s1['px_um']:.1f}um: rot {s1['rot_deg']:+.1f} "
@@ -2630,7 +2639,15 @@ def _init_worker(n_threads):
 
 
 def _register_worker(hd):
-    return register_slice(hd, *_WORKER_ARGS)
+    """One failing slice must not abort the whole batch: report it and go on
+    (the slice has no report file, so a resume retries it)."""
+    try:
+        return register_slice(hd, *_WORKER_ARGS)
+    except Exception:
+        import traceback
+        print(f"  FAILED {hd['name']}:\n{traceback.format_exc()}",
+              flush=True)
+        return None
 
 
 def _register_all(slices, args, cfg):
@@ -2664,6 +2681,9 @@ def main():
     ap.add_argument("command", nargs="?", default="all",
                     choices=["all", "selftest"])
     ap.add_argument("--slice", default=None)
+    ap.add_argument("--resume-newer-than", default=None, metavar="FILE",
+                    help="skip slices whose report is newer than FILE (their "
+                         "reports are read back for the summary)")
     args = ap.parse_args()
 
     if args.command == "selftest":
@@ -2771,10 +2791,23 @@ def main():
         return 1
 
     all_reports = []
+    if args.resume_newer_than:
+        ref_t = Path(args.resume_newer_than).stat().st_mtime
+        done = {}
+        for hd in slices:
+            rp = out_dirs["reports"] / f"{hd['name']}_report.json"
+            if rp.exists() and rp.stat().st_mtime > ref_t:
+                done[hd["name"]] = json.load(open(rp))
+        print(f"Resume: {len(done)} slices already registered, "
+              f"{len(slices) - len(done)} to do")
+        all_reports.extend(done.values())
+        slices = [hd for hd in slices if hd["name"] not in done]
     for rep in _register_all(slices, (
             t2s_data, t2s_affine, brainmask_data, labels_data, ap_axis,
             atlas_shape_SR, centers, orientation_k, cfg,
             out_dirs, label_desc), cfg):
+        if rep is None:
+            continue
         all_reports.append(rep)
         print(f"  {rep['name']}: AP={rep['ap_mm']:+.2f} "
               f"(d={rep['ap_mm'] - rep['ap_prior_mm']:+.3f}) "
