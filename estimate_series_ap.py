@@ -149,11 +149,16 @@ def fit(spacing):
     res = {"pixel_um": float(P_GRID[jp]), "spacing_mm": spacing,
            "total_by_pixel_um": dict(zip(P_GRID.tolist(), total.tolist())),
            "series": OrderedDict()}
+    res["unfit"] = {}
     for s, m in series.items():
         curve = J[s][jp]
         if not np.isfinite(curve).any():
-            raise RuntimeError(f"{s}: no AP where every section overlaps "
-                               f"the atlas brain by {MIN_COVERAGE:.0%}")
+            # one odd slide (cut, torn or off-axis) must not stop the other
+            # series: record it for review instead of aborting the fit
+            res["unfit"][s] = (f"no AP where every section overlaps the atlas "
+                               f"brain by {MIN_COVERAGE:.0%}")
+            print(f"  UNFIT {s}: {res['unfit'][s]}", flush=True)
+            continue
         ka = int(np.nanargmax(curve))
         a_hat = float(A_FINE[ka])
         far = np.abs(A_FINE - a_hat) > 0.5

@@ -33,6 +33,57 @@ exclude_slices:
   - 10_SNLsham_vetrino5-006
   - 10_SNLsham_vetrino7-004
   - 6_SNLsham_vetrino8-1
+  # Wave 1 slides without an established AP prior (2026-10-18; give the level or confirm a visual read):
+  #   estimate disagrees with the level prior by > 0.5 mm (slides 1-3), slide number > 7, or animals 17/18 (other cutting scheme)
+  - 11_MIA_vetrino2
+  - 11_MIA_vetrino3
+  - 12_MIA_vetrino8
+  - 16_MIA_vetrino2
+  - 16_MIA_vetrino3
+  - 16_MIA_vetrino8
+  - 17_MIA_vetrino10
+  - 17_MIA_vetrino11
+  - 17_MIA_vetrino12
+  - 17_MIA_vetrino3
+  - 17_MIA_vetrino4
+  - 17_MIA_vetrino5
+  - 17_MIA_vetrino6
+  - 17_MIA_vetrino7
+  - 17_MIA_vetrino8
+  - 17_MIA_vetrino9
+  - 18_MIAveh_vetrino10
+  - 18_MIAveh_vetrino11
+  - 18_MIAveh_vetrino12
+  - 18_MIAveh_vetrino13
+  - 18_MIAveh_vetrino14
+  - 18_MIAveh_vetrino15
+  - 18_MIAveh_vetrino16
+  - 18_MIAveh_vetrino2
+  - 18_MIAveh_vetrino3
+  - 18_MIAveh_vetrino4
+  - 18_MIAveh_vetrino5
+  - 18_MIAveh_vetrino6
+  - 18_MIAveh_vetrino7
+  - 18_MIAveh_vetrino8
+  - 18_MIAveh_vetrino9
+  - 21_MIAveh_vetrino2
+  - 21_MIAveh_vetrino3
+  - 21_MIAveh_vetrino8
+  - 42_MIAveh_vetrino2
+  - 42_MIAveh_vetrino3
+  - 42_MIAveh_vetrino8
+  - 43_MIA_vetrino1
+  - 43_MIA_vetrino3
+  - 44_MIAveh_vetrino3
+  - 44_MIAveh_vetrino8
+  - 47_MIAveh_vetrino2
+  - 47_MIAveh_vetrino3
+  - 47_MIAveh_vetrino8
+  - 5_MIA_Sham_vetrino8
+  - 8_MIA_vetrino1
+  - 8_MIA_vetrino8
+  - 9_MIAveh_vetrino1
+  - 9_MIAveh_vetrino8
 
 # Archive folders (groups/<name>) that are out of scope: the coverage report skips them.
 # SNI / SNI_sham have CZIs but no TIFF exports; discarded by the user (2026-10-17).
@@ -124,6 +175,71 @@ ap_prior:
     5_MIA_Sham_Vetrino4: 1.3
     5_MIA_Sham_Vetrino5: 0.5
     5_MIA_Sham_Vetrino7: -1.4    # scan 2026-10: -2.0 -> -1.4 (Dice 0.859 -> 0.883; best at the scan edge)
+    # 2026-10-18 wave 1 (MIA + MIA_veh): level prior from the animal-3 table (slides 1-7). Slides 1-3 kept
+    # only where estimate_series_ap agrees within 0.5 mm; slides 4-7: the NMI estimate fails posteriorly
+    # (3_MIA_vetrino5-7 estimated +2.2 vs 0.5/-1.0/-1.6), so the prior is used unvalidated and
+    # checked by registration Dice and cross-animal parcel consistency. Detail: analysis-output/series_ap/level_check.csv
+    11_MIA_vetrino1: 4.9
+    11_MIA_vetrino4: 1.3
+    11_MIA_vetrino5: 0.5
+    11_MIA_vetrino6: -1.0
+    12_MIAveh_vetrino1: 4.9
+    12_MIAveh_vetrino2: 4.0
+    12_MIAveh_vetrino3: 2.8
+    12_MIAveh_vetrino4: 1.3
+    12_MIAveh_vetrino5: 0.5
+    16_MIA_vetrino1: 4.9
+    16_MIA_vetrino4: 1.3
+    16_MIA_vetrino5: 0.5
+    16_MIA_vetrino6: -1.0
+    16_MIA_vetrino7: -1.6
+    21_MIAveh_vetrino1: 4.9
+    21_MIAveh_vetrino4: 1.3
+    21_MIAveh_vetrino5: 0.5
+    21_MIAveh_vetrino6: -1.0
+    21_MIAveh_vetrino7: -1.6
+    42_MIAveh_vetrino1: 4.9
+    42_MIAveh_vetrino4: 1.3
+    42_MIAveh_vetrino5: 0.5
+    42_MIAveh_vetrino6: -1.0
+    42_MIAveh_vetrino7: -1.6
+    43_MIA_vetrino4: 1.3
+    43_MIA_vetrino5: 0.5
+    43_MIA_vetrino6: -1.0
+    43_MIA_vetrino7: -1.6
+    44_MIAveh_vetrino1: 4.9
+    44_MIAveh_vetrino2: 4.0
+    44_MIAveh_vetrino4: 1.3
+    44_MIAveh_vetrino5: 0.5
+    44_MIAveh_vetrino6: -1.0
+    44_MIAveh_vetrino7: -1.6
+    46_MIA_vetrino1: 4.9
+    46_MIA_vetrino2: 4.0
+    46_MIA_vetrino3: 2.8
+    46_MIA_vetrino4: 1.3
+    46_MIA_vetrino5: 0.5
+    46_MIA_vetrino6: -1.0
+    46_MIA_vetrino7: -1.6
+    47_MIAveh_vetrino1: 4.9
+    47_MIAveh_vetrino4: 1.3
+    47_MIAveh_vetrino5: 0.5
+    47_MIAveh_vetrino6: -1.0
+    47_MIAveh_vetrino7: -1.6
+    5_MIAveh_vetrino2: 4.0
+    5_MIAveh_vetrino3: 2.8
+    5_MIAveh_vetrino6: -1.0
+    8_MIA_vetrino2: 4.0
+    8_MIA_vetrino3: 2.8
+    8_MIA_vetrino4: 1.3
+    8_MIA_vetrino5: 0.5
+    8_MIA_vetrino6: -1.0
+    8_MIA_vetrino7: -1.6
+    9_MIAveh_vetrino2: 4.0
+    9_MIAveh_vetrino3: 2.8
+    9_MIAveh_vetrino4: 1.3
+    9_MIAveh_vetrino5: 0.5
+    9_MIAveh_vetrino6: -1.0
+    9_MIAveh_vetrino7: -1.6
   slice_spacing_mm: 0.1         # 100 um sections -> 0.1 mm per slice
   per_slice_ap_offset_mm:       # optional manual AP correction per slice
     # s002: 0.0
