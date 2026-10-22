@@ -1,0 +1,182 @@
+{
+  "name": "19_SNLsham_vetrino7_s003",
+  "group": "SNL_sham",
+  "center_RS_mm": [
+    -0.56640625,
+    1.19140625
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -21.6% < 5%"
+    },
+    "stage3": {
+      "accepted": false,
+      "reason": "NMI 0.0106 below current 0.0106"
+    }
+  },
+  "stage1": {
+    "nmi": 0.010630406531728503,
+    "rot_deg": 0.0,
+    "scale": 0.9995,
+    "tx_mm": 1.3547446842912516,
+    "ty_mm": 0.09236895574713079,
+    "score": 0.010630347444536205,
+    "px_um": 15.394825957855131,
+    "scale_anchored": true,
+    "area_scale_candidate": 1.1358129334620608,
+    "hypotheses": [
+      {
+        "nmi": 0.009697389549963098,
+        "score": 0.009499505722572276,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": 1.0160585132184388,
+        "ty_mm": -0.15394825957855132
+      },
+      {
+        "nmi": 0.009479435321390712,
+        "score": 0.008520068676006836,
+        "rot_deg": -2.0,
+        "scale": 1.06,
+        "tx_mm": 0.7235568200191912,
+        "ty_mm": 0.41566030086208855
+      },
+      {
+        "nmi": 0.009098836564585268,
+        "score": 0.009098836564585268,
+        "rot_deg": 0.0,
+        "scale": 1.0,
+        "tx_mm": 1.1084274689655695,
+        "ty_mm": -0.35408099703066803
+      },
+      {
+        "nmi": 0.009939157567768836,
+        "score": 0.008133830082453922,
+        "rot_deg": -4.0,
+        "scale": 1.06,
+        "tx_mm": 0.6311878642720604,
+        "ty_mm": 0.30789651915710264
+      },
+      {
+        "nmi": 0.009392008318875829,
+        "score": 0.008441489726912329,
+        "rot_deg": -2.0,
+        "scale": 1.06,
+        "tx_mm": 0.7697412978927566,
+        "ty_mm": 0.4310551268199437
+      },
+      {
+        "nmi": 0.008560962681466644,
+        "score": 0.007938801337025762,
+        "rot_deg": 0.0,
+        "scale": 1.06,
+        "tx_mm": -0.3232913451149578,
+        "ty_mm": 0.6311878642720604
+      }
+    ]
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": 4.0,
+      "scale_x": 1.06,
+      "scale_y": 1.06,
+      "shear_deg": 0.0,
+      "det": 1.1236000000000002,
+      "tx_mm": -0.015394825957855131,
+      "ty_mm": -0.015394825957855131
+    },
+    "improvement_frac": -0.21647749861818275,
+    "nmi_internal": 0.017383890832670567,
+    "nmi": 0.008329162716445525,
+    "accepted": false,
+    "reject_reason": "NMI improvement -21.6% < 5%",
+    "nmi_rigid": 0.010630406531728503
+  },
+  "stage3": {
+    "nmi": 0.010618858922791118,
+    "jac_min": 0.9978962438690151,
+    "jac_max": 1.000084028954781,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      35,
+      52
+    ],
+    "accepted": false,
+    "nmi_internal": 0.012381415202350168
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    9.710439515087046,
+    -9.960849720452302
+  ],
+  "ap_prior_mm": -1.9000000000000001,
+  "ap_mm": -1.9000000000000001,
+  "ap_nmi_at_pose": {
+    "-1.9000": 0.009697389549963098
+  },
+  "lr_clipped": false,
+  "final_stage": "rigid",
+  "final_nmi": 0.012702226027119725,
+  "n_parcels": 65,
+  "parcel_top5": [
+    {
+      "label_id": 501,
+      "name": "Amygdaloid area, unspecified",
+      "pixels": 55183,
+      "pct_of_tissue": 12.26,
+      "minor": false
+    },
+    {
+      "label_id": 48,
+      "name": "Hypothalamic region, unspecified",
+      "pixels": 29944,
+      "pct_of_tissue": 6.653,
+      "minor": false
+    },
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 25412,
+      "pct_of_tissue": 5.646,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 22016,
+      "pct_of_tissue": 4.891,
+      "minor": false
+    },
+    {
+      "label_id": 76,
+      "name": "spinal trigeminal tract",
+      "pixels": 19637,
+      "pct_of_tissue": 4.363,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 40.61963319669855,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/19_SNLsham_vetrino7_s003_montage.png"
+}

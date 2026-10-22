@@ -1,0 +1,187 @@
+{
+  "name": "7_SNL_vetrino6_s003",
+  "group": "SNL",
+  "center_RS_mm": [
+    -0.5078125,
+    1.89453125
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -33.3% < 5%"
+    },
+    "stage3": {
+      "accepted": false,
+      "reason": "NMI 0.0205 below current 0.0206"
+    }
+  },
+  "stage1": {
+    "nmi": 0.02055602743022167,
+    "rot_deg": 2.0,
+    "scale": 1.0476,
+    "tx_mm": 0.47723960469350907,
+    "ty_mm": -0.12315860766284105,
+    "score": 0.018988820550605003,
+    "coarse": {
+      "nmi": 0.03306312208391778,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.020909193344607023,
+        "score": 0.018330506097489558,
+        "rot_deg": 0.0,
+        "scale": 1.08,
+        "tx_mm": 0.46184477873565394,
+        "ty_mm": -0.23092238936782697
+      },
+      {
+        "nmi": 0.02055602743022167,
+        "score": 0.018988820550605003,
+        "rot_deg": 2.0,
+        "scale": 1.0476,
+        "tx_mm": 0.47723960469350907,
+        "ty_mm": -0.12315860766284105
+      },
+      {
+        "nmi": 0.018913225525161875,
+        "score": 0.018913225525161875,
+        "rot_deg": 0.0,
+        "scale": 1.0,
+        "tx_mm": 0.6773723421456258,
+        "ty_mm": 0.5696085604406399
+      },
+      {
+        "nmi": 0.01552172673109585,
+        "score": 0.015443427563715566,
+        "rot_deg": 0.0,
+        "scale": 1.0152,
+        "tx_mm": -0.9698740353448733,
+        "ty_mm": -0.2925016931992475
+      },
+      {
+        "nmi": 0.02065372450645113,
+        "score": 0.01856346346002312,
+        "rot_deg": 2.0,
+        "scale": 1.06,
+        "tx_mm": 0.3848706489463783,
+        "ty_mm": 0.5696085604406399
+      },
+      {
+        "nmi": 0.01705496716277036,
+        "score": 0.016530240987059755,
+        "rot_deg": -2.0,
+        "scale": 1.0,
+        "tx_mm": -0.7851361238506117,
+        "ty_mm": 0.4002654749042334
+      }
+    ],
+    "area_scale_candidate": 1.7507186858044297,
+    "scale_anchor_failed": true
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": 0.0,
+      "scale_x": 0.94,
+      "scale_y": 0.94,
+      "shear_deg": 0.0,
+      "det": 0.8835999999999999,
+      "tx_mm": -0.15394825957855132,
+      "ty_mm": 0.12315860766284105
+    },
+    "improvement_frac": -0.33347649332604407,
+    "nmi_internal": 0.028113810025663627,
+    "nmi": 0.013701075486077373,
+    "accepted": false,
+    "reject_reason": "NMI improvement -33.3% < 5%",
+    "nmi_rigid": 0.02055602743022167
+  },
+  "stage3": {
+    "nmi": 0.020546816185602477,
+    "jac_min": 1.0967748295661295,
+    "jac_max": 1.0982914731082034,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      35,
+      54
+    ],
+    "accepted": false,
+    "nmi_internal": 0.025651386361610948
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    34.39097238553791,
+    -157.16381067397845
+  ],
+  "ap_prior_mm": -1.3,
+  "ap_mm": -1.3,
+  "ap_nmi_at_pose": {
+    "-1.3000": 0.02055602743022167
+  },
+  "lr_clipped": false,
+  "final_stage": "rigid",
+  "final_nmi": 0.025989329281201234,
+  "n_parcels": 58,
+  "parcel_top5": [
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 30968,
+      "pct_of_tissue": 16.133,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 21933,
+      "pct_of_tissue": 11.426,
+      "minor": false
+    },
+    {
+      "label_id": 198,
+      "name": "Globus pallidus external, lateral part",
+      "pixels": 15149,
+      "pct_of_tissue": 7.892,
+      "minor": false
+    },
+    {
+      "label_id": 200,
+      "name": "Reticular (pre)thalamic nucleus, unspecified",
+      "pixels": 11516,
+      "pct_of_tissue": 5.999,
+      "minor": false
+    },
+    {
+      "label_id": 254,
+      "name": "Anteromedial thalamic nucleus",
+      "pixels": 10609,
+      "pct_of_tissue": 5.527,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 43.7894945222107,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/7_SNL_vetrino6_s003_montage.png"
+}

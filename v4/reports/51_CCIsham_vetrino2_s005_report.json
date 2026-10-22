@@ -1,0 +1,185 @@
+{
+  "name": "51_CCIsham_vetrino2_s005",
+  "group": "CCIsham",
+  "center_RS_mm": [
+    -0.3125,
+    1.640625
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -1.0% < 5%"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.03755889955533696,
+    "rot_deg": 2.0,
+    "scale": 1.0476,
+    "tx_mm": -0.3232913451149578,
+    "ty_mm": 0.2925016931992475,
+    "score": 0.034695381009559226,
+    "coarse": {
+      "nmi": 0.028949366115709568,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.03160484721154983,
+        "score": 0.028406277336950357,
+        "rot_deg": 2.0,
+        "scale": 1.06,
+        "tx_mm": -0.5080292566092194,
+        "ty_mm": 0.26171204128353726
+      },
+      {
+        "nmi": 0.03755889955533696,
+        "score": 0.034695381009559226,
+        "rot_deg": 2.0,
+        "scale": 1.0476,
+        "tx_mm": -0.3232913451149578,
+        "ty_mm": 0.2925016931992475
+      },
+      {
+        "nmi": 0.027808253470233097,
+        "score": 0.025688131462388346,
+        "rot_deg": 2.0,
+        "scale": 1.0476,
+        "tx_mm": -0.1385534336206962,
+        "ty_mm": 0.3232913451149578
+      },
+      {
+        "nmi": 0.021518462049502328,
+        "score": 0.02110468818447835,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": 0.815925775766322,
+        "ty_mm": 0.16934308553640645
+      },
+      {
+        "nmi": 0.02157401588651599,
+        "score": 0.02115917378874354,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": 0.815925775766322,
+        "ty_mm": 0.2001327374521167
+      },
+      {
+        "nmi": 0.021180721127024245,
+        "score": 0.020134310002230774,
+        "rot_deg": 2.0,
+        "scale": 1.03,
+        "tx_mm": -0.1385534336206962,
+        "ty_mm": 0.10776378170498592
+      }
+    ],
+    "area_scale_candidate": 1.0205456320117303
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "shear_deg": 0.0,
+      "det": 1.0,
+      "tx_mm": -0.061579303831420525,
+      "ty_mm": -0.015394825957855131
+    },
+    "improvement_frac": -0.01031843826348891,
+    "nmi_internal": 0.04238274830958791,
+    "nmi": 0.03717135036903063,
+    "accepted": false,
+    "reject_reason": "NMI improvement -1.0% < 5%",
+    "nmi_rigid": 0.03755889955533696
+  },
+  "stage3": {
+    "nmi": 0.03757487359932562,
+    "jac_min": 1.0917696006566675,
+    "jac_max": 1.1028761612499782,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      33,
+      46
+    ],
+    "accepted": false,
+    "nmi_internal": 0.09010125927479307
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    -9.344168482636519,
+    -52.02083239750817
+  ],
+  "ap_prior_mm": 3.5,
+  "ap_mm": 3.5,
+  "ap_nmi_at_pose": {
+    "+3.5000": 0.03755889955533696
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.04192478624098965,
+  "n_parcels": 28,
+  "parcel_top5": [
+    {
+      "label_id": 408,
+      "name": "Primary motor area",
+      "pixels": 46682,
+      "pct_of_tissue": 14.271,
+      "minor": false
+    },
+    {
+      "label_id": 407,
+      "name": "Frontal association area 3",
+      "pixels": 46626,
+      "pct_of_tissue": 14.254,
+      "minor": false
+    },
+    {
+      "label_id": 405,
+      "name": "Prelimbic area",
+      "pixels": 26611,
+      "pct_of_tissue": 8.135,
+      "minor": false
+    },
+    {
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 22102,
+      "pct_of_tissue": 6.757,
+      "minor": false
+    },
+    {
+      "label_id": 410,
+      "name": "Agranular insular cortex dorsal area",
+      "pixels": 21125,
+      "pct_of_tissue": 6.458,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 30.22607419635897,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/51_CCIsham_vetrino2_s005_montage.png"
+}

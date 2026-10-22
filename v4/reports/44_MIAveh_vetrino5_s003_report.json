@@ -1,0 +1,187 @@
+{
+  "name": "44_MIAveh_vetrino5_s003",
+  "group": "Veh_MIA",
+  "center_RS_mm": [
+    -0.1171875,
+    2.8125
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -17.1% < 5%"
+    },
+    "stage3": {
+      "accepted": false,
+      "reason": "NMI 0.0452 below current 0.0454"
+    }
+  },
+  "stage1": {
+    "nmi": 0.045396436620802845,
+    "rot_deg": 2.0,
+    "scale": 1.0,
+    "tx_mm": 0.7081619940613361,
+    "ty_mm": 0.6311878642720604,
+    "score": 0.0439997350996811,
+    "coarse": {
+      "nmi": 0.0630049570008112,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.04356892211370031,
+        "score": 0.04356892211370031,
+        "rot_deg": 0.0,
+        "scale": 1.0,
+        "tx_mm": -0.5080292566092194,
+        "ty_mm": 0.41566030086208855
+      },
+      {
+        "nmi": 0.04489782685092827,
+        "score": 0.04351646593968406,
+        "rot_deg": -2.0,
+        "scale": 1.0,
+        "tx_mm": -0.5542137344827848,
+        "ty_mm": 0.5080292566092194
+      },
+      {
+        "nmi": 0.04312905656184573,
+        "score": 0.042911492544826645,
+        "rot_deg": 0.0,
+        "scale": 1.0152,
+        "tx_mm": -0.5388189085249296,
+        "ty_mm": 0.4310551268199437
+      },
+      {
+        "nmi": 0.045396436620802845,
+        "score": 0.0439997350996811,
+        "rot_deg": 2.0,
+        "scale": 1.0,
+        "tx_mm": 0.7081619940613361,
+        "ty_mm": 0.6311878642720604
+      },
+      {
+        "nmi": 0.03908986613993757,
+        "score": 0.037114075556391214,
+        "rot_deg": -2.0,
+        "scale": 0.97,
+        "tx_mm": 0.15394825957855132,
+        "ty_mm": -0.07697412978927566
+      },
+      {
+        "nmi": 0.04472107187270371,
+        "score": 0.042460652960654474,
+        "rot_deg": 2.0,
+        "scale": 0.97,
+        "tx_mm": 0.6311878642720604,
+        "ty_mm": 0.5388189085249296
+      }
+    ],
+    "area_scale_candidate": 2.525626561491604,
+    "scale_anchor_failed": true
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": -2.0,
+      "scale_x": 0.94,
+      "scale_y": 0.94,
+      "shear_deg": 0.0,
+      "det": 0.8835999999999999,
+      "tx_mm": -0.061579303831420525,
+      "ty_mm": 0.07697412978927566
+    },
+    "improvement_frac": -0.17149252632973452,
+    "nmi_internal": 0.0397921694360571,
+    "nmi": 0.03761128701833369,
+    "accepted": false,
+    "reject_reason": "NMI improvement -17.1% < 5%",
+    "nmi_rigid": 0.045396436620802845
+  },
+  "stage3": {
+    "nmi": 0.045175450734740365,
+    "jac_min": 0.9980696042465947,
+    "jac_max": 1.001605285842545,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      30,
+      52
+    ],
+    "accepted": false,
+    "nmi_internal": 0.03311511127280365
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    20.20161830886974,
+    -161.480714394061
+  ],
+  "ap_prior_mm": 0.19999999999999996,
+  "ap_mm": 0.19999999999999996,
+  "ap_nmi_at_pose": {
+    "+0.2000": 0.045396436620802845
+  },
+  "lr_clipped": false,
+  "final_stage": "rigid",
+  "final_nmi": 0.031428758430983944,
+  "n_parcels": 31,
+  "parcel_top5": [
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 47173,
+      "pct_of_tissue": 63.727,
+      "minor": false
+    },
+    {
+      "label_id": 40,
+      "name": "Septal region",
+      "pixels": 13032,
+      "pct_of_tissue": 17.605,
+      "minor": false
+    },
+    {
+      "label_id": 59,
+      "name": "fimbria of the hippocampus",
+      "pixels": 3191,
+      "pct_of_tissue": 4.311,
+      "minor": false
+    },
+    {
+      "label_id": 422,
+      "name": "Secondary somatosensory area",
+      "pixels": 3187,
+      "pct_of_tissue": 4.305,
+      "minor": false
+    },
+    {
+      "label_id": 33,
+      "name": "Ventricular system, unspecified",
+      "pixels": 3035,
+      "pct_of_tissue": 4.1,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 19.19107316545985,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/44_MIAveh_vetrino5_s003_montage.png"
+}
