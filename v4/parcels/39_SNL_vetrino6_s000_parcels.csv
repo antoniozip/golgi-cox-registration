@@ -1,0 +1,49 @@
+label_id,name,pixels,pct_of_tissue,minor
+425,"Primary somatosensory area, barrel field",57043,12.86,False
+197,Caudate putamen,42121,9.496,False
+67,corpus callosum and associated subcortical white matter,30414,6.857,False
+422,Secondary somatosensory area,29274,6.6,False
+423,"Primary somatosensory area, hindlimb representation",26053,5.874,False
+1,corticofugal tract and corona radiata,19373,4.368,False
+59,fimbria of the hippocampus,17462,3.937,False
+198,"Globus pallidus external, lateral part",14487,3.266,False
+200,"Reticular (pre)thalamic nucleus, unspecified",13980,3.152,False
+33,"Ventricular system, unspecified",12369,2.789,False
+417,"Primary somatosensory area, forelimb representation",11473,2.587,False
+408,Primary motor area,10743,2.422,False
+254,Anteromedial thalamic nucleus,8236,1.857,False
+427,Retrosplenial dysgranular area,8117,1.83,False
+430,Retrosplenial granular area,7600,1.713,False
+406,Secondary motor area,7106,1.602,False
+418,"Primary somatosensory area, dysgranular zone",6725,1.516,False
+416,Granular insular cortex,6141,1.384,False
+219,Reuniens thalamic nucleus,4995,1.126,False
+414,Dysgranular insular cortex,4758,1.073,False
+215,"Anteroventral thalamic nucleus, ventrolateral part",4622,1.042,False
+214,"Anteroventral thalamic nucleus, dorsomedial part",3854,0.869,False
+82,"Basal forebrain region, unspecified",3532,0.796,False
+293,Ventral anterior thalamic nucleus,3382,0.762,False
+95,Cornu ammonis 3,3331,0.751,False
+195,"Globus pallidus external, medial part",3189,0.719,False
+249,"external medullary lamina, unspecified",2671,0.602,False
+61,stria medullaris thalami,2519,0.568,False
+211,Parataenial thalamic nucleus,2265,0.511,False
+242,Paraventricular thalamic nuclei (anterior and posterior),2258,0.509,False
+213,Anterodorsal thalamic nucleus,1977,0.446,True
+62,stria terminalis,1888,0.426,True
+424,"Agranular insular cortex, posterior area",1598,0.36,True
+247,Central medial thalamic nucleus,1356,0.306,True
+218,Xiphoid thalamic nucleus,1063,0.24,True
+246,Paracentral thalamic nucleus,950,0.214,True
+38,ventral hippocampal commissure,910,0.205,True
+291,internal medullary lamina,908,0.205,True
+240,"Mediodorsal thalamic nucleus, medial part",901,0.203,True
+255,Interanteromedial thalamic nucleus,875,0.197,True
+412,Claustrum,812,0.183,True
+40,Septal region,568,0.128,True
+48,"Hypothalamic region, unspecified",411,0.093,True
+216,Rhomboid thalamic nucleus,288,0.065,True
+231,Ventrolateral thalamic nucleus,50,0.011,True
+229,"Laterodorsal thalamic nucleus, ventrolateral part",19,0.004,True
+93,Bed nucleus of the stria terminalis,16,0.004,True
+52,fornix,5,0.001,True

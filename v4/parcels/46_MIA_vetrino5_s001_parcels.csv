@@ -1,0 +1,31 @@
+label_id,name,pixels,pct_of_tissue,minor
+197,Caudate putamen,121221,27.577,False
+420,"Primary somatosensory area, face representation",41759,9.5,False
+417,"Primary somatosensory area, forelimb representation",33040,7.516,False
+40,Septal region,30704,6.985,False
+67,corpus callosum and associated subcortical white matter,25960,5.906,False
+82,"Basal forebrain region, unspecified",22553,5.131,False
+422,Secondary somatosensory area,22077,5.022,False
+408,Primary motor area,17574,3.998,False
+423,"Primary somatosensory area, hindlimb representation",13962,3.176,False
+10,Cingulate area 2,12132,2.76,False
+411,Cingulate area 1,9647,2.195,False
+193,Ventral pallidum,7995,1.819,False
+416,Granular insular cortex,7013,1.595,False
+199,"Ventral striatal region, unspecified",6699,1.524,False
+406,Secondary motor area,6641,1.511,False
+418,"Primary somatosensory area, dysgranular zone",6240,1.42,False
+414,Dysgranular insular cortex,6050,1.376,False
+183,"Piriform cortex, layer 3",5325,1.211,False
+33,"Ventricular system, unspecified",5168,1.176,False
+412,Claustrum,4899,1.114,False
+424,"Agranular insular cortex, posterior area",4680,1.065,False
+37,"anterior commissure, posterior limb",4579,1.042,False
+36,"anterior commissure, anterior limb",4534,1.031,False
+93,Bed nucleus of the stria terminalis,4178,0.95,False
+500,Endopiriform nucleus,3712,0.844,False
+59,fimbria of the hippocampus,2765,0.629,False
+181,"Piriform cortex, layer 1",982,0.223,True
+1,corticofugal tract and corona radiata,848,0.193,True
+52,fornix,669,0.152,True
+182,"Piriform cortex, layer 2",649,0.148,True

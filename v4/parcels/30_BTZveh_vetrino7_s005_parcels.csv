@@ -1,0 +1,47 @@
+label_id,name,pixels,pct_of_tissue,minor
+425,"Primary somatosensory area, barrel field",53783,12.686,False
+422,Secondary somatosensory area,32547,7.677,False
+67,corpus callosum and associated subcortical white matter,27376,6.457,False
+429,"Primary somatosensory area, trunk representation",26210,6.182,False
+96,Dentate gyrus,16625,3.921,False
+95,Cornu ammonis 3,15309,3.611,False
+1,corticofugal tract and corona radiata,14898,3.514,False
+197,Caudate putamen,13344,3.147,False
+408,Primary motor area,13250,3.125,False
+98,Cornu ammonis 1,13022,3.072,False
+229,"Laterodorsal thalamic nucleus, ventrolateral part",11185,2.638,False
+427,Retrosplenial dysgranular area,10720,2.529,False
+59,fimbria of the hippocampus,9835,2.32,False
+430,Retrosplenial granular area,9571,2.258,False
+406,Secondary motor area,9136,2.155,False
+227,Ventral posteromedial thalamic nucleus,8523,2.01,False
+230,Posterior thalamic nucleus,8234,1.942,False
+294,Ventral posterolateral thalamic nucleus,6777,1.598,False
+231,Ventrolateral thalamic nucleus,5851,1.38,False
+240,"Mediodorsal thalamic nucleus, medial part",5689,1.342,False
+418,"Primary somatosensory area, dysgranular zone",4908,1.158,False
+228,"Laterodorsal thalamic nucleus, dorsomedial part",4299,1.014,False
+232,"Mediodorsal thalamic nucleus, lateral part",4156,0.98,False
+200,"Reticular (pre)thalamic nucleus, unspecified",4143,0.977,False
+99,Fasciola cinereum,3561,0.84,False
+97,Cornu ammonis 2,3473,0.819,False
+33,"Ventricular system, unspecified",3227,0.761,False
+233,"Mediodorsal thalamic nucleus, central part",3161,0.746,False
+249,"external medullary lamina, unspecified",2978,0.702,False
+247,Central medial thalamic nucleus,2677,0.631,False
+416,Granular insular cortex,2344,0.553,False
+246,Paracentral thalamic nucleus,2231,0.526,False
+223,Angular thalamic nucleus,2046,0.483,True
+62,stria terminalis,1896,0.447,True
+248,Central lateral thalamic nucleus,1648,0.389,True
+61,stria medullaris thalami,1613,0.38,True
+242,Paraventricular thalamic nuclei (anterior and posterior),1429,0.337,True
+198,"Globus pallidus external, lateral part",1260,0.297,True
+207,Medial habenular nucleus,946,0.223,True
+164,"Reticular (pre)thalamic nucleus, auditory segment",906,0.214,True
+206,Lateral habenular nucleus,897,0.212,True
+260,Intermediodorsal thalamic nucleus,795,0.188,True
+216,Rhomboid thalamic nucleus,283,0.067,True
+60,fasciculus retroflexus,265,0.063,True
+211,Parataenial thalamic nucleus,12,0.003,True
+222,Submedius thalamic nucleus,3,0.001,True

@@ -1,0 +1,25 @@
+label_id,name,pixels,pct_of_tissue,minor
+197,Caudate putamen,147850,38.247,False
+40,Septal region,37082,9.593,False
+67,corpus callosum and associated subcortical white matter,30260,7.828,False
+417,"Primary somatosensory area, forelimb representation",25031,6.475,False
+408,Primary motor area,21826,5.646,False
+82,"Basal forebrain region, unspecified",21109,5.461,False
+420,"Primary somatosensory area, face representation",18842,4.874,False
+10,Cingulate area 2,12871,3.33,False
+199,"Ventral striatal region, unspecified",12042,3.115,False
+193,Ventral pallidum,11730,3.034,False
+422,Secondary somatosensory area,8591,2.222,False
+406,Secondary motor area,7199,1.862,False
+411,Cingulate area 1,5810,1.503,False
+412,Claustrum,4946,1.279,False
+418,"Primary somatosensory area, dysgranular zone",4759,1.231,False
+500,Endopiriform nucleus,4259,1.102,False
+33,"Ventricular system, unspecified",4187,1.083,False
+36,"anterior commissure, anterior limb",3285,0.85,False
+416,Granular insular cortex,2453,0.635,False
+414,Dysgranular insular cortex,1067,0.276,True
+183,"Piriform cortex, layer 3",620,0.16,True
+410,Agranular insular cortex dorsal area,166,0.043,True
+409,"Agranular insular cortex, ventral area",97,0.025,True
+98,Cornu ammonis 1,33,0.009,True

@@ -1,0 +1,28 @@
+label_id,name,pixels,pct_of_tissue,minor
+408,Primary motor area,34290,9.407,False
+407,Frontal association area 3,33799,9.272,False
+405,Prelimbic area,32594,8.942,False
+410,Agranular insular cortex dorsal area,26394,7.241,False
+82,"Basal forebrain region, unspecified",25981,7.127,False
+406,Secondary motor area,24151,6.625,False
+401,Lateral orbital area,18867,5.176,False
+66,"Olfactory bulb, unspecified",14975,4.108,False
+411,Cingulate area 1,12953,3.553,False
+67,corpus callosum and associated subcortical white matter,11272,3.092,False
+181,"Piriform cortex, layer 1",10929,2.998,False
+409,"Agranular insular cortex, ventral area",10864,2.98,False
+402,Ventral orbital area,10410,2.856,False
+413,Infralimbic area,8660,2.376,False
+412,Claustrum,7874,2.16,False
+400,Ventrolateral orbital area,7621,2.091,False
+500,Endopiriform nucleus,7468,2.049,False
+183,"Piriform cortex, layer 3",7394,2.028,False
+182,"Piriform cortex, layer 2",5955,1.634,False
+180,lateral olfactory tract,4273,1.172,False
+73,"anterior commissure, intrabulbar part",2836,0.778,False
+192,"Nucleus accumbens, shell",1742,0.478,True
+193,Ventral pallidum,1144,0.314,True
+41,optic nerve,698,0.191,True
+33,"Ventricular system, unspecified",207,0.057,True
+42,optic tract and optic chiasm,206,0.057,True
+76,spinal trigeminal tract,195,0.053,True

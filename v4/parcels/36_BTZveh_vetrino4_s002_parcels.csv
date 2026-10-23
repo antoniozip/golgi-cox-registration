@@ -1,0 +1,30 @@
+label_id,name,pixels,pct_of_tissue,minor
+197,Caudate putamen,116192,25.827,False
+82,"Basal forebrain region, unspecified",38337,8.521,False
+420,"Primary somatosensory area, face representation",33624,7.474,False
+417,"Primary somatosensory area, forelimb representation",33235,7.387,False
+40,Septal region,27515,6.116,False
+408,Primary motor area,25323,5.629,False
+67,corpus callosum and associated subcortical white matter,25196,5.6,False
+422,Secondary somatosensory area,15173,3.373,False
+10,Cingulate area 2,12972,2.883,False
+193,Ventral pallidum,12869,2.86,False
+199,"Ventral striatal region, unspecified",12284,2.73,False
+418,"Primary somatosensory area, dysgranular zone",10792,2.399,False
+411,Cingulate area 1,10751,2.39,False
+406,Secondary motor area,9927,2.207,False
+183,"Piriform cortex, layer 3",8633,1.919,False
+416,Granular insular cortex,6418,1.427,False
+181,"Piriform cortex, layer 1",5830,1.296,False
+414,Dysgranular insular cortex,4859,1.08,False
+500,Endopiriform nucleus,4467,0.993,False
+412,Claustrum,4100,0.911,False
+182,"Piriform cortex, layer 2",3783,0.841,False
+33,"Ventricular system, unspecified",3358,0.746,False
+409,"Agranular insular cortex, ventral area",3265,0.726,False
+410,Agranular insular cortex dorsal area,3197,0.711,False
+36,"anterior commissure, anterior limb",2568,0.571,False
+192,"Nucleus accumbens, shell",1569,0.349,True
+180,lateral olfactory tract,1415,0.315,True
+42,optic tract and optic chiasm,466,0.104,True
+76,spinal trigeminal tract,44,0.01,True

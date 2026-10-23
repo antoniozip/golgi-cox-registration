@@ -1,0 +1,11 @@
+label_id,name,pixels,pct_of_tissue,minor
+197,Caudate putamen,23188,52.719,False
+67,corpus callosum and associated subcortical white matter,12040,27.374,False
+33,"Ventricular system, unspecified",3321,7.55,False
+40,Septal region,2628,5.975,False
+420,"Primary somatosensory area, face representation",859,1.953,False
+10,Cingulate area 2,719,1.635,False
+417,"Primary somatosensory area, forelimb representation",688,1.564,False
+418,"Primary somatosensory area, dysgranular zone",189,0.43,True
+96,Dentate gyrus,14,0.032,True
+422,Secondary somatosensory area,9,0.02,True

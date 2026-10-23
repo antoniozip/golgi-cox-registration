@@ -1,0 +1,25 @@
+label_id,name,pixels,pct_of_tissue,minor
+408,Primary motor area,47686,14.504,False
+406,Secondary motor area,39599,12.044,False
+405,Prelimbic area,32169,9.784,False
+407,Frontal association area 3,27865,8.475,False
+410,Agranular insular cortex dorsal area,25901,7.878,False
+401,Lateral orbital area,20632,6.275,False
+66,"Olfactory bulb, unspecified",17009,5.173,False
+82,"Basal forebrain region, unspecified",14741,4.484,False
+411,Cingulate area 1,13321,4.052,False
+409,"Agranular insular cortex, ventral area",10907,3.317,False
+181,"Piriform cortex, layer 1",10888,3.312,False
+402,Ventral orbital area,10727,3.263,False
+500,Endopiriform nucleus,7389,2.247,False
+400,Ventrolateral orbital area,7382,2.245,False
+183,"Piriform cortex, layer 3",7159,2.177,False
+413,Infralimbic area,6608,2.01,False
+67,corpus callosum and associated subcortical white matter,6540,1.989,False
+412,Claustrum,5881,1.789,False
+182,"Piriform cortex, layer 2",5643,1.716,False
+180,lateral olfactory tract,4017,1.222,False
+73,"anterior commissure, intrabulbar part",2659,0.809,False
+192,"Nucleus accumbens, shell",420,0.128,True
+193,Ventral pallidum,310,0.094,True
+33,"Ventricular system, unspecified",6,0.002,True
