@@ -1,0 +1,11 @@
+{
+ "section": "6_SNLsham_vetrino6_s001",
+ "status": "failed",
+ "failed_tiles": [],
+ "n_tiles": 0,
+ "n_neurons": 0,
+ "flags": [],
+ "config": "05b44eead337",
+ "error": "ValueError: no pial surface",
+ "seconds": 0.6
+}

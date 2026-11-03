@@ -1,0 +1,13 @@
+{
+ "section": "6_SNLsham_vetrino2_s002",
+ "status": "complete",
+ "failed_tiles": [],
+ "n_tiles": 97,
+ "n_neurons": 5900,
+ "flags": [
+  "low scene match iou=0.80"
+ ],
+ "config": "05b44eead337",
+ "pia_mode": "interhemispheric",
+ "seconds": 9047.6
+}
