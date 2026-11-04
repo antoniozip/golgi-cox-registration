@@ -1,0 +1,29 @@
+label_id,name,pixels,pct_of_tissue,minor
+197,Caudate putamen,60637,13.859,False
+420,"Primary somatosensory area, face representation",53691,12.272,False
+408,Primary motor area,35265,8.06,False
+67,corpus callosum and associated subcortical white matter,32801,7.497,False
+82,"Basal forebrain region, unspecified",32189,7.357,False
+184,"Nucleus accumbens, core",21689,4.957,False
+417,"Primary somatosensory area, forelimb representation",21556,4.927,False
+411,Cingulate area 1,17493,3.998,False
+192,"Nucleus accumbens, shell",16673,3.811,False
+406,Secondary motor area,14235,3.254,False
+405,Prelimbic area,13486,3.082,False
+414,Dysgranular insular cortex,11720,2.679,False
+416,Granular insular cortex,7825,1.788,False
+181,"Piriform cortex, layer 1",7301,1.669,False
+500,Endopiriform nucleus,7033,1.607,False
+409,"Agranular insular cortex, ventral area",6469,1.479,False
+410,Agranular insular cortex dorsal area,6329,1.447,False
+413,Infralimbic area,6145,1.405,False
+183,"Piriform cortex, layer 3",5982,1.367,False
+193,Ventral pallidum,5765,1.318,False
+412,Claustrum,3389,0.775,False
+182,"Piriform cortex, layer 2",3291,0.752,False
+36,"anterior commissure, anterior limb",2229,0.509,False
+180,lateral olfactory tract,2066,0.472,True
+76,spinal trigeminal tract,1994,0.456,True
+66,"Olfactory bulb, unspecified",1167,0.267,True
+42,optic tract and optic chiasm,714,0.163,True
+33,"Ventricular system, unspecified",383,0.088,True

@@ -1,0 +1,31 @@
+label_id,name,pixels,pct_of_tissue,minor
+197,Caudate putamen,116102,29.581,False
+420,"Primary somatosensory area, face representation",37645,9.591,False
+417,"Primary somatosensory area, forelimb representation",28015,7.138,False
+40,Septal region,27662,7.048,False
+67,corpus callosum and associated subcortical white matter,26215,6.679,False
+422,Secondary somatosensory area,23193,5.909,False
+408,Primary motor area,16288,4.15,False
+423,"Primary somatosensory area, hindlimb representation",14819,3.776,False
+10,Cingulate area 2,11753,2.995,False
+411,Cingulate area 1,9701,2.472,False
+82,"Basal forebrain region, unspecified",9639,2.456,False
+416,Granular insular cortex,7435,1.894,False
+414,Dysgranular insular cortex,6596,1.681,False
+93,Bed nucleus of the stria terminalis,6067,1.546,False
+36,"anterior commissure, anterior limb",6047,1.541,False
+418,"Primary somatosensory area, dysgranular zone",5563,1.417,False
+406,Secondary motor area,5128,1.307,False
+33,"Ventricular system, unspecified",5008,1.276,False
+59,fimbria of the hippocampus,4614,1.176,False
+424,"Agranular insular cortex, posterior area",4381,1.116,False
+412,Claustrum,4326,1.102,False
+37,"anterior commissure, posterior limb",3642,0.928,False
+52,fornix,2054,0.523,False
+193,Ventral pallidum,1815,0.462,True
+198,"Globus pallidus external, lateral part",1784,0.455,True
+1,corticofugal tract and corona radiata,813,0.207,True
+199,"Ventral striatal region, unspecified",324,0.083,True
+183,"Piriform cortex, layer 3",305,0.078,True
+500,Endopiriform nucleus,235,0.06,True
+96,Dentate gyrus,15,0.004,True

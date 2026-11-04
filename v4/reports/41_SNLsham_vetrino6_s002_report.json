@@ -1,0 +1,186 @@
+{
+  "name": "41_SNLsham_vetrino6_s002",
+  "group": "SNL_sham",
+  "center_RS_mm": [
+    0.0390625,
+    3.0859375
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -30.9% < 5%"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.05225658288959348,
+    "rot_deg": 2.0,
+    "scale": 1.0,
+    "tx_mm": 0.1385534336206962,
+    "ty_mm": 0.09236895574713079,
+    "score": 0.05064881685676187,
+    "coarse": {
+      "nmi": 0.1017386336047878,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.05225658288959348,
+        "score": 0.05064881685676187,
+        "rot_deg": 2.0,
+        "scale": 1.0,
+        "tx_mm": 0.1385534336206962,
+        "ty_mm": 0.09236895574713079
+      },
+      {
+        "nmi": 0.05235177445664212,
+        "score": 0.04989556111258231,
+        "rot_deg": 0.0,
+        "scale": 1.0476,
+        "tx_mm": 0.061579303831420525,
+        "ty_mm": -0.30789651915710264
+      },
+      {
+        "nmi": 0.0514919952855571,
+        "score": 0.04990775314026117,
+        "rot_deg": 2.0,
+        "scale": 1.0,
+        "tx_mm": 0.16934308553640645,
+        "ty_mm": 0.16934308553640645
+      },
+      {
+        "nmi": 0.046146682147546025,
+        "score": 0.046146682147546025,
+        "rot_deg": 0.0,
+        "scale": 1.0,
+        "tx_mm": -0.46184477873565394,
+        "ty_mm": -0.4464499527777988
+      },
+      {
+        "nmi": 0.04397449797527284,
+        "score": 0.043752669139017666,
+        "rot_deg": 0.0,
+        "scale": 1.0152,
+        "tx_mm": 0.30789651915710264,
+        "ty_mm": 0.7697412978927566
+      },
+      {
+        "nmi": 0.05342122132028792,
+        "score": 0.04801472439797595,
+        "rot_deg": 2.0,
+        "scale": 1.06,
+        "tx_mm": -0.8775050795977425,
+        "ty_mm": -0.8313206017241771
+      }
+    ],
+    "area_scale_candidate": 3.259517318950269,
+    "scale_anchor_failed": true
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": 6.6822677192969255,
+      "scale_x": 1.0119183070110296,
+      "scale_y": 0.8288626396208812,
+      "shear_deg": -6.682267719296926,
+      "det": 0.8387412790298551
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "improvement_frac": -0.30880360920072353,
+    "path": "sitk_affine",
+    "nmi_internal": 0.018129957909573738,
+    "nmi": 0.03611956148879024,
+    "accepted": false,
+    "reject_reason": "NMI improvement -30.9% < 5%",
+    "nmi_rigid": 0.05225658288959348
+  },
+  "stage3": {
+    "nmi": 0.05231378963457582,
+    "jac_min": 0.9992238270918963,
+    "jac_max": 1.0011496242661653,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      33,
+      54
+    ],
+    "accepted": false,
+    "nmi_internal": 0.021077549709962586
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    38.798178599692505,
+    -235.02545500729173
+  ],
+  "ap_prior_mm": -1.2,
+  "ap_mm": -1.2,
+  "ap_nmi_at_pose": {
+    "-1.2000": 0.05225658288959348
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.021077549709962586,
+  "n_parcels": 57,
+  "parcel_top5": [
+    {
+      "label_id": 59,
+      "name": "fimbria of the hippocampus",
+      "pixels": 10840,
+      "pct_of_tissue": 22.213,
+      "minor": false
+    },
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 8602,
+      "pct_of_tissue": 17.627,
+      "minor": false
+    },
+    {
+      "label_id": 33,
+      "name": "Ventricular system, unspecified",
+      "pixels": 8204,
+      "pct_of_tissue": 16.811,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 4683,
+      "pct_of_tissue": 9.596,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 3628,
+      "pct_of_tissue": 7.434,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 53.045081967213115,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/41_SNLsham_vetrino6_s002_montage.png"
+}

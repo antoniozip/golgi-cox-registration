@@ -1,0 +1,186 @@
+{
+  "name": "44_MIAveh_vetrino6_s002",
+  "group": "Veh_MIA",
+  "center_RS_mm": [
+    0.234375,
+    3.28125
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -6.5% < 5%"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.0662303606618978,
+    "rot_deg": 2.0,
+    "scale": 1.03,
+    "tx_mm": 1.1084274689655695,
+    "ty_mm": 0.4464499527777988,
+    "score": 0.0629583197441186,
+    "coarse": {
+      "nmi": 0.09238545390668026,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.0662303606618978,
+        "score": 0.0629583197441186,
+        "rot_deg": 2.0,
+        "scale": 1.03,
+        "tx_mm": 1.1084274689655695,
+        "ty_mm": 0.4464499527777988
+      },
+      {
+        "nmi": 0.0636004866561702,
+        "score": 0.05875153806564756,
+        "rot_deg": 2.0,
+        "scale": 1.0476,
+        "tx_mm": 0.8621102536398874,
+        "ty_mm": 0.3848706489463783
+      },
+      {
+        "nmi": 0.05698163814980087,
+        "score": 0.055885950521270454,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": 0.23092238936782697,
+        "ty_mm": -0.9544792093870181
+      },
+      {
+        "nmi": 0.05373519553433594,
+        "score": 0.05270193305057142,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": -0.4002654749042334,
+        "ty_mm": -0.21552756340997184
+      },
+      {
+        "nmi": 0.047587963486424995,
+        "score": 0.045355256149469426,
+        "rot_deg": 0.0,
+        "scale": 1.0476,
+        "tx_mm": 0.8005309498084668,
+        "ty_mm": -0.21552756340997184
+      },
+      {
+        "nmi": 0.05249738704437312,
+        "score": 0.04868218002637396,
+        "rot_deg": 0.0,
+        "scale": 1.06,
+        "tx_mm": -0.35408099703066803,
+        "ty_mm": 0.046184477873565395
+      }
+    ],
+    "area_scale_candidate": 3.159081060224474,
+    "scale_anchor_failed": true
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": -2.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "shear_deg": 0.0,
+      "det": 1.0,
+      "tx_mm": 0.12315860766284105,
+      "ty_mm": 0.12315860766284105
+    },
+    "improvement_frac": -0.06496204188097904,
+    "nmi_internal": 0.028645231960254716,
+    "nmi": 0.06192790119878725,
+    "accepted": false,
+    "reject_reason": "NMI improvement -6.5% < 5%",
+    "nmi_rigid": 0.0662303606618978
+  },
+  "stage3": {
+    "nmi": 0.06626735026876612,
+    "jac_min": 1.0599684148278523,
+    "jac_max": 1.062266067653847,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      30,
+      52
+    ],
+    "accepted": false,
+    "nmi_internal": 0.02543116970615514
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    63.3374501644783,
+    -252.40530240858038
+  ],
+  "ap_prior_mm": -1.2,
+  "ap_mm": -1.2,
+  "ap_nmi_at_pose": {
+    "-1.2000": 0.0662303606618978
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.02543116970615514,
+  "n_parcels": 51,
+  "parcel_top5": [
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 9883,
+      "pct_of_tissue": 20.507,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 8260,
+      "pct_of_tissue": 17.139,
+      "minor": false
+    },
+    {
+      "label_id": 200,
+      "name": "Reticular (pre)thalamic nucleus, unspecified",
+      "pixels": 3550,
+      "pct_of_tissue": 7.366,
+      "minor": false
+    },
+    {
+      "label_id": 214,
+      "name": "Anteroventral thalamic nucleus, dorsomedial part",
+      "pixels": 3338,
+      "pct_of_tissue": 6.926,
+      "minor": false
+    },
+    {
+      "label_id": 215,
+      "name": "Anteroventral thalamic nucleus, ventrolateral part",
+      "pixels": 3077,
+      "pct_of_tissue": 6.385,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 48.69900817529153,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/44_MIAveh_vetrino6_s002_montage.png"
+}

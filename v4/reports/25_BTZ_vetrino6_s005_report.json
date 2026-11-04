@@ -1,0 +1,180 @@
+{
+  "name": "25_BTZ_vetrino6_s005",
+  "group": "BTZ",
+  "center_RS_mm": [
+    -0.5078125,
+    0.95703125
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "bounded_grid"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.01744321659162142,
+    "rot_deg": 0.0,
+    "scale": 1.1043,
+    "tx_mm": -1.6780360294062093,
+    "ty_mm": 1.046848165134149,
+    "score": 0.01401626699472731,
+    "px_um": 15.394825957855131,
+    "scale_anchored": true,
+    "area_scale_candidate": 1.2548874299470993,
+    "hypotheses": [
+      {
+        "nmi": 0.009589024841059992,
+        "score": 0.009393352291584877,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": 0.9544792093870181,
+        "ty_mm": 0.6003982123563502
+      },
+      {
+        "nmi": 0.02059377381373119,
+        "score": 0.019309811879486237,
+        "rot_deg": 0.0,
+        "scale": 0.9476000000000001,
+        "tx_mm": -1.1854015987548452,
+        "ty_mm": 0.8928999055555976
+      },
+      {
+        "nmi": 0.009352264170067338,
+        "score": 0.009161422931896182,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": 0.2771068672413924,
+        "ty_mm": 0.9544792093870181
+      },
+      {
+        "nmi": 0.012852002429993967,
+        "score": 0.011551314990320624,
+        "rot_deg": 2.0,
+        "scale": 1.06,
+        "tx_mm": 0.9698740353448733,
+        "ty_mm": -0.3848706489463783
+      },
+      {
+        "nmi": 0.010476608986112936,
+        "score": 0.009622131610614192,
+        "rot_deg": 0.0,
+        "scale": 0.94,
+        "tx_mm": 0.030789651915710262,
+        "ty_mm": 1.046848165134149
+      },
+      {
+        "nmi": 0.009733785234908175,
+        "score": 0.009252897870636014,
+        "rot_deg": 2.0,
+        "scale": 1.03,
+        "tx_mm": 0.07697412978927566,
+        "ty_mm": -0.3232913451149578
+      }
+    ]
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": 0.0,
+      "scale_x": 0.94,
+      "scale_y": 0.94,
+      "shear_deg": 0.0,
+      "det": 0.8835999999999999,
+      "tx_mm": 0.12315860766284105,
+      "ty_mm": 0.12315860766284105
+    },
+    "improvement_frac": 0.13614966709807602,
+    "nmi_internal": 0.026818735381463416,
+    "nmi": 0.019818104723690312,
+    "accepted": true,
+    "nmi_rigid": 0.01744321659162142
+  },
+  "stage3": {
+    "nmi": 0.01982110624668528,
+    "jac_min": 1.0569887215615419,
+    "jac_max": 1.0795595005785124,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      33,
+      54
+    ],
+    "accepted": false,
+    "nmi_internal": 0.025683667961212398
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    79.6912331145885,
+    -14.508854136395485
+  ],
+  "ap_prior_mm": -1.5,
+  "ap_mm": -1.5,
+  "ap_nmi_at_pose": {
+    "-1.5000": 0.02059377381373119
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.02011685241041013,
+  "n_parcels": 70,
+  "parcel_top5": [
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 29055,
+      "pct_of_tissue": 8.392,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 25063,
+      "pct_of_tissue": 7.239,
+      "minor": false
+    },
+    {
+      "label_id": 425,
+      "name": "Primary somatosensory area, barrel field",
+      "pixels": 22794,
+      "pct_of_tissue": 6.583,
+      "minor": false
+    },
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 22280,
+      "pct_of_tissue": 6.435,
+      "minor": false
+    },
+    {
+      "label_id": 231,
+      "name": "Ventrolateral thalamic nucleus",
+      "pixels": 15480,
+      "pct_of_tissue": 4.471,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 39.73243297105112,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/25_BTZ_vetrino6_s005_montage.png"
+}

@@ -1,0 +1,13 @@
+{
+ "section": "51_CCIsham_vetrino6_s001",
+ "status": "complete",
+ "failed_tiles": [],
+ "n_tiles": 142,
+ "n_neurons": 8252,
+ "flags": [
+  "no interhemispheric axis found: outer pia only"
+ ],
+ "config": "05b44eead337",
+ "pia_mode": "outer",
+ "seconds": 13901.3
+}

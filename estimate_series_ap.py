@@ -27,6 +27,7 @@ Usage:
 import argparse
 import json
 import multiprocessing as mp
+import re
 from collections import OrderedDict
 from concurrent.futures import ProcessPoolExecutor
 
@@ -40,7 +41,7 @@ from pipeline import load_histology_data
 from pipeline_v4 import (
     ATLAS_DIR, PROJECT_ROOT, T2S_FILENAME, apply_mask_source, ap_mm_to_voxel,
     center_crop_to, fixed_frame_features, histology_frame, load_atlas_volume,
-    load_brainmask, load_config, orientation_k_from_choice, series_of,
+    excluded, load_brainmask, load_config, orientation_k_from_choice, series_of,
     set_pixel_scale, weighted_nmi,
 )
 
@@ -91,14 +92,18 @@ def _score_slice(i):
     return nmi, cov
 
 
-def score_all():
+def score_all(only=None):
+    """Score every section, or only those whose name matches the regex ``only``
+    and merge them into the saved grid (rows of the same name are replaced)."""
     cfg = load_config()
     k = orientation_k_from_choice(
         json.load(open(PROJECT_ROOT / "v4" / "orientation_choice.json")), cfg)
     t2s, aff = load_atlas_volume(ATLAS_DIR / T2S_FILENAME)
     bm = load_brainmask()
     ap_axis = nib.aff2axcodes(aff).index("A")
-    histo = apply_mask_source(load_histology_data(), cfg)
+    histo = apply_mask_source(load_histology_data(exclude=excluded), cfg)
+    if only:
+        histo = [h for h in histo if re.search(only, h["name"])]
     _W.update(histo=histo, cfg=cfg, k=k, t2s=t2s, aff=aff, bm=bm,
               ap_axis=ap_axis, cent=_atlas_centroids(t2s, aff, bm, ap_axis))
     with ProcessPoolExecutor(min(len(histo), mp.cpu_count()),
@@ -108,11 +113,20 @@ def score_all():
             res.append(r)
             print(f"  scored {histo[i]['name']}", flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
+    names = [h["name"] for h in histo]
+    groups = [h["group"] for h in histo]
+    nmi = [r[0] for r in res]
+    cov = [r[1] for r in res]
+    if only and (OUT / "nmi_grid.npz").exists():
+        old = np.load(OUT / "nmi_grid.npz")
+        keep = [i for i, n in enumerate(old["names"]) if n not in set(names)]
+        names = [str(old["names"][i]) for i in keep] + names
+        groups = [str(old["groups"][i]) for i in keep] + groups
+        nmi = [old["nmi"][i] for i in keep] + nmi
+        cov = [old["cov"][i] for i in keep] + cov
     np.savez_compressed(
-        OUT / "nmi_grid.npz", names=np.array([h["name"] for h in histo]),
-        groups=np.array([h["group"] for h in histo]), ap_grid=AP_GRID,
-        p_grid=P_GRID, nmi=np.array([r[0] for r in res]),
-        cov=np.array([r[1] for r in res]))
+        OUT / "nmi_grid.npz", names=np.array(names), groups=np.array(groups),
+        ap_grid=AP_GRID, p_grid=P_GRID, nmi=np.array(nmi), cov=np.array(cov))
 
 
 def _series_curve(N, idx, spacing):
@@ -133,7 +147,10 @@ def fit(spacing):
     names, groups = list(z["names"]), list(z["groups"])
     N = np.where(z["cov"] >= MIN_COVERAGE, z["nmi"], np.nan)  # (s, p, ap)
     series = OrderedDict()
+    cfg = load_config()
     for j, n in enumerate(names):
+        if excluded(str(n), cfg):         # rows scored before the slide was
+            continue                      # excluded stay in the grid
         s, i = series_of(n)
         series.setdefault(s, []).append((i, j))
 
@@ -149,11 +166,16 @@ def fit(spacing):
     res = {"pixel_um": float(P_GRID[jp]), "spacing_mm": spacing,
            "total_by_pixel_um": dict(zip(P_GRID.tolist(), total.tolist())),
            "series": OrderedDict()}
+    res["unfit"] = {}
     for s, m in series.items():
         curve = J[s][jp]
         if not np.isfinite(curve).any():
-            raise RuntimeError(f"{s}: no AP where every section overlaps "
-                               f"the atlas brain by {MIN_COVERAGE:.0%}")
+            # one odd slide (cut, torn or off-axis) must not stop the other
+            # series: record it for review instead of aborting the fit
+            res["unfit"][s] = (f"no AP where every section overlaps the atlas "
+                               f"brain by {MIN_COVERAGE:.0%}")
+            print(f"  UNFIT {s}: {res['unfit'][s]}", flush=True)
+            continue
         ka = int(np.nanargmax(curve))
         a_hat = float(A_FINE[ka])
         far = np.abs(A_FINE - a_hat) > 0.5
@@ -194,7 +216,7 @@ def plot(res, J, jp):
     bm = load_brainmask()
     ap_axis = nib.aff2axcodes(aff).index("A")
     histo = {h["name"]: h for h in
-             apply_mask_source(load_histology_data(), cfg)}
+             apply_mask_source(load_histology_data(exclude=excluded), cfg)}
     set_pixel_scale(res["pixel_um"])
     cent = _atlas_centroids(t2s, aff, bm, ap_axis)
     ser = list(res["series"].items())
@@ -245,9 +267,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fit", action="store_true",
                     help="re-fit and re-plot from the saved grid")
+    ap.add_argument("--only", default=None,
+                    help="regex: score only matching sections and merge them "
+                         "into the saved grid")
     args = ap.parse_args()
     if not args.fit:
-        score_all()
+        score_all(args.only)
     spacing = load_config()["ap_prior"]["slice_spacing_mm"]
     res, J, jp = fit(spacing)
     print(f"shared pixel size {res['pixel_um']} um/px")

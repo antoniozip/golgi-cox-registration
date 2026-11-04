@@ -1,0 +1,7 @@
+#Insight Transform File V1.0
+#Transform 0
+Transform: CompositeTransform_double_2_2
+#Transform 1
+Transform: AffineTransform_double_2_2
+Parameters: 1.0469618303852049 0.03656071274554002 -0.03656071274554002 1.0469618303852049 -0.5234240825670745 0.4310551268199437
+FixedParameters: 4.910949480555787 7.227870787212984

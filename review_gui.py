@@ -31,9 +31,23 @@ ROOT = Path(__file__).resolve().parent
 V4 = ROOT / "v4"
 SCORES = ROOT / "reviews" / "overlay_scores.json"
 PAGE = ROOT / "review_gui.html"
+KIND = "overlay"                     # "overlay" (registration) or "neurites"
+COMMIT_PATH = "v4/reports"           # whose last commit tags a review
 
 logger = logging.getLogger(__name__)
 _lock = threading.Lock()
+
+
+def use_kind(kind: str) -> None:
+    """Switch the app to another review kind (call before serving)."""
+    global KIND, SCORES, COMMIT_PATH
+    KIND = kind
+    if kind == "neurites":
+        SCORES = ROOT / "reviews" / "neurite_scores.json"
+        COMMIT_PATH = "v4/neurites"
+    else:
+        SCORES = ROOT / "reviews" / "overlay_scores.json"
+        COMMIT_PATH = "v4/reports"
 
 
 def outputs_commit() -> str:
@@ -41,13 +55,13 @@ def outputs_commit() -> str:
     def git(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
                               text=True).stdout.strip()
-    sha = git("log", "-1", "--format=%h", "--", "v4/reports")
-    dirty = git("status", "--porcelain", "--", "v4/reports")
+    sha = git("log", "-1", "--format=%h", "--", COMMIT_PATH)
+    dirty = git("status", "--porcelain", "--", COMMIT_PATH)
     return sha + ("+dirty" if dirty else "")
 
 
-def slice_metrics() -> Dict[str, Dict[str, Any]]:
-    """Per-slice metrics of the current outputs, keyed by slice name."""
+def overlay_metrics() -> Dict[str, Dict[str, Any]]:
+    """Per-slice metrics of the current registration outputs, keyed by slice name."""
     dice = {}
     qa = V4 / "qa" / "batch74_qa.json"
     if qa.exists():                     # rows: group, name, ..., dice at [6]
@@ -64,6 +78,38 @@ def slice_metrics() -> Dict[str, Dict[str, Any]]:
                      "tissue_dice": dice.get(name),
                      "transform_sha": transform_key(tfm)}
     return out
+
+
+def neurite_metrics() -> Dict[str, Dict[str, Any]]:
+    """Per-section metrics of the neurite outputs (sections with a review image).
+    transform_sha is the neurons CSV fingerprint: the score is kept while the
+    section's neuron table is unchanged."""
+    out: Dict[str, Dict[str, Any]] = {}
+    base = V4 / "neurites"
+    for p in sorted(base.glob("*/manifest.json")):
+        m = json.load(open(p))
+        name = m["section"]
+        if m.get("status") not in ("complete", "partial"):
+            continue
+        if not (base / "review" / f"{name}.png").exists():
+            continue
+        csv = base / f"{name}_neurons.csv"
+        out[name] = {"n_neurons": m["n_neurons"],
+                     "failed_tiles": len(m["failed_tiles"]),
+                     "final_stage": "neurites", "final_nmi": None, "tissue_dice": None,
+                     "transform_sha": (hashlib.sha1(csv.read_bytes()).hexdigest()
+                                       if csv.exists() else None)}
+    return out
+
+
+def slice_metrics() -> Dict[str, Dict[str, Any]]:
+    return neurite_metrics() if KIND == "neurites" else overlay_metrics()
+
+
+def image_path(name: str) -> Path:
+    if KIND == "neurites":
+        return V4 / "neurites" / "review" / f"{name}.png"
+    return V4 / "qa" / f"{name}_overlay.png"
 
 
 def transform_key(tfm: Path) -> Any:
@@ -140,7 +186,7 @@ class Handler(BaseHTTPRequestHandler):
             if name not in slice_metrics():     # only known slice names
                 self._send(404, b"unknown slice", "text/plain")
                 return
-            png = V4 / "qa" / f"{name}_overlay.png"
+            png = image_path(name)
             self._send(200, png.read_bytes(), "image/png")
         else:
             self._send(404, b"not found", "text/plain")
@@ -176,12 +222,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--kind", choices=("overlay", "neurites"), default="overlay")
     args = ap.parse_args()
+    use_kind(args.kind)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"
-    logger.info("overlay review on %s (%d slices, outputs %s); scores -> %s",
-                url, len(slice_metrics()), outputs_commit(), SCORES)
+    logger.info("%s review on %s (%d slices, outputs %s); scores -> %s",
+                KIND, url, len(slice_metrics()), outputs_commit(), SCORES)
     if not args.no_browser:
         webbrowser.open(url)
     try:

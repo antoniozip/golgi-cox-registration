@@ -1,0 +1,26 @@
+label_id,name,pixels,pct_of_tissue,minor
+408,Primary motor area,41335,14.015,False
+407,Frontal association area 3,33725,11.435,False
+406,Secondary motor area,29826,10.113,False
+405,Prelimbic area,27330,9.267,False
+410,Agranular insular cortex dorsal area,22985,7.793,False
+82,"Basal forebrain region, unspecified",18344,6.22,False
+401,Lateral orbital area,16028,5.434,False
+66,"Olfactory bulb, unspecified",12403,4.205,False
+411,Cingulate area 1,10854,3.68,False
+67,corpus callosum and associated subcortical white matter,9430,3.197,False
+402,Ventral orbital area,8692,2.947,False
+409,"Agranular insular cortex, ventral area",8482,2.876,False
+181,"Piriform cortex, layer 1",8443,2.863,False
+413,Infralimbic area,7254,2.46,False
+412,Claustrum,6604,2.239,False
+400,Ventrolateral orbital area,6381,2.164,False
+500,Endopiriform nucleus,6267,2.125,False
+183,"Piriform cortex, layer 3",6176,2.094,False
+182,"Piriform cortex, layer 2",5024,1.703,False
+180,lateral olfactory tract,2644,0.896,False
+73,"anterior commissure, intrabulbar part",2353,0.798,False
+192,"Nucleus accumbens, shell",1475,0.5,False
+193,Ventral pallidum,951,0.322,True
+33,"Ventricular system, unspecified",174,0.059,True
+414,Dysgranular insular cortex,8,0.003,True

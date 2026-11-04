@@ -1,0 +1,184 @@
+{
+  "name": "34_BTZveh_vetrino1_s001",
+  "group": "BTZ_veh",
+  "center_RS_mm": [
+    0.05859375,
+    2.28515625
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": true,
+      "path": "sitk_affine"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.04104419115016753,
+    "rot_deg": 0.0,
+    "scale": 1.03,
+    "tx_mm": -0.2771068672413924,
+    "ty_mm": -0.046184477873565395,
+    "score": 0.040254961252142334,
+    "coarse": {
+      "nmi": 0.040391805666600215,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.04104419115016753,
+        "score": 0.040254961252142334,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": -0.2771068672413924,
+        "ty_mm": -0.046184477873565395
+      },
+      {
+        "nmi": 0.03917699668405266,
+        "score": 0.038596381870091706,
+        "rot_deg": 0.0,
+        "scale": 1.02626,
+        "tx_mm": -0.2001327374521167,
+        "ty_mm": -0.015394825957855131
+      },
+      {
+        "nmi": 0.041069189847266895,
+        "score": 0.03921569245835293,
+        "rot_deg": 2.0,
+        "scale": 1.02626,
+        "tx_mm": -0.2001327374521167,
+        "ty_mm": 0.030789651915710262
+      },
+      {
+        "nmi": 0.04171756906994728,
+        "score": 0.03965655669400718,
+        "rot_deg": 2.0,
+        "scale": 1.03,
+        "tx_mm": -0.2771068672413924,
+        "ty_mm": 0.046184477873565395
+      },
+      {
+        "nmi": 0.03784643301485423,
+        "score": 0.03711869211822777,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": -0.36947582298852316,
+        "ty_mm": -0.046184477873565395
+      },
+      {
+        "nmi": 0.015606213697267654,
+        "score": 0.015306125180483625,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": 0.3386861710728129,
+        "ty_mm": 0.8775050795977425
+      }
+    ],
+    "area_scale_candidate": 1.014005285957789
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": -0.6610552028165201,
+      "scale_x": 1.0364294147324966,
+      "scale_y": 0.9788340549456815,
+      "shear_deg": 0.661055202816519,
+      "det": 1.0144924066875889
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "improvement_frac": 0.06302385165556001,
+    "path": "sitk_affine",
+    "nmi_internal": 0.06468459572884595,
+    "nmi": 0.04363095416453814,
+    "accepted": true,
+    "nmi_rigid": 0.04104419115016753
+  },
+  "stage3": {
+    "nmi": 0.04363583262885898,
+    "jac_min": 1.0643154211588375,
+    "jac_max": 1.0853362670900568,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      30,
+      40
+    ],
+    "accepted": false,
+    "nmi_internal": 0.09967044628929131
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    8.904584061405899,
+    -28.657198440744935
+  ],
+  "ap_prior_mm": 4.800000000000001,
+  "ap_mm": 4.800000000000001,
+  "ap_nmi_at_pose": {
+    "+4.8000": 0.04104419115016753
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.06454889018115065,
+  "n_parcels": 16,
+  "parcel_top5": [
+    {
+      "label_id": 406,
+      "name": "Secondary motor area",
+      "pixels": 80357,
+      "pct_of_tissue": 34.565,
+      "minor": false
+    },
+    {
+      "label_id": 66,
+      "name": "Olfactory bulb, unspecified",
+      "pixels": 38049,
+      "pct_of_tissue": 16.366,
+      "minor": false
+    },
+    {
+      "label_id": 404,
+      "name": "Dorsolateral orbital area",
+      "pixels": 24131,
+      "pct_of_tissue": 10.38,
+      "minor": false
+    },
+    {
+      "label_id": 405,
+      "name": "Prelimbic area",
+      "pixels": 19150,
+      "pct_of_tissue": 8.237,
+      "minor": false
+    },
+    {
+      "label_id": 401,
+      "name": "Lateral orbital area",
+      "pixels": 18783,
+      "pct_of_tissue": 8.079,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 22.40613211402222,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/34_BTZveh_vetrino1_s001_montage.png"
+}

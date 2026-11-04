@@ -1,0 +1,185 @@
+{
+  "name": "50_CCI_vetrino6_s003",
+  "group": "CCI",
+  "center_RS_mm": [
+    0.0,
+    0.8984375
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -9.0% < 5%"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.019792538281522484,
+    "rot_deg": 0.0,
+    "scale": 1.058,
+    "tx_mm": 0.9236895574713079,
+    "ty_mm": 0.3848706489463783,
+    "score": 0.018442657081957237,
+    "coarse": {
+      "nmi": 0.026657100486254127,
+      "rot_deg": 0.0,
+      "scale": 1.15
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.017677776509280978,
+        "score": 0.017337854358039483,
+        "rot_deg": 0.0,
+        "scale": 1.03,
+        "tx_mm": 1.1084274689655695,
+        "ty_mm": 0.5388189085249296
+      },
+      {
+        "nmi": 0.019792538281522484,
+        "score": 0.018442657081957237,
+        "rot_deg": 0.0,
+        "scale": 1.058,
+        "tx_mm": 0.9236895574713079,
+        "ty_mm": 0.3848706489463783
+      },
+      {
+        "nmi": 0.017716388491889692,
+        "score": 0.016885180184741163,
+        "rot_deg": 0.0,
+        "scale": 1.0476,
+        "tx_mm": 0.6311878642720604,
+        "ty_mm": 0.5388189085249296
+      },
+      {
+        "nmi": 0.017766992554317303,
+        "score": 0.01693341003206932,
+        "rot_deg": 0.0,
+        "scale": 1.0476,
+        "tx_mm": 0.6311878642720604,
+        "ty_mm": 0.5080292566092194
+      },
+      {
+        "nmi": 0.01967969501969622,
+        "score": 0.017252639239108643,
+        "rot_deg": 0.0,
+        "scale": 1.08,
+        "tx_mm": 0.9236895574713079,
+        "ty_mm": -0.10776378170498592
+      },
+      {
+        "nmi": 0.01546445322093777,
+        "score": 0.014738900042385733,
+        "rot_deg": 0.0,
+        "scale": 1.0476,
+        "tx_mm": 0.3848706489463783,
+        "ty_mm": 0.1385534336206962
+      }
+    ],
+    "area_scale_candidate": 1.109173322128366
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": -2.0,
+      "scale_x": 1.06,
+      "scale_y": 1.06,
+      "shear_deg": 0.0,
+      "det": 1.1236000000000002,
+      "tx_mm": -0.10776378170498592,
+      "ty_mm": -0.15394825957855132
+    },
+    "improvement_frac": -0.08997108887407018,
+    "nmi_internal": 0.024558418259696346,
+    "nmi": 0.01801178206075219,
+    "accepted": false,
+    "reject_reason": "NMI improvement -9.0% < 5%",
+    "nmi_rigid": 0.019792538281522484
+  },
+  "stage3": {
+    "nmi": 0.01979780148525341,
+    "jac_min": 1.1182082856993565,
+    "jac_max": 1.1205859465118082,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      35,
+      52
+    ],
+    "accepted": false,
+    "nmi_internal": 0.02284792438386353
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    14.427522459946147,
+    -19.765992426915773
+  ],
+  "ap_prior_mm": -1.3,
+  "ap_mm": -1.3,
+  "ap_nmi_at_pose": {
+    "-1.3000": 0.019792538281522484
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.0223969664816419,
+  "n_parcels": 62,
+  "parcel_top5": [
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 44031,
+      "pct_of_tissue": 9.733,
+      "minor": false
+    },
+    {
+      "label_id": 501,
+      "name": "Amygdaloid area, unspecified",
+      "pixels": 41989,
+      "pct_of_tissue": 9.282,
+      "minor": false
+    },
+    {
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 39010,
+      "pct_of_tissue": 8.623,
+      "minor": false
+    },
+    {
+      "label_id": 1,
+      "name": "corticofugal tract and corona radiata",
+      "pixels": 24433,
+      "pct_of_tissue": 5.401,
+      "minor": false
+    },
+    {
+      "label_id": 48,
+      "name": "Hypothalamic region, unspecified",
+      "pixels": 24030,
+      "pct_of_tissue": 5.312,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 37.81086278930964,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/50_CCI_vetrino6_s003_montage.png"
+}

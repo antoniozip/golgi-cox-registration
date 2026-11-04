@@ -1,0 +1,63 @@
+label_id,name,pixels,pct_of_tissue,minor
+425,"Primary somatosensory area, barrel field",48651,10.685,False
+67,corpus callosum and associated subcortical white matter,27689,6.081,False
+429,"Primary somatosensory area, trunk representation",26911,5.91,False
+422,Secondary somatosensory area,25057,5.503,False
+197,Caudate putamen,24776,5.441,False
+1,corticofugal tract and corona radiata,22050,4.843,False
+501,"Amygdaloid area, unspecified",15573,3.42,False
+95,Cornu ammonis 3,14526,3.19,False
+96,Dentate gyrus,13374,2.937,False
+408,Primary motor area,12789,2.809,False
+231,Ventrolateral thalamic nucleus,12351,2.713,False
+82,"Basal forebrain region, unspecified",11130,2.444,False
+294,Ventral posterolateral thalamic nucleus,10702,2.35,False
+98,Cornu ammonis 1,9885,2.171,False
+59,fimbria of the hippocampus,9636,2.116,False
+229,"Laterodorsal thalamic nucleus, ventrolateral part",9348,2.053,False
+427,Retrosplenial dysgranular area,9222,2.025,False
+430,Retrosplenial granular area,8759,1.924,False
+198,"Globus pallidus external, lateral part",8579,1.884,False
+221,Ventromedial thalamic nucleus,7735,1.699,False
+406,Secondary motor area,7661,1.683,False
+227,Ventral posteromedial thalamic nucleus,6688,1.469,False
+200,"Reticular (pre)thalamic nucleus, unspecified",6381,1.401,False
+249,"external medullary lamina, unspecified",5841,1.283,False
+424,"Agranular insular cortex, posterior area",5240,1.151,False
+418,"Primary somatosensory area, dysgranular zone",5215,1.145,False
+240,"Mediodorsal thalamic nucleus, medial part",5156,1.132,False
+32,Entopeduncular nucleus,4830,1.061,False
+416,Granular insular cortex,4279,0.94,False
+228,"Laterodorsal thalamic nucleus, dorsomedial part",4101,0.901,False
+222,Submedius thalamic nucleus,3953,0.868,False
+414,Dysgranular insular cortex,3845,0.844,False
+230,Posterior thalamic nucleus,3693,0.811,False
+48,"Hypothalamic region, unspecified",3623,0.796,False
+232,"Mediodorsal thalamic nucleus, lateral part",3593,0.789,False
+247,Central medial thalamic nucleus,3581,0.786,False
+99,Fasciola cinereum,3335,0.732,False
+33,"Ventricular system, unspecified",3171,0.696,False
+97,Cornu ammonis 2,2727,0.599,False
+219,Reuniens thalamic nucleus,2711,0.595,False
+236,"Zona incerta, ventral part",2367,0.52,False
+500,Endopiriform nucleus,2276,0.5,True
+246,Paracentral thalamic nucleus,2082,0.457,True
+233,"Mediodorsal thalamic nucleus, central part",1999,0.439,True
+62,stria terminalis,1958,0.43,True
+61,stria medullaris thalami,1909,0.419,True
+248,Central lateral thalamic nucleus,1901,0.418,True
+235,"Zona incerta, dorsal part",1853,0.407,True
+242,Paraventricular thalamic nuclei (anterior and posterior),1590,0.349,True
+238,"Zona incerta, A13 dopamine cells",1484,0.326,True
+223,Angular thalamic nucleus,1359,0.298,True
+216,Rhomboid thalamic nucleus,1317,0.289,True
+53,mammillotegmental tract,874,0.192,True
+183,"Piriform cortex, layer 3",785,0.172,True
+207,Medial habenular nucleus,538,0.118,True
+257,"Zona incerta, rostral part",483,0.106,True
+206,Lateral habenular nucleus,350,0.077,True
+260,Intermediodorsal thalamic nucleus,267,0.059,True
+218,Xiphoid thalamic nucleus,210,0.046,True
+54,commissural stria terminalis,144,0.032,True
+42,optic tract and optic chiasm,65,0.014,True
+34,"medial lemniscus, unspecified",19,0.004,True

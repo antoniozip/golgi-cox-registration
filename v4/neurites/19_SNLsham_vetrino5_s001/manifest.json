@@ -1,0 +1,13 @@
+{
+ "section": "19_SNLsham_vetrino5_s001",
+ "status": "complete",
+ "failed_tiles": [],
+ "n_tiles": 129,
+ "n_neurons": 9256,
+ "flags": [
+  "no interhemispheric axis found: outer pia only"
+ ],
+ "config": "05b44eead337",
+ "pia_mode": "outer",
+ "seconds": 11766.3
+}

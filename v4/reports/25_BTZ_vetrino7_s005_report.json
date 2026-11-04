@@ -1,0 +1,182 @@
+{
+  "name": "25_BTZ_vetrino7_s005",
+  "group": "BTZ",
+  "center_RS_mm": [
+    0.1171875,
+    2.83203125
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -4.5% < 5%"
+    },
+    "stage3": {
+      "accepted": false,
+      "reason": "NMI 0.0166 below current 0.0166"
+    }
+  },
+  "stage1": {
+    "nmi": 0.016620084467008734,
+    "rot_deg": -2.0,
+    "scale": 1.1486,
+    "tx_mm": -0.8467154276820322,
+    "ty_mm": 0.6619775161877707,
+    "score": 0.010515180082973011,
+    "px_um": 15.394825957855131,
+    "scale_anchored": true,
+    "area_scale_candidate": 1.305241960735386,
+    "hypotheses": [
+      {
+        "nmi": 0.014598496651780212,
+        "score": 0.013860618140882696,
+        "rot_deg": -2.0,
+        "scale": 0.97,
+        "tx_mm": -0.815925775766322,
+        "ty_mm": 1.154611946839135
+      },
+      {
+        "nmi": 0.010609786426235062,
+        "score": 0.01028335761500302,
+        "rot_deg": -2.0,
+        "scale": 1.0,
+        "tx_mm": 0.6773723421456258,
+        "ty_mm": 0.6773723421456258
+      },
+      {
+        "nmi": 0.015049359460905158,
+        "score": 0.013526288411661844,
+        "rot_deg": -2.0,
+        "scale": 1.06,
+        "tx_mm": -0.8775050795977425,
+        "ty_mm": 0.6465826902299155
+      },
+      {
+        "nmi": 0.009722804228024063,
+        "score": 0.009266634752692671,
+        "rot_deg": 0.0,
+        "scale": 1.0476,
+        "tx_mm": 0.5542137344827848,
+        "ty_mm": 0.2925016931992475
+      },
+      {
+        "nmi": 0.009246451123512174,
+        "score": 0.008789639985568563,
+        "rot_deg": -2.0,
+        "scale": 1.03,
+        "tx_mm": 0.35408099703066803,
+        "ty_mm": -0.12315860766284105
+      },
+      {
+        "nmi": 0.00916087148477285,
+        "score": 0.008879021099808497,
+        "rot_deg": -2.0,
+        "scale": 1.0,
+        "tx_mm": -0.23092238936782697,
+        "ty_mm": 0.5080292566092194
+      }
+    ]
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": -4.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "shear_deg": 0.0,
+      "det": 1.0,
+      "tx_mm": 0.07697412978927566,
+      "ty_mm": -0.061579303831420525
+    },
+    "improvement_frac": -0.04548690963368239,
+    "nmi_internal": 0.01464244976860411,
+    "nmi": 0.01586408818675374,
+    "accepted": false,
+    "reject_reason": "NMI improvement -4.5% < 5%",
+    "nmi_rigid": 0.016620084467008734
+  },
+  "stage3": {
+    "nmi": 0.01661586835316112,
+    "jac_min": 1.2328471156303347,
+    "jac_max": 1.3205871552028072,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      33,
+      54
+    ],
+    "accepted": false,
+    "nmi_internal": 0.023274478029529307
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    143.50312479190137,
+    -6.5662178199028745
+  ],
+  "ap_prior_mm": -2.1,
+  "ap_mm": -2.1,
+  "ap_nmi_at_pose": {
+    "-2.1000": 0.014598496651780212
+  },
+  "lr_clipped": false,
+  "final_stage": "rigid",
+  "final_nmi": 0.013940778730138973,
+  "n_parcels": 64,
+  "parcel_top5": [
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 26804,
+      "pct_of_tissue": 8.305,
+      "minor": false
+    },
+    {
+      "label_id": 429,
+      "name": "Primary somatosensory area, trunk representation",
+      "pixels": 25923,
+      "pct_of_tissue": 8.032,
+      "minor": false
+    },
+    {
+      "label_id": 96,
+      "name": "Dentate gyrus",
+      "pixels": 20706,
+      "pct_of_tissue": 6.416,
+      "minor": false
+    },
+    {
+      "label_id": 95,
+      "name": "Cornu ammonis 3",
+      "pixels": 17732,
+      "pct_of_tissue": 5.494,
+      "minor": false
+    },
+    {
+      "label_id": 98,
+      "name": "Cornu ammonis 1",
+      "pixels": 16189,
+      "pct_of_tissue": 5.016,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 38.60671636703911,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/25_BTZ_vetrino7_s005_montage.png"
+}

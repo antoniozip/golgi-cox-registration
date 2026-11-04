@@ -1,0 +1,181 @@
+{
+  "name": "19_SNLsham_vetrino5_s003",
+  "group": "SNL_sham",
+  "center_RS_mm": [
+    -0.25390625,
+    1.328125
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -4.2% < 5%"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.01798938435131921,
+    "rot_deg": 0.0,
+    "scale": 1.001,
+    "tx_mm": -1.154611946839135,
+    "ty_mm": 0.36947582298852316,
+    "score": 0.017988984991053412,
+    "px_um": 15.394825957855131,
+    "scale_anchored": true,
+    "area_scale_candidate": 1.1375319348926152,
+    "hypotheses": [
+      {
+        "nmi": 0.019442685881605287,
+        "score": 0.01904594064648949,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": -0.7543464719349015,
+        "ty_mm": -0.061579303831420525
+      },
+      {
+        "nmi": 0.019239615907754665,
+        "score": 0.018847014495411655,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": -0.7851361238506117,
+        "ty_mm": -0.10776378170498592
+      },
+      {
+        "nmi": 0.018289953968447195,
+        "score": 0.017916731249546305,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": -0.6157930383142053,
+        "ty_mm": -0.046184477873565395
+      },
+      {
+        "nmi": 0.019169656063965236,
+        "score": 0.01642539770619345,
+        "rot_deg": 0.0,
+        "scale": 0.92,
+        "tx_mm": -0.35408099703066803,
+        "ty_mm": 0.2463172153256821
+      },
+      {
+        "nmi": 0.015837783114749756,
+        "score": 0.015757889604670748,
+        "rot_deg": 0.0,
+        "scale": 1.0152,
+        "tx_mm": -0.8467154276820322,
+        "ty_mm": -0.3848706489463783
+      },
+      {
+        "nmi": 0.013776255143237152,
+        "score": 0.013776255143237152,
+        "rot_deg": 0.0,
+        "scale": 1.0,
+        "tx_mm": 0.815925775766322,
+        "ty_mm": 0.36947582298852316
+      }
+    ]
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": -2.0,
+      "scale_x": 0.94,
+      "scale_y": 0.94,
+      "shear_deg": 0.0,
+      "det": 0.8835999999999999,
+      "tx_mm": 0.12315860766284105,
+      "ty_mm": -0.015394825957855131
+    },
+    "improvement_frac": -0.04177575377534877,
+    "nmi_internal": 0.02876361609471397,
+    "nmi": 0.017237864260088387,
+    "accepted": false,
+    "reject_reason": "NMI improvement -4.2% < 5%",
+    "nmi_rigid": 0.01798938435131921
+  },
+  "stage3": {
+    "nmi": 0.017997484489233547,
+    "jac_min": 0.9999730224466721,
+    "jac_max": 1.004123849790523,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      33,
+      48
+    ],
+    "accepted": false,
+    "nmi_internal": 0.02537575885819945
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    4.55639907192392,
+    -1.7991165371627744
+  ],
+  "ap_prior_mm": 0.19999999999999996,
+  "ap_mm": 0.19999999999999996,
+  "ap_nmi_at_pose": {
+    "+0.2000": 0.019442685881605287
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.0197619521424549,
+  "n_parcels": 34,
+  "parcel_top5": [
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 111670,
+      "pct_of_tissue": 28.043,
+      "minor": false
+    },
+    {
+      "label_id": 420,
+      "name": "Primary somatosensory area, face representation",
+      "pixels": 34898,
+      "pct_of_tissue": 8.764,
+      "minor": false
+    },
+    {
+      "label_id": 417,
+      "name": "Primary somatosensory area, forelimb representation",
+      "pixels": 27900,
+      "pct_of_tissue": 7.006,
+      "minor": false
+    },
+    {
+      "label_id": 67,
+      "name": "corpus callosum and associated subcortical white matter",
+      "pixels": 26567,
+      "pct_of_tissue": 6.672,
+      "minor": false
+    },
+    {
+      "label_id": 40,
+      "name": "Septal region",
+      "pixels": 21993,
+      "pct_of_tissue": 5.523,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 25.76894487303118,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/19_SNLsham_vetrino5_s003_montage.png"
+}

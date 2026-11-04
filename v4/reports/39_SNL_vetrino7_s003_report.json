@@ -1,0 +1,186 @@
+{
+  "name": "39_SNL_vetrino7_s003",
+  "group": "SNL",
+  "center_RS_mm": [
+    0.0,
+    3.046875
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -3.1% < 5%"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.03135000971585044,
+    "rot_deg": 2.0,
+    "scale": 1.0,
+    "tx_mm": 0.15394825957855132,
+    "ty_mm": -0.16934308553640645,
+    "score": 0.030385471317758535,
+    "coarse": {
+      "nmi": 0.04699488721954375,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.024141934837838646,
+        "score": 0.023649297263394757,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": -0.7697412978927566,
+        "ty_mm": -0.6927671681034809
+      },
+      {
+        "nmi": 0.031207130368577772,
+        "score": 0.03024698790586158,
+        "rot_deg": 2.0,
+        "scale": 1.0,
+        "tx_mm": 0.1385534336206962,
+        "ty_mm": -0.1385534336206962
+      },
+      {
+        "nmi": 0.03051857367711494,
+        "score": 0.029430401853344945,
+        "rot_deg": -2.0,
+        "scale": 1.0152,
+        "tx_mm": -0.9544792093870181,
+        "ty_mm": 0.5080292566092194
+      },
+      {
+        "nmi": 0.028167683093175872,
+        "score": 0.02759289655804791,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": 0.26171204128353726,
+        "ty_mm": 0.16934308553640645
+      },
+      {
+        "nmi": 0.03135000971585044,
+        "score": 0.030385471317758535,
+        "rot_deg": 2.0,
+        "scale": 1.0,
+        "tx_mm": 0.15394825957855132,
+        "ty_mm": -0.16934308553640645
+      },
+      {
+        "nmi": 0.021466338336951826,
+        "score": 0.020805888538687364,
+        "rot_deg": -2.0,
+        "scale": 1.0,
+        "tx_mm": 0.4002654749042334,
+        "ty_mm": -0.8467154276820322
+      }
+    ],
+    "area_scale_candidate": 2.3467418313183783,
+    "scale_anchor_failed": true
+  },
+  "stage2": {
+    "path": "bounded_grid",
+    "params": {
+      "rotation_deg": -2.0,
+      "scale_x": 0.94,
+      "scale_y": 0.94,
+      "shear_deg": 0.0,
+      "det": 0.8835999999999999,
+      "tx_mm": 0.030789651915710262,
+      "ty_mm": 0.030789651915710262
+    },
+    "improvement_frac": -0.031074081902434547,
+    "nmi_internal": 0.02418412249823996,
+    "nmi": 0.030375836946297984,
+    "accepted": false,
+    "reject_reason": "NMI improvement -3.1% < 5%",
+    "nmi_rigid": 0.03135000971585044
+  },
+  "stage3": {
+    "nmi": 0.031401766244067174,
+    "jac_min": 0.9986802669199977,
+    "jac_max": 1.0013847012483934,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      35,
+      57
+    ],
+    "accepted": false,
+    "nmi_internal": 0.02117375505754886
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    51.36441680400441,
+    -174.27459813940413
+  ],
+  "ap_prior_mm": -1.9000000000000001,
+  "ap_mm": -1.9000000000000001,
+  "ap_nmi_at_pose": {
+    "-1.9000": 0.03135000971585044
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.020325023296317586,
+  "n_parcels": 66,
+  "parcel_top5": [
+    {
+      "label_id": 96,
+      "name": "Dentate gyrus",
+      "pixels": 10130,
+      "pct_of_tissue": 10.054,
+      "minor": false
+    },
+    {
+      "label_id": 95,
+      "name": "Cornu ammonis 3",
+      "pixels": 9420,
+      "pct_of_tissue": 9.35,
+      "minor": false
+    },
+    {
+      "label_id": 59,
+      "name": "fimbria of the hippocampus",
+      "pixels": 9301,
+      "pct_of_tissue": 9.232,
+      "minor": false
+    },
+    {
+      "label_id": 229,
+      "name": "Laterodorsal thalamic nucleus, ventrolateral part",
+      "pixels": 8589,
+      "pct_of_tissue": 8.525,
+      "minor": false
+    },
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 7382,
+      "pct_of_tissue": 7.327,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 51.40197119631567,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/39_SNL_vetrino7_s003_montage.png"
+}

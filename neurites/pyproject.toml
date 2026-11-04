@@ -1,0 +1,26 @@
+[project]
+name = "neurites"
+version = "0.1.0"
+description = "Neurite directionality per atlas parcel for Golgi-Cox sections"
+requires-python = ">=3.12"
+dependencies = [
+    "directionality-quantification==0.5.1",
+    "aicspylibczi>=3.3.1",
+    "scipy>=1.14",
+    "tifffile",
+    "pyyaml",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/neurites"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["data: needs the CZI archive (run with NEURITES_DATA=1)"]

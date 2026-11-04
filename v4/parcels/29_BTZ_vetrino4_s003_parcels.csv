@@ -1,0 +1,18 @@
+label_id,name,pixels,pct_of_tissue,minor
+197,Caudate putamen,115939,35.282,False
+417,"Primary somatosensory area, forelimb representation",33034,10.053,False
+67,corpus callosum and associated subcortical white matter,28831,8.774,False
+40,Septal region,28624,8.711,False
+408,Primary motor area,28527,8.681,False
+420,"Primary somatosensory area, face representation",27289,8.304,False
+10,Cingulate area 2,14001,4.261,False
+411,Cingulate area 1,13703,4.17,False
+422,Secondary somatosensory area,10434,3.175,False
+406,Secondary motor area,9389,2.857,False
+418,"Primary somatosensory area, dysgranular zone",7797,2.373,False
+33,"Ventricular system, unspecified",3652,1.111,False
+416,Granular insular cortex,3136,0.954,False
+412,Claustrum,1178,0.358,True
+414,Dysgranular insular cortex,809,0.246,True
+192,"Nucleus accumbens, shell",195,0.059,True
+82,"Basal forebrain region, unspecified",178,0.054,True

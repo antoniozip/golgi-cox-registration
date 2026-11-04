@@ -1,0 +1,29 @@
+{
+ "region_px": 4610,
+ "scale": 0.5,
+ "region_origins_yx": {
+  "1_workers": [
+   15658,
+   20457
+  ],
+  "4_workers": [
+   11048,
+   20457
+  ],
+  "1_workers_cold2": [
+   15658,
+   15847
+  ]
+ },
+ "s_per_tile_1_workers": 33.0,
+ "s_per_plane_1_workers": 1.65,
+ "stack_shape": [
+  20,
+  2305,
+  2305
+ ],
+ "s_per_tile_4_workers": 7.1,
+ "s_per_plane_4_workers": 0.36,
+ "s_per_tile_1_workers_cold2": 22.4,
+ "s_per_plane_1_workers_cold2": 1.12
+}

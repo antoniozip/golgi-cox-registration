@@ -1,0 +1,185 @@
+{
+  "name": "33_BTZ_vetrino5_s002",
+  "group": "BTZ",
+  "center_RS_mm": [
+    -0.33203125,
+    1.25
+  ],
+  "tilt": null,
+  "orientation_k": 1,
+  "histology_rotation_k": 2,
+  "random_seed": 42,
+  "gates": {
+    "ap": {
+      "delta_mm": 0.0,
+      "within_cap": true
+    },
+    "stage1": {
+      "accepted": true
+    },
+    "stage2": {
+      "accepted": false,
+      "reason": "NMI improvement -47.2% < 5%"
+    },
+    "stage3": {
+      "accepted": true
+    }
+  },
+  "stage1": {
+    "nmi": 0.0195196827666972,
+    "rot_deg": -2.0,
+    "scale": 1.0,
+    "tx_mm": -0.4464499527777988,
+    "ty_mm": -0.16934308553640645,
+    "score": 0.01891912526391808,
+    "coarse": {
+      "nmi": 0.018543349047443276,
+      "rot_deg": 0.0,
+      "scale": 1.0
+    },
+    "px_um": 15.394825957855131,
+    "hypotheses": [
+      {
+        "nmi": 0.019366409629701025,
+        "score": 0.01877056784558894,
+        "rot_deg": -2.0,
+        "scale": 1.0,
+        "tx_mm": -0.4310551268199437,
+        "ty_mm": -0.15394825957855132
+      },
+      {
+        "nmi": 0.018029528637604316,
+        "score": 0.01738666684246062,
+        "rot_deg": -2.0,
+        "scale": 1.0152,
+        "tx_mm": -0.30789651915710264,
+        "ty_mm": -0.23092238936782697
+      },
+      {
+        "nmi": 0.0195196827666972,
+        "score": 0.01891912526391808,
+        "rot_deg": -2.0,
+        "scale": 1.0,
+        "tx_mm": -0.4464499527777988,
+        "ty_mm": -0.16934308553640645
+      },
+      {
+        "nmi": 0.0158372069742846,
+        "score": 0.014234401784730281,
+        "rot_deg": -2.0,
+        "scale": 1.06,
+        "tx_mm": -0.061579303831420525,
+        "ty_mm": -0.16934308553640645
+      },
+      {
+        "nmi": 0.01815063445083916,
+        "score": 0.017253921553411662,
+        "rot_deg": -2.0,
+        "scale": 1.03,
+        "tx_mm": -0.36947582298852316,
+        "ty_mm": -0.36947582298852316
+      },
+      {
+        "nmi": 0.01168361202940752,
+        "score": 0.011445197572174808,
+        "rot_deg": 0.0,
+        "scale": 0.97,
+        "tx_mm": 0.7543464719349015,
+        "ty_mm": -0.2771068672413924
+      }
+    ],
+    "area_scale_candidate": 1.0159286647103822
+  },
+  "stage2": {
+    "params": {
+      "rotation_deg": 4.219819011584464,
+      "scale_x": 1.1971972559462165,
+      "scale_y": 0.9703671682367944,
+      "shear_deg": -4.219819011584462,
+      "det": 1.1617209110733906
+    },
+    "optimizer_iterations": 300,
+    "plausible": true,
+    "improvement_frac": -0.47206358171268575,
+    "path": "sitk_affine",
+    "nmi_internal": 0.024233664181326747,
+    "nmi": 0.010305151405954732,
+    "accepted": false,
+    "reject_reason": "NMI improvement -47.2% < 5%",
+    "nmi_rigid": 0.0195196827666972
+  },
+  "stage3": {
+    "nmi": 0.019536604277214337,
+    "jac_min": 0.9977443462207366,
+    "jac_max": 1.0023812373717045,
+    "jac_ok": true,
+    "n_clamped_coefficients": 0,
+    "grid_nx_ny": [
+      40,
+      54
+    ],
+    "accepted": false,
+    "nmi_internal": 0.05429907886362153
+  },
+  "pixel_um": {
+    "calibrated": 6.75870407905835,
+    "working": 15.394825957855131
+  },
+  "start": "centroid",
+  "dorsal_edge_shift_um": [
+    0.0,
+    0.0
+  ],
+  "centroid_shift_px": [
+    3.7946647083183507,
+    -33.14722211791661
+  ],
+  "ap_prior_mm": 0.3,
+  "ap_mm": 0.3,
+  "ap_nmi_at_pose": {
+    "+0.3000": 0.0195196827666972
+  },
+  "lr_clipped": false,
+  "final_stage": "elastic",
+  "final_nmi": 0.023999483962416655,
+  "n_parcels": 36,
+  "parcel_top5": [
+    {
+      "label_id": 197,
+      "name": "Caudate putamen",
+      "pixels": 118877,
+      "pct_of_tissue": 23.222,
+      "minor": false
+    },
+    {
+      "label_id": 82,
+      "name": "Basal forebrain region, unspecified",
+      "pixels": 57383,
+      "pct_of_tissue": 11.209,
+      "minor": false
+    },
+    {
+      "label_id": 420,
+      "name": "Primary somatosensory area, face representation",
+      "pixels": 43758,
+      "pct_of_tissue": 8.548,
+      "minor": false
+    },
+    {
+      "label_id": 417,
+      "name": "Primary somatosensory area, forelimb representation",
+      "pixels": 30656,
+      "pct_of_tissue": 5.988,
+      "minor": false
+    },
+    {
+      "label_id": 40,
+      "name": "Septal region",
+      "pixels": 27614,
+      "pct_of_tissue": 5.394,
+      "minor": false
+    }
+  ],
+  "parcel_low_conf_pct": 26.456558174423648,
+  "montage": "/media/antonio/data/golgi-cox-registration/v4/qa/33_BTZ_vetrino5_s002_montage.png"
+}
