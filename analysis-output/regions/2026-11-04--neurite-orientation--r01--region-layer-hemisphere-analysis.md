@@ -36,6 +36,7 @@ Line: neurite directionality on the full Golgi-Cox archive (1,160 of 1,238 secti
 
 ## 3. Setup and Evaluation Protocol
 
+- **Controls:** MIA controls vehicle-treated ("veh" in slide names), SNL controls sham-operated ("sham"); what the BTZ controls received was not stated.
 - **Subjects:** animal = replication unit. Animals per arm (case/control): MIA 6/7, BTZ 7/7, SNL 5/5 (animals 5 and 12 are controls by name majority, user accepted; sensitivity in §5). Sections of one animal and the ~1,200 neurons per animal are pooled to an animal mean.
 - **Regions (WHS ids):** PL 405, ILA 413, Cg1 411, Cg2 10, SSp-hl 423 and the other SSp subregions (fl 417, face 420, bf 425, tr 429, dz 418), SSs 422. ACA = Cg1 + Cg2 (my definition).
 - **Metrics:** `orient_dev_deg` = angle between the neuron's local skeleton axis and the pia normal, 0–90° (0 = radial, 90 = tangential); `frac_orthogonal` = share of neurons with deviation < 30°. Orientation is NaN beyond 2,000 µm from the pia.
@@ -99,23 +100,27 @@ Left − right deviation of ACA (Cg1+Cg2, below L1), degrees, animal means (n an
 - **Slide composition:** cases and controls have similar numbers of slides at each vetrino index (MIA 4/6, 3/4, 3/3, 6/7, 6/7, 6/6, 5/5 for vetrino 1–7; SNL 4/2, 3/3, 3/2, 5/5, 5/5, 4/4, 4/4). Within vetrino strata with enough neurons the sign is negative in 3 of 4 MIA strata (+3.7, −1.8, −5.3, −5.3 for vetrino 2–5, 3 to 7 animals per arm) and in all 4 SNL strata (−2.8, −3.2, −2.8, −9.8). Slide-to-slide SD of the contrast is 3.8° (MIA) and 4.8° (SNL), as large as the arm difference, so animal means rest on about 3 noisy slides each. Vetrino index may not correspond to cutting batch or anterior-posterior level; I could not test those.
 - **Single animals:** dropping each MIA animal in turn keeps the contrast at −4.6 to −6.6° with p ≤ 0.016. Dropping each SNL animal gives −3.2 to −7.3° with p 0.15–0.44.
 - **Midline fit:** in MIA the contrast grows with distance from the midline (−0.7°, −2.1°, −5.5° at 150–300, 300–600, >600 µm), not concentrated next to it; in SNL it is largest in the nearest bin (−11° at 150–300 µm, 4 vs 4 animals).
-- **Not separable with these data:** the left-right deviation in the control arms of the right-injury models versus the bilateral BTZ animals is confounded with cohort (different cutting and staining batches), so a sham or vehicle effect on the injured side, a cohort difference and chance all remain possible. BTZ animals are not uninjured either.
+- **What the controls received (user, 2026-11-04):** MIA controls are vehicle-treated ("veh" in the slide names), SNL controls are sham-operated ("sham"). The same offset in two different right-sided control procedures, in two cohorts, is what a lateralised effect of the right-sided procedure would look like. A cohort or batch effect would shift both arms of a model, not one, unless case and control slides were processed in different batches (not known).
+- **Still not separable with these data:** a control-procedure effect (the controls shifted) versus an injury effect (the cases shifted, with the naive baseline near +3°). The BTZ animals, whose manipulation is bilateral and so should not change left − right, sit at −2.2° in both arms, which favours the first reading, but BTZ is a different cohort and not uninjured. Chance also remains possible (the BTZ reference was chosen after seeing the data). Uninjured animals from the same cohorts would settle it.
 
 ## 6. Figure-by-Figure Interpretation
 
 ### Figure 1: arbor deviation by relative depth, SSp-hl (`figures/fig1_depth_profile_sspHL.png`)
+![Arbor deviation by relative depth in SSp-hl, per arm](figures/fig1_depth_profile_sspHL.png)
 - **Why it exists:** shows the quantity every layer test is built on, with per-animal curves, and checks that relative depth tracks cortical structure.
 - **What to notice:** a shallow U: radial (25–35°) from 0.1 to 0.6, rising steadily to 50–60° in the deepest decile. Case and control curves overlap within the 95 % intervals in all three models. Intervals are wide at the pial end (few neurons in L1) and in SNL (5 animals).
 - **Supported interpretation:** the depth axis is meaningful (the profile is reproduced in three independent cohorts). MIA cases sit above controls from 0.6 downward, by roughly 5° at the deepest deciles, within overlapping intervals.
 - **Decision implication:** layer-specific testing is worthwhile only for deep layers; superficial layers lack animals with enough neurons.
 
 ### Figure 2: primary endpoint (`figures/fig2_primary_endpoint.png`)
+![Primary endpoint: SSp-hl L5+L6 left minus right, per animal](figures/fig2_primary_endpoint.png)
 - **Why it exists:** the pre-specified test, shown per animal so that outliers and spread are visible.
 - **What to notice:** large overlap in MIA; in SNL four of five cases are below zero (−10° to +1°, mean −6.1°) with controls around −1.9°; BTZ has one control at about −23°. Bars are group means; p values are exact permutation tests.
 - **Supported interpretation:** no detectable difference in MIA; a possible but unsupported shift in SNL (5 vs 5, p 0.15).
 - **Decision implication:** keep this endpoint for additional SNL and MIA animals; it cannot be called positive or negative at the current power.
 
 ### Figure 3: MIA sensitivity (`figures/fig3_mia_sensitivity.png`)
+![MIA sensitivity to the roles of animals 5 and 12](figures/fig3_mia_sensitivity.png)
 - **Why it exists:** tests whether the unresolved roles of animals 5 and 12 drive any MIA result.
 - **What to notice:** points and intervals for the three scenarios track each other in every row; the both-hemisphere L5+L6 and PL intervals lie mostly above zero, all hemisphere-contrast intervals straddle zero.
 - **Supported interpretation:** the trend does not depend on those two animals (the interval grows, the estimate does not move).
@@ -127,7 +132,7 @@ Left − right deviation of ACA (Cg1+Cg2, below L1), degrees, animal means (n an
 - **Layer boundaries are proxies,** not measured; Golgi-Cox shrinkage is unknown. Relative depth uses straight-line distance to the nearest non-cortical tissue, noisy in curved cortex or oblique cuts; the thickness QC removes 38 % of neurons and could bias the result.
 - **Midline dependence:** hemisphere assignment and medial-wall pia rely on the fitted mirror axis; 49 sections have none and are excluded from hemisphere tests; medial regions (PL, ILA, ACA) are the least trustworthy for hemisphere contrasts. The PL left-right offset was checked against midline distance, pia distance and depth sampling and was not explained, so its cause is unknown (a batch or section-tilt effect specific to MIA is my guess, not shown).
 - **Case and control animals come from different slides,** so slide or cutting batch could create a case-vs-control difference in left − right. For the ACA contrast I checked vetrino-index composition and strata, a lateral reference region, single animals and distance from the midline (§5b); none explains it. Actual cutting date, batch and anterior-posterior level were not available.
-- **The ACA pattern is carried by the control arms** (+3.2° and +3.3° in the right-injury models) while case values match bilateral BTZ (about −2.5°). A sham or vehicle effect on the injured side, a cohort difference and chance fit as well as an injury effect, and these data cannot separate them (§5b).
+- **The ACA pattern is carried by the control arms** (+3.2° and +3.3° in the right-injury models) while case values match bilateral BTZ (about −2.5°). The controls are vehicle-treated (MIA) or sham-operated (SNL). A lateralised effect of the right-sided control procedure fits as well as an injury effect, and chance cannot be excluded; these data cannot separate them (§5b).
 - **Missing data:** 77 held or gate-failed sections and one failed section (`6_SNLsham_vetrino6_s001`, no pial surface) are excluded; anterior-posterior level was not matched between arms.
 - **Selection:** the primary endpoint was chosen after exploration; about 660 tests were run, so any single small p is expected by chance.
 - **Pseudo-replication avoided but not modelled:** animal means ignore section-level clustering and unequal neuron counts (weighting is by animal, not by neuron); no mixed model.
@@ -143,9 +148,9 @@ Left − right deviation of ACA (Cg1+Cg2, below L1), degrees, animal means (n an
 
 - **Stop:** parcel-wise rank tests as the main inference; case-only left-vs-right tests; reading single-layer p values; further exploratory slicing of the existing animals.
 - **Continue:** the pre-specified primary endpoint (SSp-hl L5+L6, left − right, case − control, MIA and SNL separately, α 0.025 each) on new animals; stage the held and gate-failed slides (user to supply AP levels) to add sections, and a larger animal cohort, SNL first.
-- **Test next, in this order:** (1) the ACA contrast against cutting batch and a sham-side effect: needs the cutting and staining batch per animal and what the control animals received (sham surgery, vehicle injection), and ideally uninjured animals, none of which are in the data; (2) match arms by anterior-posterior level; (3) check proxy layer boundaries on a few cytoarchitecture-stained sections; (4) quality-control the midline fit for medial regions.
+- **Test next, in this order:** (1) the ACA contrast against cutting batch and a control-procedure effect: needs the cutting and staining batch per animal and, ideally, uninjured animals from the same cohorts, neither of which is in the data (control procedures are known: vehicle in MIA, sham surgery in SNL); a descriptive third look is possible with the CCI animals (1 case, 1 sham), which the user excluded for now; (2) match arms by anterior-posterior level; (3) check proxy layer boundaries on a few cytoarchitecture-stained sections; (4) quality-control the midline fit for medial regions.
 - **Promote to a durable result:** "no detectable group difference in SSp, PL, ILA, ACA at 5–7 animals per arm; detectable effects about 8–11° in the hemisphere contrast". Nothing is ready for manuscript-facing writing.
-- **Decision needed from the user:** do not pre-register ACA left − right case-vs-control as an injury endpoint: the contrast is in the controls, not the cases. If it is kept, define it as "control-arm ACA left − right versus an uninjured or bilateral reference" and say what the control animals received. The MIA deep-layer trend remains a candidate second endpoint.
+- **Decision needed from the user:** do not pre-register ACA left − right case-vs-control as an injury endpoint: the contrast is in the controls, not the cases. If it is kept, define it as "control-arm ACA left − right versus an uninjured or bilateral reference" (controls: vehicle in MIA, sham surgery in SNL). The MIA deep-layer trend remains a candidate second endpoint.
 
 ## 10. Artifact and Reproducibility Index
 
