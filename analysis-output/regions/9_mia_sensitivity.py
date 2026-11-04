@@ -43,6 +43,8 @@ for name, s in SCEN.items():
     hl = q[q.region == "SSp-hl"]
     d = hl[(hl.rel_depth >= .5) & (hl.rel_depth < 1.01)]
     out.append(dict(scenario=name, test="A PRIMARY SSp-hl L5+L6 left-right (interaction)", **compare(lr_vals(d, rm))))
+    aca = q[q.region.isin(["Cg1", "Cg2"]) & (q.rel_depth >= .1)]
+    out.append(dict(scenario=name, test="A2 exploratory: ACA below L1 left-right (interaction)", **compare(lr_vals(aca, rm))))
     for b, (lo, hi) in BANDS.items():
         out.append(dict(scenario=name, test=f"B SSp-hl {b} (both hemispheres)", **compare(animal_vals(hl[(hl.rel_depth >= lo) & (hl.rel_depth < hi)], rm))))
     for reg, regs in {"SSp (all)": ["SSp-bf", "SSp-dz", "SSp-f", "SSp-fl", "SSp-hl", "SSp-tr"], "PL": ["PL"], "ILA": ["ILA"], "ACA": ["Cg1", "Cg2"]}.items():

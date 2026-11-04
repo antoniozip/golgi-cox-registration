@@ -1,0 +1,138 @@
+---
+type: results-report
+date: 2026-11-04
+experiment_line: neurite-orientation
+round: 1
+purpose: region-layer-hemisphere-analysis
+status: active
+source_artifacts:
+  - plan/2026-11-04-statistical-analysis-overview.md
+  - analysis-output/regions/region_tests.csv
+  - analysis-output/regions/layer_tests.csv
+  - analysis-output/regions/thickness_tests.csv
+  - analysis-output/regions/hemisphere_tests.csv
+  - analysis-output/regions/mia_sensitivity.csv
+linked_experiments:
+  - plan/2026-10-12-neurite-directionality-design.md
+  - plan/2026-10-17-full-archive-coverage-plan.md
+linked_results: []
+---
+
+# Neurite Orientation / Round 1 / Region-Layer-Hemisphere Analysis / 2026-11-04
+
+Not Obsidian-bound (no `.claude/project-memory/registry.yaml`): written as a local artifact next to the analysis bundle; no write-back attempted. The round number is a placeholder I chose (first statistical round on the full archive); normalise it if the project uses another convention. There is no separate `analysis-report.md`, `stats-appendix.md` or `figure-catalog.md`; the bundle is the five CSV tables, the scripts (`1_`–`10_`), `plan/2026-11-04-statistical-analysis-overview.md` and the three figures below.
+
+## 1. Executive Summary
+
+- **Tested:** whether Golgi-Cox arbors in the primary somatosensory cortex (SSp, hindlimb SSp-hl in particular, by cortical layer), prelimbic (PL), infralimbic (ILA) and anterior cingulate (ACA, Cg1+Cg2) differ in direction relative to the pia between case and control animals in three models: MIA, SNL (right-side injury; affected hemisphere = left) and BTZ (bilateral). CCI and SNI were dropped.
+- **Highest-confidence conclusion:** with 5–7 animals per arm, no case-vs-control difference survives multiple-comparison correction in any model, region, layer or hemisphere contrast. Of 659 exploratory tests, 7 have raw p < 0.05, all with adjusted p ≥ 0.14. This is absence of detectable effect at this power, not evidence of no effect: only differences of about 8° (SNL) to 11° (MIA) in a hemisphere contrast are detectable with 80 % power.
+- **Pre-specified primary endpoint** (SSp-hl L5+L6, left minus right, case vs control): MIA −1.9° (p 0.64), SNL −4.2° (p 0.15). Not significant.
+- **Two patterns worth testing in new animals, both tentative:** (a) MIA cases about 5° less radial in SSp-hl L5+L6 and PL, not lateralised; (b) in the two right-injury models, ACA left-minus-right differs by about −6° between case and control (MIA p 0.006, SNL p 0.21), absent in bilateral BTZ.
+- **Decision this changes:** do not claim a group effect from these data; keep the primary endpoint for new animals and prioritise more animals and checks on the ACA contrast over further exploratory slicing.
+
+## 2. Experiment Identity and Decision Context
+
+Line: neurite directionality on the full Golgi-Cox archive (1,160 of 1,238 sections complete, registered to the WHS rat atlas; neuron arbors segmented per section). Earlier per-parcel rank tests could not reach significance with 5–7 animals per arm (smallest exact two-sided p: 5v5 0.0079, 6v6 0.0022, but 60+ parcels). This round asked a narrower question, set by the user: SSp (hindlimb and its layers), PL, ILA and ACA, with CCI discarded. Resolved uncertainty: whether focusing regions, using relative cortical depth and exploiting within-animal hemispheres makes group differences detectable. Answer so far: it does not at the current number of animals.
+
+## 3. Setup and Evaluation Protocol
+
+- **Subjects:** animal = replication unit. Animals per arm (case/control): MIA 6/7, BTZ 7/7, SNL 5/5 (animals 5 and 12 are controls by name majority, user accepted; sensitivity in §5). Sections of one animal and the ~1,200 neurons per animal are pooled to an animal mean.
+- **Regions (WHS ids):** PL 405, ILA 413, Cg1 411, Cg2 10, SSp-hl 423 and the other SSp subregions (fl 417, face 420, bf 425, tr 429, dz 418), SSs 422. ACA = Cg1 + Cg2 (my definition).
+- **Metrics:** `orient_dev_deg` = angle between the neuron's local skeleton axis and the pia normal, 0–90° (0 = radial, 90 = tangential); `frac_orthogonal` = share of neurons with deviation < 30°. Orientation is NaN beyond 2,000 µm from the pia.
+- **Neuron filters:** thickness QC (pia-to-non-cortex distance 1,200–2,600 µm; keeps 62.3 % of neurons), not near a parcel boundary, orientation defined, at least 20 neurons per animal and cell.
+- **Depth:** absolute distance from the pia (250 µm bands) and relative depth = d_pia / (d_pia + distance to the nearest non-cortical tissue). Layer bands are fractional-depth proxies fixed before looking at results: L1 0–0.10, L2/3 0.10–0.35, L4 0.35–0.50, L5 0.50–0.75, L6 0.75–1.0; plus ten equal deciles. They are not histological layers.
+- **Hemisphere:** left/right of the fitted interhemispheric mirror axis (neurons within 50 µm excluded; 49 sections without a fitted axis drop out). Image-left = animal-left on every slide (user, 2026-11-04). Left = affected side for MIA and SNL.
+- **Tests:** exact two-sided permutation test on animal means (case vs control), bootstrap 95 % CI (3,000 resamples), standardised difference g with pooled SD, Benjamini-Hochberg (BH) within model and family. Within-group left-vs-right: exact sign-flip test. Hemisphere effects are tested as the case-vs-control difference of (left − right), never case-only.
+- **Deviations from the earlier protocol:** CCI/SNI dropped; no mixed models (statsmodels not installed; animal-mean permutation tests are used instead).
+
+## 4. Main Findings
+
+1. **Arbors are radial in the middle of the cortex and tangential deep.** Animal-mean deviation is about 25–35° at relative depth 0.1–0.6 and rises to about 50–60° in the deepest decile, in all three models and both arms (Figure 1). Case and control curves overlap.
+2. **No difference by arm after correction** in the absolute-depth, relative-depth or hemisphere analyses (§5 table). Cortical thickness does not differ by arm (SSp-hl and PL, six comparisons, p 0.25–0.91).
+3. **MIA deep-layer trend:** cases are less radial than controls in SSp-hl L5+L6 by +5.2° (95 % t-interval about 0.6 to 9.6, 6 vs 7 animals, g 1.40, exact p 0.030) and in PL by +5.6° (5 vs 7, g 1.29, p 0.053), both hemispheres pooled. Same sign and size when animals 5 and 12 are excluded (+5.4°, p 0.041) or relabelled as cases (+4.2°, p 0.085). BH-adjusted p 0.16 within the 11 tests of the sensitivity table alone, so well above that over all explored tests. Not seen in BTZ (−0.45°, 7 vs 7, p 0.86) and opposite in SNL (−2.0°, 5 vs 5, p 0.52), same measure.
+4. **Primary endpoint** (SSp-hl L5+L6, left − right, case − control): MIA −1.9° (6 vs 7, g −0.27, p 0.64); SNL −4.2° (5 vs 5, g −1.05, p 0.15). BTZ (bilateral, a noise calibration) +1.4° (7 vs 7, p 0.79).
+5. **ACA hemisphere pattern (exploratory):** case − control difference of (left − right) below L1 is −6.0° in MIA (g −1.66, p 0.006), −5.8° in SNL (g −0.95, p 0.21) and +0.9° in BTZ (p 0.70). In MIA it survives excluding animals 5 and 12 (−6.8°, p 0.004) and relabelling them (−5.8°, p 0.015). Case left−right is about −2.5° in MIA, SNL and BTZ alike; the difference comes from control animals, +3.2° (MIA) and +3.3° (SNL) versus −2.6° (BTZ).
+6. **A left-right offset exists in both arms:** PL left − right pooled over 32 animals +1.4° (22 positive), MIA +3.0° (9 of 12), SNL +0.8°, BTZ +0.3°; SSp-hl −1.6° (11 of 37 positive) shrinking to −0.65° after matching depth. Not explained by distance from the midline, pia distance or depth sampling.
+7. **Animal-level variance dominates:** intraclass correlation 0.01–0.06 with about 1,200 neurons per animal gives a design effect of 6–28 (15–75 effective neurons per animal). Layer means correlate only 0.17–0.42 across animals, so within-animal contrasts across layers add little.
+
+## 5. Statistical Validation
+
+| Family (table) | Tests | Raw p < 0.05 | Smallest raw p | Smallest adjusted p |
+|---|---|---|---|---|
+| Absolute depth bands (`region_tests.csv`) | 232 | 2 (one finding, two metrics: MIA PL 750–1000 µm) | 0.033 | 0.55 |
+| Relative-depth layers and deciles (`layer_tests.csv`) | 354 | 1 (MIA SSp (all), deepest decile, diff +3.3°, g 1.68) | 0.014 | 0.14 |
+| Hemisphere contrasts (`hemisphere_tests.csv`) | 73 | 4 (MIA ACA all layers 0.006; BTZ ACA L6 0.030; BTZ SSp-hl L4 0.044; SNL SSp-hl L6 0.048) | 0.006 | 0.17 (BH over the model's tests) |
+| Thickness by arm (`thickness_tests.csv`) | 6 | 0 | 0.25 | – |
+
+- **Expectation under no effect:** 659 tests at α 0.05 would give about 33 raw hits if independent; 7 observed. The tests are strongly correlated (nested depth bands, shared animals), so this is not a formal calibration, but there is no excess of hits. Two of the four raw hits in the hemisphere family come from BTZ, where no hemisphere effect is expected.
+- **Adjustment rule:** BH within model × family for the region and layer tables. In `hemisphere_tests.csv` the column `bh_interaction` corrects only across the six bands within one region (smallest 0.038, MIA ACA); the model-wide BH over all hemisphere tests of the model is 0.17, which is the number quoted here.
+- **Effect sizes and intervals:** differences are in degrees of deviation; g uses the pooled SD of animal means; CIs are bootstrap over animals (tables) or t-intervals (Figure 3). Minimum possible exact p is 0.0079 at 5 vs 5 and 0.0022 at 6 vs 6.
+- **Power:** between-animal SD of the left − right measure is about 7° (MIA) and 4° (SNL). For 80 % power a 4° difference needs about 16 animals per arm in SNL and about 48 in MIA (normal approximation, two-sided 0.05).
+- **Evidence boundary:** the primary endpoint was chosen after the exploratory looks (not blind); it is confirmatory only for new animals. The MIA deep-layer trend and the ACA pattern were found by exploration and are hypotheses.
+
+MIA sensitivity to the roles of animals 5 and 12 (`mia_sensitivity.csv`; case − control, degrees, exact p):
+
+| Test | As assigned (6 v 7) | Excluding 5, 12 (6 v 5) | 5, 12 as cases (8 v 5) |
+|---|---|---|---|
+| Primary: SSp-hl L5+L6 left − right | −1.9, 0.64 | −2.1, 0.65 | −1.8, 0.65 |
+| SSp-hl L5+L6, both hemispheres | +5.2, 0.030 | +5.4, 0.041 | +4.2, 0.085 |
+| PL below L1 | +5.6, 0.053 | +6.2, 0.063 | +5.0, 0.087 |
+| ACA below L1, left − right (exploratory) | −6.0, 0.006 | −6.8, 0.004 | −5.8, 0.015 |
+| SSp (all), ACA below L1, both hemispheres | 0.39, 0.97 | 0.70, 0.79 | 0.94, 0.58 |
+
+The roles of animals 5 and 12 do not change any conclusion.
+
+## 6. Figure-by-Figure Interpretation
+
+### Figure 1: arbor deviation by relative depth, SSp-hl (`figures/fig1_depth_profile_sspHL.png`)
+- **Why it exists:** shows the quantity every layer test is built on, with per-animal curves, and checks that relative depth tracks cortical structure.
+- **What to notice:** a shallow U: radial (25–35°) from 0.1 to 0.6, rising steadily to 50–60° in the deepest decile. Case and control curves overlap within the 95 % intervals in all three models. Intervals are wide at the pial end (few neurons in L1) and in SNL (5 animals).
+- **Supported interpretation:** the depth axis is meaningful (the profile is reproduced in three independent cohorts). MIA cases sit above controls from 0.6 downward, by roughly 5° at the deepest deciles, within overlapping intervals.
+- **Decision implication:** layer-specific testing is worthwhile only for deep layers; superficial layers lack animals with enough neurons.
+
+### Figure 2: primary endpoint (`figures/fig2_primary_endpoint.png`)
+- **Why it exists:** the pre-specified test, shown per animal so that outliers and spread are visible.
+- **What to notice:** large overlap in MIA; in SNL four of five cases are below zero (−10° to +1°, mean −6.1°) with controls around −1.9°; BTZ has one control at about −23°. Bars are group means; p values are exact permutation tests.
+- **Supported interpretation:** no detectable difference in MIA; a possible but unsupported shift in SNL (5 vs 5, p 0.15).
+- **Decision implication:** keep this endpoint for additional SNL and MIA animals; it cannot be called positive or negative at the current power.
+
+### Figure 3: MIA sensitivity (`figures/fig3_mia_sensitivity.png`)
+- **Why it exists:** tests whether the unresolved roles of animals 5 and 12 drive any MIA result.
+- **What to notice:** points and intervals for the three scenarios track each other in every row; the both-hemisphere L5+L6 and PL intervals lie mostly above zero, all hemisphere-contrast intervals straddle zero.
+- **Supported interpretation:** the trend does not depend on those two animals (the interval grows, the estimate does not move).
+- **Decision implication:** the role question for animals 5 and 12 is not the bottleneck; sample size is.
+
+## 7. Failure Cases / Negative Results / Limitations
+
+- **Power:** 5–7 animals per arm; ILA has 3 animals per arm or fewer with enough neurons, so it is mostly untestable. L1 and L2/3 also lack animals.
+- **Layer boundaries are proxies,** not measured; Golgi-Cox shrinkage is unknown. Relative depth uses straight-line distance to the nearest non-cortical tissue, noisy in curved cortex or oblique cuts; the thickness QC removes 38 % of neurons and could bias the result.
+- **Midline dependence:** hemisphere assignment and medial-wall pia rely on the fitted mirror axis; 49 sections have none and are excluded from hemisphere tests; medial regions (PL, ILA, ACA) are the least trustworthy for hemisphere contrasts. The PL left-right offset was checked against midline distance, pia distance and depth sampling and was not explained, so its cause is unknown (a batch or section-tilt effect specific to MIA is my guess, not shown).
+- **Case and control animals come from different slides,** so slide or cutting batch can create a case-vs-control difference in left − right that is not biological. I did not test this.
+- **Alternative reading of the ACA pattern:** the difference comes from control animals (+3.2° and +3.3° in the right-injury models) while case values match bilateral BTZ (about −2.5°), so a sham or vehicle effect on the injured side in controls fits as well as a case effect. Post hoc, not tested.
+- **Missing data:** 77 held or gate-failed sections and one failed section (`6_SNLsham_vetrino6_s001`, no pial surface) are excluded; anterior-posterior level was not matched between arms.
+- **Selection:** the primary endpoint was chosen after exploration; about 660 tests were run, so any single small p is expected by chance.
+- **Pseudo-replication avoided but not modelled:** animal means ignore section-level clustering and unequal neuron counts (weighting is by animal, not by neuron); no mixed model.
+- **Not analysed:** CCI (1 vs 1 animals) and SNI (discarded by the user).
+
+## 8. What Changed Our Belief
+
+- **Strengthened:** arbor orientation is structured by depth (radial mid-cortex, tangential deep) and the measure reproduces across models; between-animal variance, not neuron count, limits inference.
+- **Weakened:** the expectation that a modest group effect on arbor orientation in SSp-hl would be visible with 5–7 animals per arm; the usefulness of within-animal layer contrasts (low correlation across layers); naive per-neuron or per-parcel statistics.
+- **Still unresolved:** (a) MIA cases less radial in deep SSp-hl and PL; (b) ACA left − right differing between arms in right-injury models; (c) whether the left-right offset in MIA PL is anatomical or technical.
+
+## 9. Next Actions
+
+- **Stop:** parcel-wise rank tests as the main inference; case-only left-vs-right tests; reading single-layer p values; further exploratory slicing of the existing animals.
+- **Continue:** the pre-specified primary endpoint (SSp-hl L5+L6, left − right, case − control, MIA and SNL separately, α 0.025 each) on new animals; stage the held and gate-failed slides (user to supply AP levels) to add sections, and a larger animal cohort, SNL first.
+- **Test next, in this order:** (1) the ACA left-right pattern against slide or batch confounding (per-slide tilt, slide identity as a block, midline-fit quality) and against a sham-side effect (compare control with BTZ-like animals, if available); (2) match arms by anterior-posterior level; (3) check proxy layer boundaries on a few cytoarchitecture-stained sections; (4) quality-control the midline fit for medial regions.
+- **Promote to a durable result:** "no detectable group difference in SSp, PL, ILA, ACA at 5–7 animals per arm; detectable effects about 8–11° in the hemisphere contrast". Nothing is ready for manuscript-facing writing.
+- **Decision needed from the user:** whether to pre-register the ACA left − right contrast as a second endpoint for new animals (two exploratory leads, MIA deep layers and ACA, are both candidates).
+
+## 10. Artifact and Reproducibility Index
+
+- **Commit:** `e2a1d483` on `main` holds scripts 1–9, the five CSV tables and the overview document. This report, script 10, the figures, the ACA rows added to script 9 and `mia_sensitivity.csv`, and the corrected test count in the overview are not committed yet. Nothing is pushed.
+- **Scripts (`analysis-output/regions/`):** `1_load_target_neurons.py`, `2_summarize.py`, `3_region_tests.py` (absolute depth), `4_relative_depth.py` (relative depth, writes `/tmp/rel_depth.pkl`), `5_layer_tests.py`, `6_hemisphere.py` (adds hemisphere, writes `/tmp/rel_depth_hemi.pkl`), `7_hemisphere_tests.py`, `8_pl_asymmetry.py`, `9_mia_sensitivity.py`, `10_report_figures.py`. Run from `neurites/` with `uv run python`. Seeds: bootstrap `np.random.default_rng(0)`; permutation tests are exact (no seed).
+- **Inputs:** `v4/neurites/*_neurons.csv`, `config/animals.yaml` (roles), `v4/parcels`, `masks_v2`, `scene_map.json`; per-neuron tables only in `/tmp` and lost on reboot (scripts 4 and 6 rebuild them, about 25–30 minutes each with six workers).
+- **Figures:** `figures/fig1_depth_profile_sspHL.png`, `figures/fig2_primary_endpoint.png`, `figures/fig3_mia_sensitivity.png`.
+- **Environment:** the `neurites` uv environment; ruff was run through `uvx` on the scripts (pass), the `neurites` test suite passes (157 passed, 1 skipped).
+- **Linked notes:** none (not Obsidian-bound).
