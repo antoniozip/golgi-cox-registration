@@ -7,7 +7,8 @@ Per neuron: relative cortical depth (cortex only), side of the interhemispheric 
    parcel (structure tensor of the parcel mask, integration scale LAM_RHO_UM); used for the hippocampus, where the
    pia is not a meaningful reference.
 Angles use the neurites convention: axis vector (d_row, d_col) = (cos, sin) in scene pixel coordinates.
-Run from neurites/:  OMP_NUM_THREADS=1 uv run python ../analysis-output/regions/14_extended_regions.py [name-filter [n]]"""
+Run from neurites/:  OMP_NUM_THREADS=1 uv run python ../analysis-output/regions/14_extended_regions.py [name-filter [n]]
+M2 (406) was added in a second run:  EXT_IDS=406 EXT_OUT=/tmp/ext_m2.pkl (15_extended_tests.py reads both pickles)."""
 import json, os, sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -21,13 +22,13 @@ from neurites.czi_io import scene_ref
 from neurites.inputs import load_section_inputs
 from neurites.pia import cortical_mask, interhemispheric_midline
 
-IDS = {408, 422, 98, 97, 95, 96}
+IDS = {int(i) for i in os.environ.get("EXT_IDS", "408,422,98,97,95,96").split(",")}   # EXT_IDS overrides, e.g. 406 for M2
 HIPPO = {98, 97, 95, 96}
 LAM_RHO_UM, LAM_SIGMA_UM = 120.0, 20.0     # tensor integration scale, gradient pre-smoothing
 CFG = load_config()
 RECS = json.load(open(REPO_ROOT / CFG.io.out_dir / "scene_map.json"))
 T = load_conditions(REPO_ROOT / "config" / "animals.yaml")
-COLS = ["soma_id", "parcel_id", "scene_y", "scene_x", "depth_um", "orient_dev_deg", "orient_coherence", "orient_axis_deg",
+COLS = ["soma_id", "tile_iy", "tile_ix", "parcel_id", "scene_y", "scene_x", "depth_um", "orient_dev_deg", "orient_coherence", "orient_axis_deg",
         "near_boundary", "soma_radius_um", "length_um"]
 
 
@@ -97,16 +98,18 @@ def one(f: str):
     gx = (dist[iy, np.clip(ix + 2, 0, lab.shape[1] - 1)] - dist[iy, np.clip(ix - 2, 0, lab.shape[1] - 1)])
     py, px = pull_back(gm, sy, sx, gy, gx)
     d["dev_pia_chk"] = axial_dev(axis, np.arctan2(px, py))
+    d["pia_normal_deg"] = np.degrees(np.arctan2(px, py))                    # pia normal in the scene frame, same convention as orient_axis_deg
     # lamination normal of the neuron's own parcel
-    d["dev_lam"] = np.nan; d["lam_coh"] = np.nan; d["lam_energy"] = np.nan
+    d["dev_lam"] = np.nan; d["lam_coh"] = np.nan; d["lam_energy"] = np.nan; d["lam_normal_deg"] = np.nan
     for pid in d.parcel_id.unique():
         k = (d.parcel_id == pid).to_numpy()
         nr, nc, coh, en = lamination(lab, pid, wpx)
         ly, lx = pull_back(gm, sy[k], sx[k], nr[iy[k], ix[k]], nc[iy[k], ix[k]])
         d.loc[k, "dev_lam"] = axial_dev(axis[k], np.arctan2(lx, ly))
+        d.loc[k, "lam_normal_deg"] = np.degrees(np.arctan2(lx, ly))
         d.loc[k, "lam_coh"] = coh[iy[k], ix[k]]; d.loc[k, "lam_energy"] = en[iy[k], ix[k]]
     d["section"] = sec
-    return d.drop(columns=["scene_y", "scene_x"])
+    return d                                                               # soma_id is unique only within a tile: key = section, tile_iy, tile_ix, soma_id
 
 
 if __name__ == "__main__":

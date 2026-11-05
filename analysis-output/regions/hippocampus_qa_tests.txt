@@ -1,0 +1,104 @@
+rule 1: composite vs stored axis, median difference 0.39 deg (44682 neurons) -> pass
+rule 2: SSp-hl, mean deviation of the grain from the pia normal among neurons with grain coherence >= t (random = 45)
+   t = 0.00: n  20628, mean  31.2, median  19.0
+   t = 0.05: n  19369, mean  30.6, median  17.8
+   t = 0.10: n  15576, mean  29.5, median  15.6
+   t = 0.15: n  10016, mean  30.0, median  14.2
+   t = 0.20: n   5077, mean  34.5, median  16.5
+   t = 0.25: n   2490, mean  42.9, median  44.0
+   t = 0.30: n   1365, mean  50.4, median  63.4
+   t = 0.40: n    571, mean  61.4, median  76.1
+   gate G = 0.1
+
+== 87 tests; raw p < 0.05, smallest raw / BH-adjusted p per family ==
+                                                                 tests  raw_lt05  min_p  min_bh
+family                                                                                         
+hippocampus grain-referenced                                        15         1  0.045   0.227
+hippocampus left-right (case-ctrl) grain-referenced                  3         1  0.016   0.016
+hippocampus left-right (case-ctrl) pia-referenced (replication)      3         0  0.148   0.148
+hippocampus left-right (case-ctrl) reference-free                    6         0  0.364   0.727
+hippocampus pia-referenced (replication)                            15         0  0.073   0.367
+hippocampus reference-free                                          45         0  0.104   0.819
+
+== raw p < 0.10 ==
+model   region                                              family      metric  n_case  n_ctrl  mean_case  mean_ctrl   diff      g     p  p_bh  p_bh_model
+  MIA      CA2                        hippocampus grain-referenced dev_grain_g       4       5     18.785     23.681 -4.897 -1.418 0.095 0.238       0.879
+  MIA       DG                        hippocampus grain-referenced dev_grain_g       6       6     29.242     22.315  6.926  1.428 0.045 0.227       0.879
+  SNL CA1-3+DG hippocampus left-right (case-ctrl) grain-referenced dev_grain_g       5       5     -1.339      2.293 -3.632 -1.902 0.016 0.016       0.460
+  BTZ CA1-3+DG            hippocampus pia-referenced (replication)     dev_pia       7       7     41.347     43.823 -2.476 -1.071 0.073 0.367       0.889
+
+== all-hippocampus summary (CA1-3+DG, both hemispheres) ==
+model      metric  n_case  n_ctrl  mean_case  mean_ctrl   diff      g     p
+  MIA dev_grain_g       6       6     21.893     22.272 -0.379 -0.177 0.764
+  MIA       coh_m       6       6      0.355      0.346  0.009  0.246 0.695
+  MIA grain_coh_m       6       6      0.201      0.191  0.010  0.241 0.688
+  MIA    has_axis       6       6      0.819      0.835 -0.016 -0.352 0.539
+  MIA     dev_pia       6       6     42.425     43.657 -1.231 -0.410 0.491
+  SNL dev_grain_g       5       5     22.023     22.734 -0.711 -0.362 0.556
+  SNL       coh_m       5       5      0.330      0.331 -0.001 -0.036 0.952
+  SNL grain_coh_m       5       5      0.178      0.175  0.003  0.092 0.921
+  SNL    has_axis       5       5      0.819      0.838 -0.019 -0.520 0.468
+  SNL     dev_pia       5       5     42.044     41.488  0.557  0.222 0.730
+  BTZ dev_grain_g       7       7     22.827     22.347  0.480  0.158 0.776
+  BTZ       coh_m       7       7      0.364      0.367 -0.003 -0.076 0.900
+  BTZ grain_coh_m       7       7      0.216      0.210  0.007  0.118 0.828
+  BTZ    has_axis       7       7      0.775      0.787 -0.012 -0.219 0.685
+  BTZ     dev_pia       7       7     41.347     43.823 -2.476 -1.071 0.073
+
+== coverage by arm: neurons with an arbor axis; neurons passing the grain gate ==
+               neurons  has_axis  grain_gate  grain_coh  mean_dev_grain
+model role                                                             
+BTZ   case       18166     0.784       0.707      0.196          23.264
+      control    21655     0.791       0.745      0.204          22.231
+MIA   case       13330     0.835       0.727      0.209          21.252
+      control    18487     0.832       0.733      0.202          21.879
+SNL   case       13005     0.819       0.653      0.177          21.913
+      control    18781     0.845       0.626      0.161          23.065
+
+== dev_grain (gated) and dev_pia by subfield, case vs control ==
+model   region      metric  n_case  n_ctrl  mean_case  mean_ctrl   diff      g     p  p_bh
+  MIA      CA1 dev_grain_g       6       6     23.600     25.026 -1.426 -0.298 0.595 0.823
+  MIA      CA1     dev_pia       6       6     43.943     46.338 -2.395 -0.453 0.442 0.614
+  MIA      CA2 dev_grain_g       4       5     18.785     23.681 -4.897 -1.418 0.095 0.238
+  MIA      CA2     dev_pia       5       6     42.891     44.301 -1.410 -0.162 0.745 0.745
+  MIA      CA3 dev_grain_g       6       6     19.991     20.485 -0.494 -0.138 0.823 0.823
+  MIA      CA3     dev_pia       6       6     41.172     43.678 -2.506 -0.696 0.253 0.614
+  MIA       DG dev_grain_g       6       6     29.242     22.315  6.926  1.428 0.045 0.227
+  MIA       DG     dev_pia       6       6     38.496     43.103 -4.607 -0.775 0.208 0.614
+  MIA CA1-3+DG dev_grain_g       6       6     21.893     22.272 -0.379 -0.177 0.764 0.823
+  MIA CA1-3+DG     dev_pia       6       6     42.425     43.657 -1.231 -0.410 0.491 0.614
+  SNL      CA1 dev_grain_g       5       5     24.780     26.940 -2.161 -0.525 0.429 0.694
+  SNL      CA1     dev_pia       5       5     41.455     43.294 -1.839 -0.460 0.476 0.913
+  SNL      CA2 dev_grain_g       5       4     26.154     24.988  1.166  0.199 0.889 0.889
+  SNL      CA2     dev_pia       5       5     40.593     40.580  0.013  0.004 0.984 0.984
+  SNL      CA3 dev_grain_g       5       5     19.586     20.698 -1.112 -0.629 0.341 0.694
+  SNL      CA3     dev_pia       5       5     42.465     40.682  1.783  0.616 0.357 0.913
+  SNL       DG dev_grain_g       5       5     24.364     22.010  2.354  0.535 0.500 0.694
+  SNL       DG     dev_pia       5       5     38.719     40.475 -1.755 -0.296 0.667 0.913
+  SNL CA1-3+DG dev_grain_g       5       5     22.023     22.734 -0.711 -0.362 0.556 0.694
+  SNL CA1-3+DG     dev_pia       5       5     42.044     41.488  0.557  0.222 0.730 0.913
+  BTZ      CA1 dev_grain_g       6       7     26.231     23.723  2.508  0.772 0.187 0.619
+  BTZ      CA1     dev_pia       6       7     42.924     43.606 -0.682 -0.132 0.765 0.765
+  BTZ      CA2 dev_grain_g       5       7     23.992     22.324  1.667  0.389 0.504 0.630
+  BTZ      CA2     dev_pia       6       7     36.601     40.892 -4.291 -0.692 0.238 0.397
+  BTZ      CA3 dev_grain_g       7       7     22.755     20.683  2.072  0.497 0.371 0.619
+  BTZ      CA3     dev_pia       7       7     41.909     44.064 -2.154 -0.682 0.226 0.397
+  BTZ       DG dev_grain_g       6       7     22.786     25.498 -2.711 -0.553 0.343 0.619
+  BTZ       DG     dev_pia       6       7     40.514     41.893 -1.379 -0.382 0.497 0.621
+  BTZ CA1-3+DG dev_grain_g       7       7     22.827     22.347  0.480  0.158 0.776 0.776
+  BTZ CA1-3+DG     dev_pia       7       7     41.347     43.823 -2.476 -1.071 0.073 0.367
+
+== left-right (case - control of left minus right), all subfields pooled ==
+model                                                          family      metric  n_case  n_ctrl  mean_case  mean_ctrl   diff      g     p  p_bh  p_bh_model
+  MIA             hippocampus left-right (case-ctrl) grain-referenced dev_grain_g       6       6      0.003     -2.804  2.807  0.918 0.152 0.152       0.879
+  MIA               hippocampus left-right (case-ctrl) reference-free       coh_m       6       6      0.030      0.023  0.007  0.165 0.760 0.760       0.886
+  MIA               hippocampus left-right (case-ctrl) reference-free grain_coh_m       6       6      0.021      0.042 -0.021 -0.532 0.374 0.749       0.886
+  MIA hippocampus left-right (case-ctrl) pia-referenced (replication)     dev_pia       6       6     -2.170     -2.346  0.176  0.047 0.952 0.952       0.952
+  SNL             hippocampus left-right (case-ctrl) grain-referenced dev_grain_g       5       5     -1.339      2.293 -3.632 -1.902 0.016 0.016       0.460
+  SNL               hippocampus left-right (case-ctrl) reference-free       coh_m       5       5      0.011      0.017 -0.006 -0.193 0.770 0.960       0.992
+  SNL               hippocampus left-right (case-ctrl) reference-free grain_coh_m       5       5      0.014      0.014 -0.000 -0.014 0.960 0.960       0.992
+  SNL hippocampus left-right (case-ctrl) pia-referenced (replication)     dev_pia       5       5     -2.727     -1.682 -1.045 -0.478 0.460 0.460       0.992
+  BTZ             hippocampus left-right (case-ctrl) grain-referenced dev_grain_g       7       7     -1.428     -0.937 -0.491 -0.262 0.635 0.635       0.889
+  BTZ               hippocampus left-right (case-ctrl) reference-free       coh_m       7       7      0.019      0.015  0.004  0.191 0.729 0.729       0.889
+  BTZ               hippocampus left-right (case-ctrl) reference-free grain_coh_m       7       7      0.014      0.024 -0.011 -0.497 0.364 0.727       0.889
+  BTZ hippocampus left-right (case-ctrl) pia-referenced (replication)     dev_pia       7       7     -1.764      0.610 -2.374 -0.827 0.148 0.148       0.889
