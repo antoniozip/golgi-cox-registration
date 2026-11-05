@@ -20,6 +20,8 @@ T = load_conditions(REPO_ROOT / 'config' / 'animals.yaml')
 from aicspylibczi import CziFile
 from pathlib import Path
 
+MODELS = tuple(os.environ.get("HEMI_MODELS", "MIA,SNL,BTZ").split(","))      # e.g. HEMI_MODELS=CCI
+OUT_PKL = os.environ.get("HEMI_OUT", "/tmp/rel_depth_hemi.pkl")
 IDS = {405, 413, 411, 10, 423, 417, 420, 425, 429, 418, 422}
 CFG = load_config()
 RECS = json.load(open(REPO_ROOT / CFG.io.out_dir / "scene_map.json"))
@@ -29,7 +31,7 @@ COLS = ["parcel_id", "scene_y", "scene_x", "depth_um", "rel_angle_deg", "orient_
 
 def one(f: str):
     sec = os.path.basename(f)[:-12]
-    if T.get(sec.split("_")[0], {}).get("model") not in ("MIA", "SNL", "BTZ"):
+    if T.get(sec.split("_")[0], {}).get("model") not in MODELS:
         return None
     d = pd.read_csv(f, usecols=lambda c: c in COLS)
     d = d[d.parcel_id.isin(IDS)].copy()
@@ -66,5 +68,5 @@ if __name__ == "__main__":
     with Pool(6) as p:
         out = [r for r in p.imap_unordered(one, map(str, files), chunksize=4) if r is not None]
     R = pd.concat(out, ignore_index=True)
-    R.to_pickle("/tmp/rel_depth_hemi.pkl")
+    R.to_pickle(OUT_PKL)
     print(R.shape)

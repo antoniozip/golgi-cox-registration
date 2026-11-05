@@ -1,0 +1,35 @@
+== CCI animals: left - right deviation (deg); animal value (neurons L/R), slide-level mean [bootstrap 95% CI over slides] (n slides) ==
+ACA               animal 50 (case   ):   +2.8 (2187/2081)   slides   +3.1 [+0.9, +4.5] (n=4)
+ACA               animal 51 (control):   -8.5 (1120/984)   slides   -6.7 [-9.0, -4.5] (n=4)
+Cg1               animal 50 (case   ):   +3.1 (1799/1766)   slides   +3.4 [+1.4, +4.8] (n=4)
+Cg1               animal 51 (control):   -9.1 (916/871)   slides   -7.6 [-10.8, -4.4] (n=4)
+Cg2               animal 50 (case   ):   +2.0 (388/315)   slides   +0.6 [+nan, +nan] (n=2)
+Cg2               animal 51 (control):   -2.1 (204/113)   slides   -3.0 [+nan, +nan] (n=2)
+PL                animal 50 (case   ):   +6.3 (3059/2117)   slides   +6.2 [+5.3, +7.1] (n=3)
+PL                animal 51 (control):   -4.3 (2179/1858)   slides   -6.4 [-11.4, -2.1] (n=3)
+SSp-hl            animal 50 (case   ):   -4.6 (204/329)   slides   -3.8 [+nan, +nan] (n=1)
+SSp-hl            animal 51 (control):   -5.2 (482/574)   slides   -5.3 [+nan, +nan] (n=2)
+SSp ref (non-hl)  animal 50 (case   ):   -1.4 (13896/12473)   slides   -0.3 [-3.4, +2.8] (n=5)
+SSp ref (non-hl)  animal 51 (control):   -1.7 (9406/11606)   slides   -1.7 [-3.0, -0.5] (n=5)
+
+== reference: animal-level ACA left - right in the other models (deg) ==
+               size  mean   min   max
+model role                           
+BTZ   case        7  -1.7  -5.8   2.3
+      control     7  -2.6 -11.9   1.4
+MIA   case        6  -2.8  -7.2   0.2
+      control     7   3.2  -0.6  11.5
+SNL   case        5  -2.5 -10.9   3.4
+      control     5   3.3  -1.8  13.8
+
+CCI case +2.8: percentile among MIA+SNL cases (n=11) 91, among MIA+SNL controls (n=12) 58
+CCI sham -8.5: percentile among MIA+SNL cases 9, among MIA+SNL controls 0
+CCI case - sham = +11.3 (MIA -6.0, SNL -5.8)
+
+== do the medial regions share an animal-level left - right offset? corr across animals (all models incl. CCI) ==
+n animals 34
+                   ACA    PL  SSp-hl  SSp ref (non-hl)
+ACA               1.00  0.16    0.19              0.25
+PL                0.16  1.00   -0.23             -0.20
+SSp-hl            0.19 -0.23    1.00              0.15
+SSp ref (non-hl)  0.25 -0.20    0.15              1.00
