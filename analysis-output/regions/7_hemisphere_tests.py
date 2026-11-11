@@ -4,13 +4,15 @@ MIA and SNL: injury on the right, affected hemisphere = left.  BTZ is bilateral 
 Assumes image-left = animal-left on every slide (NOT verified; see the sign check in the output).
 Run from neurites/:  uv run python ../analysis-output/regions/7_hemisphere_tests.py
 """
-import itertools, numpy as np, pandas as pd
+import itertools, os, numpy as np, pandas as pd
 from neurites.config import REPO_ROOT
 from neurites.conditions import load_conditions
 from neurites.group_stats import bh_adjust
 
 T = load_conditions(REPO_ROOT / "config" / "animals.yaml")
 R = pd.read_pickle("/tmp/rel_depth_hemi.pkl")
+EXCL = [s for s in os.environ.get("EXCLUDE_SECTIONS", "").split(",") if s]                  # sensitivity runs: sections to leave out (report 5f); default none
+R = R[~R.section.isin(EXCL)]
 R["animal"] = R.section.str.split("_").str[0]
 R["model"] = R.animal.map(lambda a: T[a]["model"]); R["role"] = R.animal.map(lambda a: T[a]["role"])
 NAMES = {405: "PL", 413: "ILA", 411: "Cg1", 10: "Cg2", 423: "SSp-hl", 417: "SSp-fl", 420: "SSp-f",
@@ -67,7 +69,7 @@ for model in ["MIA", "SNL", "BTZ"]:
             rows.append(r)
 Z = pd.DataFrame(rows)
 Z["bh_interaction"] = Z.groupby(["model", "region"]).p_interaction.transform(lambda s: bh_adjust(s.to_numpy()) if s.notna().all() else np.nan)
-Z.to_csv("../analysis-output/regions/hemisphere_tests.csv", index=False)
+Z.to_csv(os.environ.get("TEST_OUT", "../analysis-output/regions/hemisphere_tests.csv"), index=False)
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 30)
 c = ["model", "region", "band", "n_case", "n_ctrl", "case_LminusR", "case_pos", "p_case_paired", "ctrl_LminusR", "ctrl_pos", "p_ctrl_paired", "interaction", "g", "p_interaction"]
 print(Z[Z.region == "SSp-hl"][c].round(3).to_string(index=False))

@@ -7,7 +7,7 @@ Decision rules fixed in plan/2026-11-05-hippocampus-orientation-plan.md:
 Families: grain-referenced (dev_grain), reference-free (own arbor coherence, grain coherence, share of neurons with an arbor axis), pia-referenced (dev_pia at all
 depths: replication of the exploratory CA3 hit of report 5c, whose selection was by depth), each also as left-right (case-ctrl) for all subfields pooled.
 Inputs as 18_orientation_qa_validation.py.  Run from neurites/:  uv run python ../analysis-output/regions/19_hippocampus_qa_tests.py | tee ../analysis-output/regions/hippocampus_qa_tests.txt"""
-import itertools, sys
+import itertools, os, sys
 import numpy as np, pandas as pd
 from neurites.config import REPO_ROOT
 from neurites.conditions import load_conditions
@@ -19,6 +19,8 @@ ax = lambda a, b: np.abs((a - b + 90) % 180 - 90)
 KEY = ["section", "tile_iy", "tile_ix", "soma_id"]                      # soma_id alone repeats across tiles
 E = pd.read_pickle("/tmp/ext_hip423.pkl")[KEY + ["pia_normal_deg", "lam_normal_deg", "lam_coh", "dx_um", "near_boundary", "thick_um"]]
 Q = pd.concat([pd.read_pickle(f) for f in ("/tmp/qa_orient_hip.pkl", "/tmp/qa_orient_ctl.pkl")], ignore_index=True).merge(E, on=KEY, how="left", validate="one_to_one")
+EXCL = [s for s in os.environ.get("EXCLUDE_SECTIONS", "").split(",") if s]                  # sensitivity runs: sections to leave out (report 5f); default none
+Q = Q[~Q.section.isin(EXCL)].copy()
 Q["animal"] = Q.section.str.split("_").str[0]; Q["model"] = Q.animal.map(lambda a: T[a]["model"]); Q["role"] = Q.animal.map(lambda a: T[a]["role"])
 Q["region"] = Q.parcel_id.map(NAMES); Q["near_boundary"] = Q.near_boundary.astype(bool)
 pd.set_option("display.width", 230); pd.set_option("display.max_columns", 30)
@@ -93,7 +95,7 @@ Z = pd.DataFrame(rows)
 Z["p_bh"] = Z.groupby(["model", "family"]).p.transform(lambda s: pd.Series(bh_adjust(s.dropna().to_numpy()), index=s.dropna().index).reindex(s.index))
 # model-wide BH over every test of the model: the left-right families hold one test per model, where the within-family BH changes nothing
 Z["p_bh_model"] = Z.groupby("model").p.transform(lambda s: pd.Series(bh_adjust(s.dropna().to_numpy()), index=s.dropna().index).reindex(s.index))
-Z.to_csv("../analysis-output/regions/hippocampus_qa_tests.csv", index=False)
+Z.to_csv(os.environ.get("TEST_OUT", "../analysis-output/regions/hippocampus_qa_tests.csv"), index=False)
 print(f"\n== {Z.p.notna().sum()} tests; raw p < 0.05, smallest raw / BH-adjusted p per family ==")
 print(Z[Z.p.notna()].groupby("family").agg(tests=("p", "size"), raw_lt05=("p", lambda s: (s < .05).sum()), min_p=("p", "min"), min_bh=("p_bh", "min")).round(3).to_string())
 print("\n== raw p < 0.10 ==")

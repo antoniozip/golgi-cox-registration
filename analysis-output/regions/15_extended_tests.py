@@ -3,13 +3,15 @@ Animal = unit; exact permutation test on animal means; BH within model x family.
 Cortex: whole region below L1, relative-depth bands, left-right (affected - other) contrast, thickness.
 Hippocampus: reference-free metrics (soma radius, arbor coherence) and reference-dependent ones (pia, lamination, midline) flagged exploratory.
 Input: /tmp/ext_regions.pkl and /tmp/ext_m2.pkl (14_extended_regions.py).  Run from neurites/:  uv run python ../analysis-output/regions/15_extended_tests.py"""
-import itertools, numpy as np, pandas as pd
+import itertools, os, numpy as np, pandas as pd
 from neurites.config import REPO_ROOT
 from neurites.conditions import load_conditions
 from neurites.group_stats import bh_adjust
 
 T = load_conditions(REPO_ROOT / "config" / "animals.yaml")
 R = pd.concat([pd.read_pickle(f) for f in ("/tmp/ext_regions.pkl", "/tmp/ext_m2.pkl")], ignore_index=True)
+EXCL = [s for s in os.environ.get("EXCLUDE_SECTIONS", "").split(",") if s]                  # sensitivity runs: sections to leave out (report 5f); default none
+R = R[~R.section.isin(EXCL)]
 R["animal"] = R.section.str.split("_").str[0]
 R["model"] = R.animal.map(lambda a: T[a]["model"]); R["role"] = R.animal.map(lambda a: T[a]["role"])
 NAMES = {408: "M1", 406: "M2", 422: "SSs", 98: "CA1", 97: "CA2", 95: "CA3", 96: "DG"}
@@ -85,7 +87,7 @@ for model in ["MIA", "SNL", "BTZ"]:
                 add(model, reg, fam.replace("hippocampus", "hippocampus left-right (case-ctrl)"), "all", metric, lr_vals(dd, metric))
 Z = pd.DataFrame(rows)
 Z["p_bh"] = Z.groupby(["model", "family"]).p.transform(lambda s: pd.Series(bh_adjust(s.dropna().to_numpy()), index=s.dropna().index).reindex(s.index))
-Z.to_csv("../analysis-output/regions/extended_regions_tests.csv", index=False)
+Z.to_csv(os.environ.get("TEST_OUT", "../analysis-output/regions/extended_regions_tests.csv"), index=False)
 print("\n== tests run (with p), raw p < 0.05, smallest raw / BH-adjusted p, per family ==")
 print(Z[Z.p.notna()].groupby("family").agg(tests=("p", "size"), raw_lt05=("p", lambda s: (s < .05).sum()), min_p=("p", "min"), min_bh=("p_bh", "min")).round(3).to_string())
 print("\n== raw p < 0.10 ==")

@@ -52,11 +52,14 @@ def tables(excl):
 
 def evaluate(excl):
     L = json.load(open(DIR / "lines.json")); Q = tables(excl)
+    notes = json.load(open(DIR / "trace_notes.json")) if (DIR / "trace_notes.json").exists() else {}      # a trace of a granule-layer band (not the fissure) is evaluated on dentate neurons only
     keys = [k for k in L if k.rsplit("_", 1)[0] not in excl]
     rows = []
     for key in keys:
         sec, side = key.rsplit("_", 1); u = L[key]["um_per_scene_px"]
         q = Q[(Q.section == sec) & ((Q.dx_um < 0) if side == "L" else (Q.dx_um > 0))].copy()
+        if "granule layer" in notes.get(key, "") and "not the fissure" in notes.get(key, ""):
+            q = q[q.parcel_id == 96].copy()
         P, ang, _ = normals(L[key]["scene_rc"], u); d, i = cKDTree(P).query(q[["scene_y", "scene_x"]].to_numpy())
         q["dist_um"] = d * u; q["fissure_normal"] = ang[i]; q["soma_normal"] = soma_normal(q, {sec: u}) if len(q) else np.nan
         q["trace"] = key; rows.append(q[(i > 0) & (i < len(P) - 1)])                          # nearest vertex at an end of the line: the normal is not defined there

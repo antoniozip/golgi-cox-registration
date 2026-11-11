@@ -1,0 +1,83 @@
+(a) random tile sample (150 tiles per class), neurons with an arbor axis: 7237; streak = aspect >= 4 and extent >= 150 um
+           n  streak_share  median_extent_um  median_aspect  coh_median  coh_ge05
+class                                                                            
+CA1      674         0.013            89.865          1.721       0.310     0.246
+CA2      373         0.003            95.296          1.687       0.286     0.233
+CA3     1703         0.013           102.922          1.749       0.317     0.265
+DG       443         0.002            99.539          1.723       0.293     0.196
+SSp-hl  4044         0.006           110.747          1.609       0.249     0.165
+share of streaks among neurons with coherence >= 0.5:
+        size   mean
+class              
+CA1      166  0.036
+CA2       87  0.000
+CA3      451  0.029
+DG        87  0.011
+SSp-hl   669  0.022
+
+(b) neurons within range of the traced lines with an arbor axis: 1484 (4 sections; arbor = deviation from the traced layer normal, random = 45)
+
+CA1: n 505, streaks 5 (1 %)
+          n   mean  median  share_gt70  share_lt30
+streak                                            
+False   500  54.11   62.78        0.38        0.24
+True      5  73.79   73.95        0.80        0.00
+  coherence >= 0.5:
+         n   mean  median  share_gt70  share_lt30
+streak                                           
+False   92  64.27   71.27        0.53        0.11
+True     5  73.79   73.95        0.80        0.00
+
+CA3: n 405, streaks 5 (1 %)
+          n   mean  median  share_gt70  share_lt30
+streak                                            
+False   400  50.36   53.66        0.31        0.26
+True      5  69.15   83.84        0.80        0.20
+  coherence >= 0.5:
+         n   mean  median  share_gt70  share_lt30
+streak                                           
+False   61  51.92   56.78        0.44        0.28
+True     5  69.15   83.84        0.80        0.20
+
+DG: n 478, streaks 0 (0 %)
+          n  mean  median  share_gt70  share_lt30
+streak                                           
+False   478  48.7   53.18         0.3         0.3
+  coherence >= 0.5:
+         n   mean  median  share_gt70  share_lt30
+streak                                           
+False   50  48.99   60.34        0.38        0.36
+
+all three subfields, arbor deviation without streaks, by section (mean, n):
+                         mean  size
+section                            
+35_BTZ_vetrino7_s004     46.9   164
+36_BTZveh_vetrino7_s002  43.6    40
+6_SNLsham_vetrino7_s004  51.8  1050
+9_MIAveh_vetrino7_s002   53.8   124
+arbor deviation without streaks, bootstrap over neurons (95 %): 51.1 [49.8, 52.6]  (n 1378)
+
+sensitivity to the elongation cut-off (aspect only, no extent condition):
+aspect >= 2: share of detections per class {'CA1': 0.369, 'CA2': 0.349, 'CA3': 0.381, 'DG': 0.359, 'SSp-hl': 0.283}
+         n   mean  median  share_gt70  share_lt30
+el                                               
+False  912  50.11   53.63        0.32        0.28
+True   476  53.56   60.75        0.37        0.25
+aspect >= 3: share of detections per class {'CA1': 0.138, 'CA2': 0.11, 'CA3': 0.158, 'DG': 0.111, 'SSp-hl': 0.092}
+          n   mean  median  share_gt70  share_lt30
+el                                                
+False  1251  50.58   54.13        0.32        0.27
+True    137  57.81   67.23        0.45        0.20
+aspect >= 4: share of detections per class {'CA1': 0.053, 'CA2': 0.043, 'CA3': 0.085, 'DG': 0.056, 'SSp-hl': 0.036}
+          n   mean  median  share_gt70  share_lt30
+el                                                
+False  1331  50.97   55.16        0.33        0.27
+True     57  58.83   67.57        0.46        0.18
+
+coherence >= 0.5 (CA1, CA3, DG), by arbor-axis group, median aspect / extent / label pixels:
+               aspect        extent_um        n_lab        
+                 size median      size median  size  median
+grp                                                        
+(-0.001, 30.0]     46    2.0        46   29.7    46   588.5
+(30.0, 60.0]       44    1.9        44   24.6    44   480.0
+(60.0, 90.0]      123    2.5       123   51.3   123  1276.0

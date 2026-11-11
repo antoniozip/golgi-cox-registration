@@ -1,0 +1,61 @@
+1074 sections; with a midline (> 20 pixels): 1029
+atlas_minus_tissue_mm: median -0.02 mm, 5-95 % -0.31 to 0.32; |x| > 1 mm: 2; > 1.5 mm: 0
+mid_minus_tissue_mm: median 0.07 mm, 5-95 % -0.32 to 0.49; |x| > 1 mm: 11; > 1.5 mm: 1
+mid_minus_atlas_mm: median 0.09 mm, 5-95 % -0.09 to 0.30; |x| > 1 mm: 0; > 1.5 mm: 0
+width_ratio (atlas / tissue): median 1.00, 5-95 % 0.95 to 1.06
+
+20 largest |midline - tissue centre|:
+                 section  atlas_minus_tissue_mm  mid_minus_tissue_mm  mid_minus_atlas_mm  width_ratio  mid_rows
+ 6_SNLsham_vetrino7_s005                  -0.84                -1.82               -0.99         0.95     137.0
+     4_SNL_vetrino6_s001                   1.35                 1.42                0.07         0.96     139.0
+  9_MIAveh_vetrino5_s005                   0.91                 1.23                0.32         1.10     154.0
+    25_BTZ_vetrino5_s005                   0.87                 1.19                0.32         1.10     152.0
+10_SNLsham_vetrino7_s005                   0.86                 1.11                0.25         1.11     140.0
+  9_MIAveh_vetrino7_s005                  -0.45                -1.07               -0.62         1.02     144.0
+ 28_BTZveh_vetrino3_s003                  -0.94                -1.05               -0.11         0.98     334.0
+    11_MIA_vetrino5_s005                   0.82                 1.03                0.21         1.13     153.0
+    33_BTZ_vetrino5_s005                   0.83                 1.03                0.20         1.12     153.0
+    15_SNL_vetrino5_s000                   0.71                 1.02                0.31         1.01     163.0
+10_SNLsham_vetrino6_s005                   0.69                 1.02                0.32         1.09     144.0
+    35_BTZ_vetrino3_s003                  -1.06                -0.97                0.09         0.92     323.0
+     4_SNL_vetrino5_s005                   0.87                 0.95                0.09         1.05     163.0
+    15_SNL_vetrino7_s004                  -0.56                -0.95               -0.39         0.98      29.0
+    37_BTZ_vetrino7_s003                   0.29                 0.95                0.66         1.08     111.0
+     8_MIA_vetrino5_s005                   0.30                 0.92                0.62         1.08     159.0
+    43_MIA_vetrino6_s003                   0.44                 0.90                0.46         1.05     144.0
+    15_SNL_vetrino7_s002                   0.56                 0.86                0.30         1.01      87.0
+ 38_BTZveh_vetrino7_s003                   0.63                 0.83                0.20         0.98     100.0
+    33_BTZ_vetrino7_s005                  -0.78                -0.82               -0.04         0.96     136.0
+
+20 largest |atlas centre - tissue centre|:
+                 section  atlas_minus_tissue_mm  mid_minus_tissue_mm  mid_minus_atlas_mm  width_ratio  mid_rows
+     4_SNL_vetrino6_s001                   1.35                 1.42                0.07         0.96     139.0
+    35_BTZ_vetrino3_s003                  -1.06                -0.97                0.09         0.92     323.0
+ 28_BTZveh_vetrino3_s003                  -0.94                -1.05               -0.11         0.98     334.0
+  9_MIAveh_vetrino5_s005                   0.91                 1.23                0.32         1.10     154.0
+     4_SNL_vetrino5_s005                   0.87                 0.95                0.09         1.05     163.0
+    25_BTZ_vetrino5_s005                   0.87                 1.19                0.32         1.10     152.0
+10_SNLsham_vetrino7_s005                   0.86                 1.11                0.25         1.11     140.0
+ 6_SNLsham_vetrino7_s005                  -0.84                -1.82               -0.99         0.95     137.0
+    33_BTZ_vetrino5_s005                   0.83                 1.03                0.20         1.12     153.0
+    11_MIA_vetrino5_s005                   0.82                 1.03                0.21         1.13     153.0
+ 28_BTZveh_vetrino5_s000                  -0.81                -0.64                0.17         0.94     156.0
+    33_BTZ_vetrino7_s005                  -0.78                -0.82               -0.04         0.96     136.0
+    25_BTZ_vetrino1_s002                  -0.76                -0.78               -0.02         0.89     298.0
+    16_MIA_vetrino7_s003                   0.73                  NaN                 NaN         0.97       NaN
+     8_MIA_vetrino2_s007                   0.73                 0.82                0.09         1.27     319.0
+ 30_BTZveh_vetrino3_s001                  -0.72                -0.61                0.12         0.93     284.0
+    15_SNL_vetrino5_s000                   0.71                 1.02                0.31         1.01     163.0
+10_SNLsham_vetrino6_s005                   0.69                 1.02                0.32         1.09     144.0
+    39_SNL_vetrino5_s001                  -0.68                -0.77               -0.09         0.98     167.0
+    13_SNL_vetrino5_s005                   0.64                 0.74                0.10         1.13     154.0
+
+the development and drawn sections:
+                section  atlas_minus_tissue_mm  mid_minus_tissue_mm  mid_minus_atlas_mm  width_ratio  mid_rows
+   35_BTZ_vetrino7_s004                  -0.06                 0.11                0.17         0.99     140.0
+36_BTZveh_vetrino7_s002                  -0.05                 0.09                0.14         1.00     113.0
+   46_MIA_vetrino7_s001                  -0.07                -0.05                0.02         1.02     141.0
+6_SNLsham_vetrino7_s004                   0.10                 0.47                0.36         1.08     146.0
+6_SNLsham_vetrino7_s005                  -0.84                -1.82               -0.99         0.95     137.0
+    7_SNL_vetrino7_s002                   0.06                 0.20                0.14         0.99     110.0
+ 9_MIAveh_vetrino7_s002                  -0.17                -0.14                0.02         0.99      25.0
