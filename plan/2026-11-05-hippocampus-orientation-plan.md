@@ -28,3 +28,32 @@ Manual layer tracing section by section (about 300 sections with hippocampus); c
 - **Tests (87):** no difference survives correction; the first-pass MIA CA3 hit does not replicate (p 0.009 -> 0.25). Details in report section 5d.
 - **Still open:** a validated layer reference. Proposed next step: hand-trace the cell layers on about 20 sections and compare atlas shape, soma cloud and grain against the trace.
 - **A mistake on the way:** `soma_id` is unique only within a tile; a first join on (section, soma_id) multiplied rows four-fold. All outputs now carry `tile_iy`, `tile_ix` and `scene_y`, `scene_x`, and the joins are one-to-one by construction.
+
+## Layer tracing (2026-11-05, written before any trace was drawn)
+
+User decision: go ahead with hand tracing to find out which reference is wrong.
+
+**What is traced, and why not the cell layers themselves.** Stitched minimum-projection mosaics of the QA tiles (script 22, about 2.8 um per pixel, one image per hemisphere) show the anatomy clearly, which the single tiles did not. The unstained pyramidal and granule cell layers are still not visible, but the hippocampal fissure (a bright arc, open or closed, between CA1 and the dentate molecular layer, with CA1 on its pial side and DG on the other) is, and the hippocampal layers run parallel to it. So the traced object is the **fissure line**, one polyline per hemisphere; the reference normal at a neuron is the normal of the traced line at its nearest point (a distance-map gradient, which is right for concentric layers). This is my reading of the images (a model's judgement, not an anatomist's); every trace is saved as a JSON of waypoints with an overlay image so it can be corrected by hand.
+
+**Sections.** Script 22 draws one section per animal (>= 300 hippocampal somata, >= 100 per side; MIA, SNL, BTZ), round-robin over the six arms, seed 0. Stage 1 traces the first 6 of the draw (12 hemispheres); the section `6_SNLsham_vetrino7_s004`, used to build the tracing and evaluation code, is a development section and is excluded from the evaluation. Extend to 20 sections only if the stage-1 verdict is ambiguous.
+
+**Waypoints** are read off the grid of the clean mosaic (no somata shown); the identification image (somata by subfield) is used only to tell CA1 side from DG side. A smoothing spline through the waypoints gives the line; the tangent is averaged over +-150 um.
+
+**Metrics (hippocampal neurons with an arbor axis, within 1,500 um of the line, per subfield; hemispheres of a section are independent traces, the animal-level summary is reported but there are 6 animals):**
+1. arbor axis against the fissure normal (0 = perpendicular to the layer);
+2. each automatic reference (atlas-shape normal, local neuropil grain at coherence >= 0.10, soma-cloud axis where it exists) against the fissure normal;
+3. trace reliability: three hemispheres traced a second time from a differently cropped mosaic without looking at the first trace; angular difference of the tangents along the line.
+
+**Decision rules.**
+- The fissure normal is a usable layer reference if the reliability check gives a median tangent difference below 10 deg.
+- If so: arbors of CA1 and DG neurons are layer-perpendicular if their mean deviation from the fissure normal is clearly below 45 deg (random) with a bootstrap interval over sections excluding 45; they are then compared with the references. A reference is called wrong if its mean deviation from the fissure normal is above 35 deg in subfields where the arbors are layer-perpendicular; it is called usable if at or below 25 deg.
+- If the arbors are not clearly perpendicular to the fissure normal in any subfield, the problem is the arbor estimator (a 2-D projection within 100 um of the soma), not the reference; no hippocampal layer-relative group test is then planned.
+- If the arbors are perpendicular and a usable automatic reference exists, rerun the group tests with that reference on all sections (script 19 variant). If none exists, rerun them with the fissure-distance-map normal built from per-section traces only on the traced sections (low power, reported as such), or ask for the full trace set.
+
+### Outcome of the tracing stage (2026-11-05): stopped after the development section
+
+- **What was done:** scripts 22-24. Fissure traced by eye in both hemispheres of the development section `6_SNLsham_vetrino7_s004` (open fissure, bright arc); mosaics (clean and with somata) rendered for the first 6 drawn sections (`layer_trace/`, the draw of 20 sections, one per animal, is in `layer_trace/sections.csv`).
+- **What was not done:** the 6 evaluation sections were not traced. In the BTZ sections the fissure is not an obvious bright arc; I could see dark neuropil bands, a pale stippled band (probably the granule layer) and tangential fibre tracts, and could not say with enough confidence which line is the fissure or the cell layer. Traces I cannot defend would give an answer that looks firmer than it is. The reliability check (second independent trace) was therefore also not done.
+- **Development-section result** (2 hemispheres, 1,350 neurons within 1,500 um of the line and not at a line end, 1,152 with an arbor axis; deviation from the traced fissure normal, random = 45): atlas-shape normal CA1 20, DG 19, CA3 33, CA2 47 deg; arbor axis CA1 57, CA2 54, CA3 51, DG 49 (52 overall); neuropil grain 66; soma-cloud normal 41; pia normal 54. Arbor deviation rises with arbor coherence (50 deg at coherence <= 0.3, 62 deg above 0.7). If every trace error (up to 20 deg) favoured the arbors, CA1 would still be 38 deg and DG 31 deg.
+- **Reading against the rules above:** rule 3 applies provisionally: arbors are not clearly perpendicular to the layer in any subfield of this section (DG not excluded under the 20-deg bound), and the atlas-shape normal is the one reference that tracks the traced direction in CA1 and DG. If reproduced on more sections the limit is the arbor estimator or what is detected as a neuron in the hippocampus (a guess to check: dark blobs in the tangential fibre tracts along the alveus and fissure, segmented as neurons), not the layer reference, and no layer-relative hippocampal group test is planned. One section is a development check, not a test.
+- **Needed to settle it:** traces on more sections by someone who can identify the layers (the six prepared mosaics would do), and a look by eye at what the CA1 detections with tangential axes are.

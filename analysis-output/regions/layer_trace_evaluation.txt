@@ -1,0 +1,55 @@
+traced hemispheres: 2 (1 sections); neurons within 1500 um of the line: 1350; with arbor axis 1152
+random = 45 deg; 0 = along the fissure normal (perpendicular to the layer)
+
+== all subfields: deviation from the fissure normal, mean (median) [n] ==
+              n               arbor        arbor_best20               atlas              grain         soma_cloud                 pia
+0-500       581   58.2 (66.3) [480]   39.6 (46.3) [480]   31.6 (24.4) [581]  75.8 (80.3) [378]  40.7 (36.1) [249]   63.1 (68.5) [581]
+500-1000    591   46.4 (49.2) [517]   29.1 (29.2) [517]   23.1 (20.1) [591]  46.7 (53.2) [206]  44.7 (45.3) [376]   52.6 (62.0) [591]
+1000-1500   178   52.3 (54.0) [155]   33.5 (34.0) [155]   15.2 (14.6) [178]   69.0 (79.8) [30]  31.3 (25.5) [142]   25.9 (25.5) [178]
+all        1350  52.1 (58.0) [1152]  34.1 (38.0) [1152]  25.7 (20.2) [1350]  65.7 (76.6) [614]  40.9 (36.1) [767]  53.6 (63.4) [1350]
+  mean over traced hemispheres [95% bootstrap]: arbor 52.0 [nan, nan]; arbor_best20 33.9 [nan, nan]; atlas 26.3 [nan, nan]; grain 65.1 [nan, nan]; soma_cloud 41.7 [nan, nan]; pia 53.6 [nan, nan]  (n traces 2)
+
+== CA1: deviation from the fissure normal, mean (median) [n] ==
+             n              arbor       arbor_best20              atlas              grain         soma_cloud                pia
+0-500      214  59.6 (68.6) [179]  41.1 (48.6) [179]  22.0 (18.2) [214]  78.4 (80.5) [130]   34.4 (23.2) [99]  61.5 (67.3) [214]
+500-1000   158  53.3 (62.0) [144]  35.2 (42.0) [144]  18.1 (16.5) [158]   62.1 (78.3) [47]  43.0 (41.4) [110]  68.1 (72.0) [158]
+1000-1500    3    53.0 (53.0) [2]    33.0 (33.0) [2]      2.8 (3.5) [3]    17.8 (17.5) [3]    28.1 (28.1) [1]    85.0 (87.5) [3]
+all        375  56.8 (65.6) [325]  38.4 (45.6) [325]  20.2 (17.9) [375]  73.1 (80.4) [180]  38.9 (30.9) [210]  64.5 (69.0) [375]
+  mean over traced hemispheres [95% bootstrap]: arbor 59.0 [nan, nan]; arbor_best20 40.5 [nan, nan]; atlas 21.7 [nan, nan]; grain 75.6 [nan, nan]; soma_cloud 39.9 [nan, nan]; pia 62.7 [nan, nan]  (n traces 2)
+
+== CA2: deviation from the fissure normal, mean (median) [n] ==
+            n             arbor      arbor_best20              atlas             grain        soma_cloud                pia
+0-500      74  57.8 (65.1) [60]  39.3 (45.1) [60]   48.8 (51.6) [74]  79.9 (86.9) [43]  44.4 (41.6) [44]   73.9 (73.5) [74]
+500-1000   34  45.7 (50.9) [32]  29.3 (30.9) [32]   42.1 (51.2) [34]   35.3 (34.7) [8]  50.5 (55.0) [17]   80.7 (85.2) [34]
+all       108  53.6 (60.6) [92]  35.8 (40.6) [92]  46.7 (51.4) [108]  72.9 (86.5) [51]  46.1 (47.0) [61]  76.1 (76.6) [108]
+  mean over traced hemispheres [95% bootstrap]: arbor 53.3 [nan, nan]; arbor_best20 35.5 [nan, nan]; atlas 46.6 [nan, nan]; grain 70.2 [nan, nan]; soma_cloud 46.2 [nan, nan]; pia 75.6 [nan, nan]  (n traces 2)
+
+== CA3: deviation from the fissure normal, mean (median) [n] ==
+             n              arbor       arbor_best20              atlas              grain         soma_cloud                pia
+0-500      181  57.3 (63.4) [155]  38.7 (43.4) [155]  44.8 (48.9) [181]  75.9 (79.9) [120]   50.6 (55.5) [30]  71.9 (70.4) [181]
+500-1000   177  45.5 (43.7) [149]  27.9 (23.7) [149]  26.6 (23.1) [177]   47.7 (54.2) [88]   53.2 (55.5) [82]  67.9 (75.1) [177]
+1000-1500   43   46.4 (44.5) [36]   28.3 (24.5) [36]   13.4 (13.1) [43]      6.6 (6.6) [2]   58.6 (68.4) [28]   24.7 (25.8) [43]
+all        401  51.0 (53.4) [340]  32.9 (33.4) [340]  33.4 (35.9) [401]  63.4 (74.4) [210]  53.7 (57.2) [140]  65.1 (71.3) [401]
+  mean over traced hemispheres [95% bootstrap]: arbor 51.0 [nan, nan]; arbor_best20 32.9 [nan, nan]; atlas 33.4 [nan, nan]; grain 63.2 [nan, nan]; soma_cloud 54.3 [nan, nan]; pia 65.2 [nan, nan]  (n traces 2)
+
+== DG: deviation from the fissure normal, mean (median) [n] ==
+             n              arbor       arbor_best20              atlas              grain         soma_cloud                pia
+0-500      112   56.9 (66.5) [86]   38.4 (46.5) [86]  17.1 (15.5) [112]   69.6 (74.3) [85]   43.0 (35.5) [76]  45.1 (32.1) [112]
+500-1000   222  42.1 (42.5) [192]  25.3 (22.5) [192]  21.0 (19.4) [222]   35.4 (29.0) [63]  41.0 (33.8) [167]  25.1 (18.8) [222]
+1000-1500  132  54.0 (56.5) [117]  35.1 (36.5) [117]  16.1 (15.3) [132]   80.1 (81.0) [25]  24.6 (20.1) [113]  25.0 (24.9) [132]
+all        466  48.9 (52.8) [395]  31.1 (32.8) [395]  18.7 (17.6) [466]  58.6 (71.0) [173]  36.2 (29.1) [356]  29.9 (24.5) [466]
+  mean over traced hemispheres [95% bootstrap]: arbor 48.0 [nan, nan]; arbor_best20 30.2 [nan, nan]; atlas 19.6 [nan, nan]; grain 56.2 [nan, nan]; soma_cloud 35.3 [nan, nan]; pia 32.6 [nan, nan]  (n traces 2)
+
+== arbor deviation by arbor coherence (all subfields, within 1000 um) ==
+             size  mean  median
+coh                            
+(0.0, 0.3]    646  49.9    53.4
+(0.3, 0.5]    191  53.3    64.0
+(0.5, 0.7]    105  58.5    71.5
+(0.7, 1.01]    55  61.5    73.4
+
+== per animal arm: arbor deviation (CA1, CA2, CA3, DG pooled), traces ==
+                             n  arbor  atlas  grain  soma_cloud
+trace                                                          
+6_SNLsham_vetrino7_s004_L  834   52.4   23.9   67.0        39.8
+6_SNLsham_vetrino7_s004_R  516   51.5   28.7   63.2        43.5
