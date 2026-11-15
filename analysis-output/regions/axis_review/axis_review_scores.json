@@ -1,0 +1,3036 @@
+{
+ "dataset": "axisreview-seed0-n240",
+ "exported": "2026-11-15T15:10:12.499Z",
+ "items": [
+  {
+   "id": "N001",
+   "est_deg": 0.73,
+   "user_deg": 23.82184043550143,
+   "status": "axis",
+   "err_deg": 23.09184043550141,
+   "rating": 2,
+   "causes": [
+    "fibre"
+   ],
+   "note": "",
+   "seconds": 15355,
+   "mode": "blind"
+  },
+  {
+   "id": "N002",
+   "est_deg": -67.16,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 11,
+   "mode": "blind"
+  },
+  {
+   "id": "N003",
+   "est_deg": 50.59,
+   "user_deg": 59.81211892641386,
+   "status": "axis",
+   "err_deg": 9.222118926413827,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 10,
+   "mode": "blind"
+  },
+  {
+   "id": "N004",
+   "est_deg": -57.13,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "merged"
+   ],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N005",
+   "est_deg": -6.17,
+   "user_deg": -3.1633878648593736,
+   "status": "axis",
+   "err_deg": 3.0066121351406423,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 9,
+   "mode": "blind"
+  },
+  {
+   "id": "N006",
+   "est_deg": -67.04,
+   "user_deg": -15.621611228138704,
+   "status": "axis",
+   "err_deg": 51.418388771861316,
+   "rating": 3,
+   "causes": [
+    "truncated"
+   ],
+   "note": "",
+   "seconds": 397,
+   "mode": "blind"
+  },
+  {
+   "id": "N007",
+   "est_deg": -19.15,
+   "user_deg": 15.961627765877836,
+   "status": "axis",
+   "err_deg": 35.11162776587787,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 8,
+   "mode": "blind"
+  },
+  {
+   "id": "N008",
+   "est_deg": 44.33,
+   "user_deg": -3.336881017367432,
+   "status": "axis",
+   "err_deg": 47.666881017367416,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N009",
+   "est_deg": -30.93,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [],
+   "note": "",
+   "seconds": 12,
+   "mode": "blind"
+  },
+  {
+   "id": "N010",
+   "est_deg": -85.59,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N011",
+   "est_deg": -12.82,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N012",
+   "est_deg": 78.46,
+   "user_deg": 73.84657725986847,
+   "status": "axis",
+   "err_deg": 4.6134227401315115,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N013",
+   "est_deg": -83.23,
+   "user_deg": -85.29281196980929,
+   "status": "axis",
+   "err_deg": 2.0628119698092746,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N014",
+   "est_deg": -16.34,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N015",
+   "est_deg": 39.96,
+   "user_deg": -62.09815883429991,
+   "status": "axis",
+   "err_deg": 77.94184116570008,
+   "rating": 3,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N016",
+   "est_deg": 25.62,
+   "user_deg": 31.15750589336443,
+   "status": "axis",
+   "err_deg": 5.5375058933644254,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N017",
+   "est_deg": 89.24,
+   "user_deg": -86.68263596509587,
+   "status": "axis",
+   "err_deg": 4.077364034904122,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N018",
+   "est_deg": 40.2,
+   "user_deg": 44.2779271452917,
+   "status": "axis",
+   "err_deg": 4.07792714529171,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N019",
+   "est_deg": 29.92,
+   "user_deg": -8.72963383967226,
+   "status": "axis",
+   "err_deg": 38.649633839672276,
+   "rating": 2,
+   "causes": [
+    "truncated"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N020",
+   "est_deg": -38.45,
+   "user_deg": -89.19904210365934,
+   "status": "axis",
+   "err_deg": 50.74904210365935,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N021",
+   "est_deg": 84.47,
+   "user_deg": 51.243905927918036,
+   "status": "axis",
+   "err_deg": 33.22609407208196,
+   "rating": 2,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 10,
+   "mode": "blind"
+  },
+  {
+   "id": "N022",
+   "est_deg": 56.1,
+   "user_deg": 65.190252175463,
+   "status": "axis",
+   "err_deg": 9.090252175462979,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 14,
+   "mode": "blind"
+  },
+  {
+   "id": "N023",
+   "est_deg": -84.63,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N024",
+   "est_deg": 89.39,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 8,
+   "mode": "blind"
+  },
+  {
+   "id": "N025",
+   "est_deg": 43.94,
+   "user_deg": 36.95817079710616,
+   "status": "axis",
+   "err_deg": 6.9818292028938345,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N026",
+   "est_deg": 29.51,
+   "user_deg": 25.978851814297116,
+   "status": "axis",
+   "err_deg": 3.5311481857028753,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 10,
+   "mode": "blind"
+  },
+  {
+   "id": "N027",
+   "est_deg": 24,
+   "user_deg": 17.94644609662123,
+   "status": "axis",
+   "err_deg": 6.05355390337877,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N028",
+   "est_deg": 22.63,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N029",
+   "est_deg": -4.19,
+   "user_deg": -12.37892808717504,
+   "status": "axis",
+   "err_deg": 8.188928087175043,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 9,
+   "mode": "blind"
+  },
+  {
+   "id": "N030",
+   "est_deg": 89.2,
+   "user_deg": 84.05313694602648,
+   "status": "axis",
+   "err_deg": 5.1468630539735045,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N031",
+   "est_deg": -35.19,
+   "user_deg": -20.51381878116348,
+   "status": "axis",
+   "err_deg": 14.676181218836518,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N032",
+   "est_deg": 56.1,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N033",
+   "est_deg": 75.57,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N034",
+   "est_deg": 69.91,
+   "user_deg": 84.1935978157968,
+   "status": "axis",
+   "err_deg": 14.283597815796838,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N035",
+   "est_deg": 21.29,
+   "user_deg": -5.037844558526956,
+   "status": "axis",
+   "err_deg": 26.327844558526948,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 10,
+   "mode": "blind"
+  },
+  {
+   "id": "N036",
+   "est_deg": 60.79,
+   "user_deg": 14.045276857516285,
+   "status": "axis",
+   "err_deg": 46.74472314248371,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N037",
+   "est_deg": -10.75,
+   "user_deg": 3.0630734132599287,
+   "status": "axis",
+   "err_deg": 13.813073413259929,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N038",
+   "est_deg": 45.58,
+   "user_deg": -3.4433892805034816,
+   "status": "axis",
+   "err_deg": 49.023389280503466,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N039",
+   "est_deg": 78.68,
+   "user_deg": 85.27780939953755,
+   "status": "axis",
+   "err_deg": 6.597809399537539,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N040",
+   "est_deg": 70.41,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 24,
+   "mode": "blind"
+  },
+  {
+   "id": "N041",
+   "est_deg": 5.48,
+   "user_deg": 15.55802158817653,
+   "status": "axis",
+   "err_deg": 10.078021588176512,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 9,
+   "mode": "blind"
+  },
+  {
+   "id": "N042",
+   "est_deg": -68.28,
+   "user_deg": -80.61160097583718,
+   "status": "axis",
+   "err_deg": 12.331600975837205,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N043",
+   "est_deg": -85.66,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial",
+    "truncated"
+   ],
+   "note": "",
+   "seconds": 8,
+   "mode": "blind"
+  },
+  {
+   "id": "N044",
+   "est_deg": 2.55,
+   "user_deg": -4.4018673155621855,
+   "status": "axis",
+   "err_deg": 6.951867315562197,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N045",
+   "est_deg": -77.21,
+   "user_deg": -74.7162679139409,
+   "status": "axis",
+   "err_deg": 2.493732086059083,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N046",
+   "est_deg": 30.27,
+   "user_deg": 14.986478373180546,
+   "status": "axis",
+   "err_deg": 15.283521626819436,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N047",
+   "est_deg": -10.55,
+   "user_deg": -3.7495400572978497,
+   "status": "axis",
+   "err_deg": 6.800459942702162,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 12,
+   "mode": "blind"
+  },
+  {
+   "id": "N048",
+   "est_deg": -55.06,
+   "user_deg": -29.353367229449077,
+   "status": "axis",
+   "err_deg": 25.706632770550925,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N049",
+   "est_deg": 10.92,
+   "user_deg": 22.569569489871014,
+   "status": "axis",
+   "err_deg": 11.649569489870998,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N050",
+   "est_deg": 22.95,
+   "user_deg": 17.340148008829715,
+   "status": "axis",
+   "err_deg": 5.609851991170274,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N051",
+   "est_deg": 52.55,
+   "user_deg": 48.00796239328372,
+   "status": "axis",
+   "err_deg": 4.542037606716292,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N052",
+   "est_deg": 40.99,
+   "user_deg": 19.468407656780414,
+   "status": "axis",
+   "err_deg": 21.521592343219595,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N053",
+   "est_deg": 47.01,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 27,
+   "mode": "blind"
+  },
+  {
+   "id": "N054",
+   "est_deg": -7.06,
+   "user_deg": -12.845435269512564,
+   "status": "axis",
+   "err_deg": 5.785435269512561,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N055",
+   "est_deg": -65.55,
+   "user_deg": -69.34887786372258,
+   "status": "axis",
+   "err_deg": 3.7988778637225664,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N056",
+   "est_deg": -24.37,
+   "user_deg": 16.497483033732067,
+   "status": "axis",
+   "err_deg": 40.86748303373207,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 7,
+   "mode": "blind"
+  },
+  {
+   "id": "N057",
+   "est_deg": -33.76,
+   "user_deg": -13.355681555766012,
+   "status": "axis",
+   "err_deg": 20.40431844423398,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N058",
+   "est_deg": -15.21,
+   "user_deg": 4.20126891201636,
+   "status": "axis",
+   "err_deg": 19.41126891201634,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N059",
+   "est_deg": -2.13,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 14,
+   "mode": "blind"
+  },
+  {
+   "id": "N060",
+   "est_deg": 56.26,
+   "user_deg": 75.22056589596184,
+   "status": "axis",
+   "err_deg": 18.96056589596185,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N061",
+   "est_deg": 38.72,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 8,
+   "mode": "blind"
+  },
+  {
+   "id": "N062",
+   "est_deg": 20.33,
+   "user_deg": 27.76262950592468,
+   "status": "axis",
+   "err_deg": 7.4326295059246945,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 7,
+   "mode": "blind"
+  },
+  {
+   "id": "N063",
+   "est_deg": -9.49,
+   "user_deg": -69.49460856720918,
+   "status": "axis",
+   "err_deg": 60.004608567209175,
+   "rating": 3,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N064",
+   "est_deg": -46.53,
+   "user_deg": -45.26791418401774,
+   "status": "axis",
+   "err_deg": 1.262085815982232,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N065",
+   "est_deg": -74.21,
+   "user_deg": -79.00171118476561,
+   "status": "axis",
+   "err_deg": 4.7917111847656315,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N066",
+   "est_deg": -25.17,
+   "user_deg": -14.566744784600303,
+   "status": "axis",
+   "err_deg": 10.603255215399713,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N067",
+   "est_deg": -22.66,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 1,
+   "mode": "blind"
+  },
+  {
+   "id": "N068",
+   "est_deg": -76.43,
+   "user_deg": -44.34788107635396,
+   "status": "axis",
+   "err_deg": 32.08211892364602,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N069",
+   "est_deg": 58.66,
+   "user_deg": 61.406536115279835,
+   "status": "axis",
+   "err_deg": 2.7465361152798096,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N070",
+   "est_deg": 87.38,
+   "user_deg": 79.50911941487402,
+   "status": "axis",
+   "err_deg": 7.870880585125974,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N071",
+   "est_deg": 86.79,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N072",
+   "est_deg": -87.37,
+   "user_deg": -87.39563295021492,
+   "status": "axis",
+   "err_deg": 0.025632950214912853,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N073",
+   "est_deg": -56.54,
+   "user_deg": -6.055970713720399,
+   "status": "axis",
+   "err_deg": 50.484029286279565,
+   "rating": 2,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N074",
+   "est_deg": 1.52,
+   "user_deg": 1.4705674486005478,
+   "status": "axis",
+   "err_deg": 0.04943255139943403,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N075",
+   "est_deg": -6.1,
+   "user_deg": 3.822013836527617,
+   "status": "axis",
+   "err_deg": 9.92201383652764,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N076",
+   "est_deg": -23.72,
+   "user_deg": -20.38883094812769,
+   "status": "axis",
+   "err_deg": 3.33116905187228,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N077",
+   "est_deg": 82.09,
+   "user_deg": 82.21037613099355,
+   "status": "axis",
+   "err_deg": 0.12037613099357714,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N078",
+   "est_deg": -8.5,
+   "user_deg": -6.916787072057559,
+   "status": "axis",
+   "err_deg": 1.5832129279424407,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N079",
+   "est_deg": -80.15,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N080",
+   "est_deg": -11.42,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N081",
+   "est_deg": 85.64,
+   "user_deg": 88.1432922017969,
+   "status": "axis",
+   "err_deg": 2.50329220179691,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N082",
+   "est_deg": -75.95,
+   "user_deg": -88.04241024258636,
+   "status": "axis",
+   "err_deg": 12.092410242586368,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N083",
+   "est_deg": 21.52,
+   "user_deg": 14.6655921234684,
+   "status": "axis",
+   "err_deg": 6.854407876531582,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N084",
+   "est_deg": 59.3,
+   "user_deg": -17.528208793063072,
+   "status": "axis",
+   "err_deg": 76.82820879306308,
+   "rating": 2,
+   "causes": [
+    "miss",
+    "fibre"
+   ],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N085",
+   "est_deg": 34.76,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "miss",
+    "truncated"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N086",
+   "est_deg": 65.51,
+   "user_deg": 78.62942199407189,
+   "status": "axis",
+   "err_deg": 13.1194219940719,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N087",
+   "est_deg": -61.55,
+   "user_deg": 2.012861724271545,
+   "status": "axis",
+   "err_deg": 63.562861724271556,
+   "rating": 2,
+   "causes": [
+    "miss",
+    "merged"
+   ],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N088",
+   "est_deg": -46.09,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N089",
+   "est_deg": -89.79,
+   "user_deg": -87.27448404098502,
+   "status": "axis",
+   "err_deg": 2.5155159590149765,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N090",
+   "est_deg": -66.82,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "miss",
+    "truncated"
+   ],
+   "note": "",
+   "seconds": 7,
+   "mode": "blind"
+  },
+  {
+   "id": "N091",
+   "est_deg": 80.44,
+   "user_deg": 85.37241791497081,
+   "status": "axis",
+   "err_deg": 4.932417914970813,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N092",
+   "est_deg": -2.97,
+   "user_deg": -29.607978890241498,
+   "status": "axis",
+   "err_deg": 26.6379788902415,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N093",
+   "est_deg": 87.07,
+   "user_deg": 6.32067530139625,
+   "status": "axis",
+   "err_deg": 80.74932469860374,
+   "rating": 3,
+   "causes": [
+    "merged"
+   ],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N094",
+   "est_deg": -22.91,
+   "user_deg": -42.6994070998237,
+   "status": "axis",
+   "err_deg": 19.789407099823705,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 16,
+   "mode": "blind"
+  },
+  {
+   "id": "N095",
+   "est_deg": 9.82,
+   "user_deg": -83.18057676500035,
+   "status": "axis",
+   "err_deg": 86.99942323499965,
+   "rating": 3,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N096",
+   "est_deg": -82.12,
+   "user_deg": 50.58137566319374,
+   "status": "axis",
+   "err_deg": 47.298624336806256,
+   "rating": 3,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N097",
+   "est_deg": -8.24,
+   "user_deg": -17.213002921617544,
+   "status": "axis",
+   "err_deg": 8.973002921617535,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N098",
+   "est_deg": 10.63,
+   "user_deg": 13.278895600900967,
+   "status": "axis",
+   "err_deg": 2.648895600900971,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N099",
+   "est_deg": -9.27,
+   "user_deg": -25.331600572250125,
+   "status": "axis",
+   "err_deg": 16.061600572250143,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N100",
+   "est_deg": 82.59,
+   "user_deg": 80.04066662897594,
+   "status": "axis",
+   "err_deg": 2.5493333710240904,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N101",
+   "est_deg": 9.06,
+   "user_deg": 8.338182672360972,
+   "status": "axis",
+   "err_deg": 0.7218173276390303,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N102",
+   "est_deg": -85.6,
+   "user_deg": -82.97914753506473,
+   "status": "axis",
+   "err_deg": 2.6208524649352967,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N103",
+   "est_deg": 86.64,
+   "user_deg": 79.79811791219282,
+   "status": "axis",
+   "err_deg": 6.841882087807164,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N104",
+   "est_deg": -43,
+   "user_deg": -26.745225990446187,
+   "status": "axis",
+   "err_deg": 16.254774009553785,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N105",
+   "est_deg": -58.6,
+   "user_deg": -20.78234771599898,
+   "status": "axis",
+   "err_deg": 37.81765228400104,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 9,
+   "mode": "blind"
+  },
+  {
+   "id": "N106",
+   "est_deg": -5.17,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 10,
+   "mode": "blind"
+  },
+  {
+   "id": "N107",
+   "est_deg": -44.13,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N108",
+   "est_deg": 0.01,
+   "user_deg": 1.0056372283236783,
+   "status": "axis",
+   "err_deg": 0.9956372283236874,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N109",
+   "est_deg": 48.2,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N110",
+   "est_deg": 79.4,
+   "user_deg": 80.91589308321306,
+   "status": "axis",
+   "err_deg": 1.5158930832130864,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N111",
+   "est_deg": 64,
+   "user_deg": -31.265942293411,
+   "status": "axis",
+   "err_deg": 84.734057706589,
+   "rating": 3,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N112",
+   "est_deg": -84.66,
+   "user_deg": -28.2512724298509,
+   "status": "axis",
+   "err_deg": 56.4087275701491,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N113",
+   "est_deg": -22.25,
+   "user_deg": -39.32652055387436,
+   "status": "axis",
+   "err_deg": 17.07652055387436,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N114",
+   "est_deg": 61.9,
+   "user_deg": -16.55612725614634,
+   "status": "axis",
+   "err_deg": 78.45612725614635,
+   "rating": 3,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N115",
+   "est_deg": 10.59,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 10,
+   "mode": "blind"
+  },
+  {
+   "id": "N116",
+   "est_deg": -83.73,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N117",
+   "est_deg": -88.69,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 8,
+   "mode": "blind"
+  },
+  {
+   "id": "N118",
+   "est_deg": 83.33,
+   "user_deg": -23.98360211208893,
+   "status": "axis",
+   "err_deg": 72.68639788791108,
+   "rating": 3,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N119",
+   "est_deg": 58.99,
+   "user_deg": 6.615220173946625,
+   "status": "axis",
+   "err_deg": 52.374779826053384,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N120",
+   "est_deg": -9.66,
+   "user_deg": -23.364598856586383,
+   "status": "axis",
+   "err_deg": 13.704598856586358,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N121",
+   "est_deg": -49.38,
+   "user_deg": -28.742605239839975,
+   "status": "axis",
+   "err_deg": 20.63739476016002,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N122",
+   "est_deg": 41.69,
+   "user_deg": -22.387408120481922,
+   "status": "axis",
+   "err_deg": 64.07740812048192,
+   "rating": 3,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N123",
+   "est_deg": -11.96,
+   "user_deg": 8.142056407709447,
+   "status": "axis",
+   "err_deg": 20.102056407709483,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N124",
+   "est_deg": 59.41,
+   "user_deg": 83.80307239228534,
+   "status": "axis",
+   "err_deg": 24.393072392285376,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N125",
+   "est_deg": -49.47,
+   "user_deg": -59.918321665360054,
+   "status": "axis",
+   "err_deg": 10.448321665360027,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N126",
+   "est_deg": 75.91,
+   "user_deg": 85.5459911576936,
+   "status": "axis",
+   "err_deg": 9.635991157693638,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N127",
+   "est_deg": 15.74,
+   "user_deg": -3.1274507887062555,
+   "status": "axis",
+   "err_deg": 18.867450788706265,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N128",
+   "est_deg": 10.65,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "miss",
+    "truncated"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N129",
+   "est_deg": -82.54,
+   "user_deg": -81.08175714430385,
+   "status": "axis",
+   "err_deg": 1.4582428556961418,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N130",
+   "est_deg": -43.01,
+   "user_deg": -29.540021015799283,
+   "status": "axis",
+   "err_deg": 13.46997898420068,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N131",
+   "est_deg": -54.08,
+   "user_deg": -59.22162913530565,
+   "status": "axis",
+   "err_deg": 5.141629135305664,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N132",
+   "est_deg": -85.85,
+   "user_deg": -87.1824629263159,
+   "status": "axis",
+   "err_deg": 1.332462926315884,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N133",
+   "est_deg": -15.61,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N134",
+   "est_deg": -2.44,
+   "user_deg": 3.441293422332649,
+   "status": "axis",
+   "err_deg": 5.8812934223326465,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N135",
+   "est_deg": 66.45,
+   "user_deg": 66.4885980980074,
+   "status": "axis",
+   "err_deg": 0.03859809800741232,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N136",
+   "est_deg": -60.07,
+   "user_deg": -59.71573922350038,
+   "status": "axis",
+   "err_deg": 0.3542607764995864,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N137",
+   "est_deg": -78.08,
+   "user_deg": 83.64396055312977,
+   "status": "axis",
+   "err_deg": 18.276039446870243,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N138",
+   "est_deg": -21.84,
+   "user_deg": -31.199793693786376,
+   "status": "axis",
+   "err_deg": 9.3597936937864,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N139",
+   "est_deg": 85.25,
+   "user_deg": 83.64679417637967,
+   "status": "axis",
+   "err_deg": 1.6032058236203284,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N140",
+   "est_deg": 34.19,
+   "user_deg": 38.54364869805619,
+   "status": "axis",
+   "err_deg": 4.35364869805619,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N141",
+   "est_deg": 83.5,
+   "user_deg": 74.1762021637307,
+   "status": "axis",
+   "err_deg": 9.323797836269307,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N142",
+   "est_deg": 25.96,
+   "user_deg": 20.629879946126152,
+   "status": "axis",
+   "err_deg": 5.330120053873884,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N143",
+   "est_deg": -3.78,
+   "user_deg": -1.8365100182459173,
+   "status": "axis",
+   "err_deg": 1.9434899817540554,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N144",
+   "est_deg": 82.59,
+   "user_deg": 76.83799813601138,
+   "status": "axis",
+   "err_deg": 5.752001863988653,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N145",
+   "est_deg": 27.82,
+   "user_deg": 25.623328514252307,
+   "status": "axis",
+   "err_deg": 2.196671485747686,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N146",
+   "est_deg": -89.25,
+   "user_deg": -89.32618957202286,
+   "status": "axis",
+   "err_deg": 0.07618957202282672,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N147",
+   "est_deg": 16.39,
+   "user_deg": 21.936913639345676,
+   "status": "axis",
+   "err_deg": 5.546913639345689,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N148",
+   "est_deg": 16.21,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N149",
+   "est_deg": -63.25,
+   "user_deg": -73.63788975228692,
+   "status": "axis",
+   "err_deg": 10.387889752286924,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 89104,
+   "mode": "blind"
+  },
+  {
+   "id": "N150",
+   "est_deg": 2.17,
+   "user_deg": 65.6944336371833,
+   "status": "axis",
+   "err_deg": 63.52443363718328,
+   "rating": 3,
+   "causes": [
+    "fibre"
+   ],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N151",
+   "est_deg": 89.22,
+   "user_deg": 81.58476682407934,
+   "status": "axis",
+   "err_deg": 7.635233175920689,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 16,
+   "mode": "blind"
+  },
+  {
+   "id": "N152",
+   "est_deg": 88.73,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [
+    "merged"
+   ],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N153",
+   "est_deg": 59.65,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [
+    "radial",
+    "merged",
+    "fibre"
+   ],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N154",
+   "est_deg": -8.49,
+   "user_deg": -4.405738100696453,
+   "status": "axis",
+   "err_deg": 4.084261899303556,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N155",
+   "est_deg": 42.77,
+   "user_deg": -17.435331998262143,
+   "status": "axis",
+   "err_deg": 60.20533199826215,
+   "rating": 2,
+   "causes": [
+    "merged",
+    "miss"
+   ],
+   "note": "",
+   "seconds": 16,
+   "mode": "blind"
+  },
+  {
+   "id": "N156",
+   "est_deg": 76.03,
+   "user_deg": 64.63403580849979,
+   "status": "axis",
+   "err_deg": 11.395964191500184,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N157",
+   "est_deg": -31.08,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N158",
+   "est_deg": 63.3,
+   "user_deg": 54.077930502059075,
+   "status": "axis",
+   "err_deg": 9.222069497940936,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N159",
+   "est_deg": 80.26,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "merged",
+    "radial"
+   ],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N160",
+   "est_deg": 77.64,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [
+    "merged",
+    "radial"
+   ],
+   "note": "",
+   "seconds": 12,
+   "mode": "blind"
+  },
+  {
+   "id": "N161",
+   "est_deg": 23.48,
+   "user_deg": 10.112549035828124,
+   "status": "axis",
+   "err_deg": 13.367450964171894,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N162",
+   "est_deg": -6.43,
+   "user_deg": 16.211037861530485,
+   "status": "axis",
+   "err_deg": 22.641037861530492,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 8,
+   "mode": "blind"
+  },
+  {
+   "id": "N163",
+   "est_deg": -22.27,
+   "user_deg": -6.607765477805515,
+   "status": "axis",
+   "err_deg": 15.662234522194467,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 13,
+   "mode": "blind"
+  },
+  {
+   "id": "N164",
+   "est_deg": -87.73,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N165",
+   "est_deg": -75.77,
+   "user_deg": -67.52491835650653,
+   "status": "axis",
+   "err_deg": 8.24508164349345,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N166",
+   "est_deg": 25.5,
+   "user_deg": 5.940646064033388,
+   "status": "axis",
+   "err_deg": 19.559353935966612,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N167",
+   "est_deg": 58.59,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [
+    "miss",
+    "radial"
+   ],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N168",
+   "est_deg": 80.85,
+   "user_deg": 89.27911342340394,
+   "status": "axis",
+   "err_deg": 8.42911342340392,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 13,
+   "mode": "blind"
+  },
+  {
+   "id": "N169",
+   "est_deg": 47.54,
+   "user_deg": 2.478621662006617,
+   "status": "axis",
+   "err_deg": 45.061378337993375,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N170",
+   "est_deg": 25.98,
+   "user_deg": 15.842851043457472,
+   "status": "axis",
+   "err_deg": 10.137148956542546,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N171",
+   "est_deg": -53.59,
+   "user_deg": -25.518974092053725,
+   "status": "axis",
+   "err_deg": 28.07102590794625,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N172",
+   "est_deg": 12.46,
+   "user_deg": 8.865040257800388,
+   "status": "axis",
+   "err_deg": 3.5949597421996486,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N173",
+   "est_deg": -70.83,
+   "user_deg": -81.96442125752225,
+   "status": "axis",
+   "err_deg": 11.134421257522263,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N174",
+   "est_deg": 79.37,
+   "user_deg": 16.635418627689262,
+   "status": "axis",
+   "err_deg": 62.73458137231074,
+   "rating": 3,
+   "causes": [
+    "miss",
+    "fibre"
+   ],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N175",
+   "est_deg": 4.53,
+   "user_deg": -8.800064626353162,
+   "status": "axis",
+   "err_deg": 13.330064626353192,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N176",
+   "est_deg": 72.96,
+   "user_deg": 74.52613764270245,
+   "status": "axis",
+   "err_deg": 1.566137642702472,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N177",
+   "est_deg": -22.41,
+   "user_deg": -19.973816946445226,
+   "status": "axis",
+   "err_deg": 2.436183053554771,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N178",
+   "est_deg": -15.8,
+   "user_deg": 1.1884615785630217,
+   "status": "axis",
+   "err_deg": 16.988461578563033,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N179",
+   "est_deg": -6.44,
+   "user_deg": 22.177937118609123,
+   "status": "axis",
+   "err_deg": 28.61793711860912,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N180",
+   "est_deg": 86.76,
+   "user_deg": 71.77573724329363,
+   "status": "axis",
+   "err_deg": 14.984262756706357,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N181",
+   "est_deg": 9.62,
+   "user_deg": -7.371979386328064,
+   "status": "axis",
+   "err_deg": 16.99197938632807,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N182",
+   "est_deg": -16.49,
+   "user_deg": -17.978772439776776,
+   "status": "axis",
+   "err_deg": 1.488772439776767,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N183",
+   "est_deg": -10.14,
+   "user_deg": -35.30332780898013,
+   "status": "axis",
+   "err_deg": 25.163327808980114,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N184",
+   "est_deg": 84.63,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N185",
+   "est_deg": -67.78,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 8,
+   "mode": "blind"
+  },
+  {
+   "id": "N186",
+   "est_deg": 21.27,
+   "user_deg": 8.763940339094802,
+   "status": "axis",
+   "err_deg": 12.50605966090518,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 11,
+   "mode": "blind"
+  },
+  {
+   "id": "N187",
+   "est_deg": -10.58,
+   "user_deg": -16.315371674256937,
+   "status": "axis",
+   "err_deg": 5.735371674256953,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N188",
+   "est_deg": -39.66,
+   "user_deg": -84.57255091790472,
+   "status": "axis",
+   "err_deg": 44.912550917904724,
+   "rating": 3,
+   "causes": [
+    "miss",
+    "fibre"
+   ],
+   "note": "",
+   "seconds": 7,
+   "mode": "blind"
+  },
+  {
+   "id": "N189",
+   "est_deg": 36.13,
+   "user_deg": 12.103497407389682,
+   "status": "axis",
+   "err_deg": 24.026502592610314,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N190",
+   "est_deg": -40.37,
+   "user_deg": 8.679965299683431,
+   "status": "axis",
+   "err_deg": 49.049965299683436,
+   "rating": 3,
+   "causes": [
+    "fibre"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N191",
+   "est_deg": 86.53,
+   "user_deg": 17.440919509833407,
+   "status": "axis",
+   "err_deg": 69.0890804901666,
+   "rating": 3,
+   "causes": [
+    "miss",
+    "merged",
+    "fibre"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N192",
+   "est_deg": 9.33,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N193",
+   "est_deg": -76.03,
+   "user_deg": -14.867299001991853,
+   "status": "axis",
+   "err_deg": 61.16270099800818,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N194",
+   "est_deg": 74.05,
+   "user_deg": 9.05821088355657,
+   "status": "axis",
+   "err_deg": 64.99178911644344,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N195",
+   "est_deg": -74.03,
+   "user_deg": -81.36097390250487,
+   "status": "axis",
+   "err_deg": 7.330973902504866,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N196",
+   "est_deg": -15.03,
+   "user_deg": -20.313541957524023,
+   "status": "axis",
+   "err_deg": 5.283541957523994,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N197",
+   "est_deg": -6.9,
+   "user_deg": -14.132173922060247,
+   "status": "axis",
+   "err_deg": 7.232173922060269,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N198",
+   "est_deg": -88.3,
+   "user_deg": 63.030989973442615,
+   "status": "axis",
+   "err_deg": 28.669010026557373,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N199",
+   "est_deg": 74.85,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N200",
+   "est_deg": -83.24,
+   "user_deg": -88.77141855125444,
+   "status": "axis",
+   "err_deg": 5.531418551254433,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N201",
+   "est_deg": -83.06,
+   "user_deg": -73.72430244408392,
+   "status": "axis",
+   "err_deg": 9.335697555916113,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N202",
+   "est_deg": 48.5,
+   "user_deg": 6.369963924571721,
+   "status": "axis",
+   "err_deg": 42.13003607542828,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N203",
+   "est_deg": 84.34,
+   "user_deg": -88.99597489017617,
+   "status": "axis",
+   "err_deg": 6.664025109823825,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N204",
+   "est_deg": -29.56,
+   "user_deg": -12.803315413561052,
+   "status": "axis",
+   "err_deg": 16.75668458643895,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 4,
+   "mode": "blind"
+  },
+  {
+   "id": "N205",
+   "est_deg": -21.11,
+   "user_deg": 3.64212335804325,
+   "status": "axis",
+   "err_deg": 24.752123358043264,
+   "rating": 2,
+   "causes": [
+    "miss"
+   ],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N206",
+   "est_deg": 22.92,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N207",
+   "est_deg": -86.33,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N208",
+   "est_deg": 89.4,
+   "user_deg": -85.23120430478883,
+   "status": "axis",
+   "err_deg": 5.368795695211162,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N209",
+   "est_deg": 68.63,
+   "user_deg": 26.87066866340541,
+   "status": "axis",
+   "err_deg": 41.759331336594585,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N210",
+   "est_deg": -6.34,
+   "user_deg": 19.744369423396222,
+   "status": "axis",
+   "err_deg": 26.084369423396197,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N211",
+   "est_deg": -18.67,
+   "user_deg": -14.049701605679218,
+   "status": "axis",
+   "err_deg": 4.620298394320798,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N212",
+   "est_deg": -18.11,
+   "user_deg": -29.975016600190372,
+   "status": "axis",
+   "err_deg": 11.865016600190359,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N213",
+   "est_deg": -85.71,
+   "user_deg": -28.66922119919107,
+   "status": "axis",
+   "err_deg": 57.04077880080894,
+   "rating": 3,
+   "causes": [
+    "miss",
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N214",
+   "est_deg": 84.3,
+   "user_deg": 87.6722941804386,
+   "status": "axis",
+   "err_deg": 3.372294180438587,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 6,
+   "mode": "blind"
+  },
+  {
+   "id": "N215",
+   "est_deg": 83.23,
+   "user_deg": 80.45102799235923,
+   "status": "axis",
+   "err_deg": 2.778972007640789,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N216",
+   "est_deg": -83.61,
+   "user_deg": 75.4410057722792,
+   "status": "axis",
+   "err_deg": 20.94899422772079,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N217",
+   "est_deg": -83.05,
+   "user_deg": -81.22815858314092,
+   "status": "axis",
+   "err_deg": 1.8218414168590584,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N218",
+   "est_deg": -83.08,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N219",
+   "est_deg": -88.83,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 7,
+   "mode": "blind"
+  },
+  {
+   "id": "N220",
+   "est_deg": 10.41,
+   "user_deg": 3.7293164776356775,
+   "status": "axis",
+   "err_deg": 6.6806835223643475,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N221",
+   "est_deg": -61.79,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N222",
+   "est_deg": -52.06,
+   "user_deg": -57.92569302644003,
+   "status": "axis",
+   "err_deg": 5.865693026439999,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N223",
+   "est_deg": 52.98,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N224",
+   "est_deg": -10.96,
+   "user_deg": -14.945145376148844,
+   "status": "axis",
+   "err_deg": 3.9851453761488074,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N225",
+   "est_deg": -11.53,
+   "user_deg": -18.233124994018482,
+   "status": "axis",
+   "err_deg": 6.703124994018481,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N226",
+   "est_deg": -28.24,
+   "user_deg": -38.11228033697813,
+   "status": "axis",
+   "err_deg": 9.872280336978122,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N227",
+   "est_deg": -20.48,
+   "user_deg": -25.737135112046985,
+   "status": "axis",
+   "err_deg": 5.257135112046967,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N228",
+   "est_deg": -85.44,
+   "user_deg": -89.0255960616133,
+   "status": "axis",
+   "err_deg": 3.5855960616132734,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N229",
+   "est_deg": -4.05,
+   "user_deg": -7.005069930062405,
+   "status": "axis",
+   "err_deg": 2.9550699300623933,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N230",
+   "est_deg": -83.55,
+   "user_deg": null,
+   "status": "skip",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N231",
+   "est_deg": -13.26,
+   "user_deg": -17.48550322880675,
+   "status": "axis",
+   "err_deg": 4.225503228806758,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N232",
+   "est_deg": -73.5,
+   "user_deg": -51.659701760101996,
+   "status": "axis",
+   "err_deg": 21.840298239898004,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N233",
+   "est_deg": -66.9,
+   "user_deg": -68.97448809053117,
+   "status": "axis",
+   "err_deg": 2.07448809053119,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N234",
+   "est_deg": 10.3,
+   "user_deg": 19.957636638705992,
+   "status": "axis",
+   "err_deg": 9.65763663870598,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N235",
+   "est_deg": 42.28,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N236",
+   "est_deg": 35.69,
+   "user_deg": 29.660839143041642,
+   "status": "axis",
+   "err_deg": 6.029160856958356,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N237",
+   "est_deg": 71.25,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 2,
+   "causes": [
+    "radial"
+   ],
+   "note": "",
+   "seconds": 3,
+   "mode": "blind"
+  },
+  {
+   "id": "N238",
+   "est_deg": 75.64,
+   "user_deg": 81.84338632923846,
+   "status": "axis",
+   "err_deg": 6.203386329238469,
+   "rating": 1,
+   "causes": [],
+   "note": "",
+   "seconds": 2,
+   "mode": "blind"
+  },
+  {
+   "id": "N239",
+   "est_deg": -89.05,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": 3,
+   "causes": [],
+   "note": "",
+   "seconds": 5,
+   "mode": "blind"
+  },
+  {
+   "id": "N240",
+   "est_deg": -85.13,
+   "user_deg": null,
+   "status": "none",
+   "err_deg": null,
+   "rating": null,
+   "causes": [
+    "radial",
+    "miss"
+   ],
+   "note": "",
+   "seconds": 1,
+   "mode": "blind"
+  }
+ ]
+}

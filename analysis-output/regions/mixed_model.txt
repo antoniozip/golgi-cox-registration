@@ -1,0 +1,42 @@
+151 cells, 151 fitted, 0 not converged
+
+variance shares (median over cells): animal 0.02, section 0.09, neuron 0.89
+  hippocampus-free cortex cells; by kind:
+                     share_animal  share_section  share_resid
+kind                                                         
+LminusR_interaction         0.013          0.083        0.883
+case_vs_control             0.026          0.086        0.887
+
+mixed p < 0.05 (df = animals - 2): 5; with a normal reference: 6; permutation on animal means: 5
+both mixed and permutation p < 0.05: 2; sign of effect agrees (mixed vs animal mean): 0.86; median |mixed - animal-mean effect| = 0.68 deg
+BH < 0.05 within kind x model x family (mixed p): 0
+
+rows with mixed or permutation p < 0.05:
+               kind model region         band  n_case  n_ctrl  n_neurons  n_sections  effect_perm    coef    se  p_perm     p  p_wald_z    bh  share_animal  share_section
+    case_vs_control   MIA SSp-hl   deep L5+L6       6       7      12210         123        5.151   5.950 2.243   0.030 0.022     0.008 0.122         0.011          0.074
+    case_vs_control   MIA SSp-hl all (>=L2/3)       6       7      16696         123        2.967   4.174 1.802   0.094 0.041     0.021 0.122         0.004          0.075
+    case_vs_control   MIA     PL all (>=L2/3)       5       7      28284         148        5.595   6.153 2.437   0.053 0.030     0.012 0.181         0.016          0.052
+LminusR_interaction   MIA SSp-hl         L2/3       4       4       1334          34      -14.597 -15.329 5.767   0.114 0.038     0.008 0.226         0.000          0.061
+LminusR_interaction   BTZ SSp-hl           L4       6       7       2903          76        7.872   6.831 4.830   0.044 0.185     0.157 0.720         0.007          0.115
+LminusR_interaction   SNL SSp-hl           L6       5       5       2738          87       -5.827  -7.577 3.299   0.048 0.051     0.022 0.254         0.036          0.132
+LminusR_interaction   BTZ    ACA           L6       7       6       2398         180        8.902   6.006 3.467   0.030 0.111     0.083 0.667         0.041          0.182
+LminusR_interaction   MIA    ACA all (>=L2/3)       6       7      30108         201       -5.991  -3.925 1.310   0.006 0.012     0.003 0.073         0.045          0.042
+
+primary endpoint (SSp-hl, deep L5+L6, left minus right, case - control):
+               kind model region       band  n_case  n_ctrl  n_neurons  n_sections  effect_perm   coef    se  p_perm     p  p_wald_z    bh  share_animal  share_section
+LminusR_interaction   MIA SSp-hl deep L5+L6       6       7      11437         118       -1.884 -1.700 3.842   0.636 0.667     0.658 0.667         0.000          0.076
+LminusR_interaction   SNL SSp-hl deep L5+L6       5       5       8689          87       -4.200 -4.149 2.354   0.151 0.116     0.078 0.283         0.009          0.088
+LminusR_interaction   BTZ SSp-hl deep L5+L6       7       7      10965         112        1.427  1.635 4.717   0.787 0.735     0.729 0.735         0.001          0.060
+
+largest disagreements in p (mixed minus permutation):
+               kind model region         band  n_case  n_ctrl  n_neurons  n_sections  effect_perm   coef    se  p_perm     p  p_wald_z    bh  share_animal  share_section     dp
+    case_vs_control   MIA     PL   deep L5+L6       3       4       7579          80        1.118  4.972 3.562   0.943 0.222     0.163 0.410         0.000          0.190 -0.721
+LminusR_interaction   MIA    ILA   deep L5+L6       3       3        573          28        0.024  4.946 4.890   1.000 0.369     0.312 0.424         0.026          0.294 -0.631
+    case_vs_control   MIA    ACA           L5       6       7       7417         198        0.574  2.908 3.022   0.915 0.357     0.336 0.964         0.037          0.098 -0.558
+    case_vs_control   BTZ     PL         L2/3       6       6      13853         146       -1.303  0.212 1.489   0.348 0.890     0.887 0.890         0.000          0.099  0.541
+    case_vs_control   MIA    ACA   deep L5+L6       6       7      10304         198        0.445  2.366 2.803   0.920 0.417     0.399 0.964         0.032          0.083 -0.504
+LminusR_interaction   MIA    ILA all (>=L2/3)       3       3        614          28       -0.596  4.337 4.880   0.900 0.424     0.374 0.424         0.001          0.274 -0.476
+    case_vs_control   BTZ     PL           L5       5       5       3731          81        0.353  5.187 6.878   0.944 0.472     0.451 0.890         0.104          0.180 -0.472
+LminusR_interaction   BTZ    ACA           L5       7       7       6916         199       -0.087 -1.634 2.497   0.977 0.525     0.513 0.857         0.031          0.110 -0.452
+
+not fitted: 0 

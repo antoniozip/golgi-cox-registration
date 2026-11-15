@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbor axis review</title>
+<style>
+:root{--bg:#f4f4f2;--panel:#fff;--ink:#1c1c1c;--mute:#666;--line:#d8d8d4;--you:#12a150;--est:#e5484d;--acc:#2f6fde;--warn:#b7791f}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--panel:#222;--ink:#ececec;--mute:#9a9a9a;--line:#3a3a3a;--you:#3ddc84;--est:#ff6b6b;--acc:#6ea0ff;--warn:#e0a84a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0}
+main{display:flex;gap:16px;padding:16px;flex-wrap:wrap;align-items:flex-start}
+#stage{position:relative;background:#000;border:1px solid var(--line);border-radius:6px;width:760px;max-width:100%}
+canvas{display:block;width:100%;height:auto;cursor:crosshair;border-radius:6px}
+aside{flex:1;min-width:300px;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.card h2{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)} button:disabled{opacity:.4;cursor:default}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.big button{flex:1;padding:10px 6px;font-weight:600}
+kbd{font:12px monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--bg)}
+#ticks{display:flex;flex-wrap:wrap;gap:2px;max-width:100%}
+#ticks i{width:9px;height:9px;border-radius:2px;background:var(--line);cursor:pointer}
+#ticks i.d{background:var(--acc)} #ticks i.s{background:var(--warn)} #ticks i.cur{outline:2px solid var(--ink)}
+.leg{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+textarea{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px}
+.mute{color:var(--mute)} #msg{min-height:1.4em}
+label.sl{display:flex;gap:8px;align-items:center} input[type=range]{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Arbor axis review</h1>
+  <span id="prog" class="mute"></span>
+  <span class="row" style="margin-left:auto">
+    <label class="mute"><input type="radio" name="mode" value="blind" checked> Blind: draw first, then reveal</label>
+    <label class="mute"><input type="radio" name="mode" value="rate"> Rate only: estimate visible</label>
+  </span>
+</header>
+<main>
+  <div id="stage"><canvas id="cv" width="1520" height="1520"></canvas></div>
+  <aside>
+    <div class="card">
+      <h2>What to do</h2>
+      <div id="help"></div>
+      <div id="msg" class="mute"></div>
+    </div>
+    <div class="card" id="decide">
+      <h2>1 · The arbor axis you see</h2>
+      <div class="row">
+        <button id="bNone"><kbd>N</kbd> No dominant axis</button>
+        <button id="bSkip"><kbd>U</kbd> Cannot judge</button>
+        <button id="bReset"><kbd>Z</kbd> Reset</button>
+      </div>
+      <div class="mute" style="margin-top:6px">Click on the arbor, away from the soma, to set the direction of its main axis (the line passes through the soma). “No dominant axis”: radial or isotropic arbor. “Cannot judge”: crop is empty, cut, or unreadable.</div>
+    </div>
+    <div class="card" id="rate">
+      <h2>2 · Is the red estimate right?</h2>
+      <div class="row big">
+        <button id="r1"><kbd>1</kbd> Good</button>
+        <button id="r2"><kbd>2</kbd> Acceptable</button>
+        <button id="r3"><kbd>3</kbd> Wrong</button>
+      </div>
+      <div class="mute" style="margin:8px 0 4px">What went wrong (optional, any number)</div>
+      <div class="row" id="causes"></div>
+      <textarea id="note" rows="2" placeholder="Note (optional)"></textarea>
+      <div class="row" style="margin-top:8px"><button id="bPrev"><kbd>←</kbd> Previous</button><button id="bNext" class="on"><kbd>→</kbd> Next</button></div>
+    </div>
+    <div class="card">
+      <h2>View</h2>
+      <div class="row">
+        <button id="bOvl"><kbd>L</kbd> Detected labels</button>
+        <button id="bRing"><kbd>W</kbd> 100 µm window</button>
+        <button id="bZoom"><kbd>+</kbd> Zoom</button>
+      </div>
+      <label class="sl mute" style="margin-top:6px">Contrast <input type="range" id="con" min="60" max="260" value="120"></label>
+      <label class="sl mute">Brightness <input type="range" id="bri" min="50" max="170" value="100"></label>
+      <div class="mute" style="margin-top:6px"><span class="leg" style="background:var(--you)"></span>your axis &nbsp; <span class="leg" style="background:var(--est)"></span>estimate &nbsp; cyan = this neuron's label, yellow = other labels</div>
+    </div>
+    <div class="card">
+      <h2>Progress and file</h2>
+      <div id="ticks"></div>
+      <div id="sum" class="mute" style="margin:8px 0"></div>
+      <div class="row">
+        <button id="bExport">Download scores (JSON)</button>
+        <button id="bImport">Load scores…</button>
+        <input type="file" id="file" accept=".json" hidden>
+      </div>
+      <div class="mute" style="margin-top:6px">Scores are saved in this browser automatically. Download the file when you stop; it is what the analysis reads.</div>
+    </div>
+  </aside>
+</main>
+<script>
+const DATASET="__DATASET_ID__", CROP=__CROP__, RING=__RING_PX__, UM=__UM_PER_PX__;
+const ITEMS=__ITEMS__;
+const CAUSES=[["merged","Merged neurons"],["truncated","Truncated arbor"],["fibre","Fibre / streak"],["miss","Label misses processes"],["radial","Radial, no axis"],["other","Other"]];
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),W=cv.width;
+let S={mode:"blind",zoom:1,ovl:false,ring:true,i:0,res:{}},imgs={},hover=null;
+const $=id=>document.getElementById(id);
+const KEY="axisreview:"+DATASET;
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S.res=j.res||{};S.i=j.i||0;S.mode=j.mode||"blind"}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({res:S.res,i:S.i,mode:S.mode}))}catch(e){}}
+const R=()=>S.res[ITEMS[S.i].id]||(S.res[ITEMS[S.i].id]={t0:null,ms:0});
+const wrap=a=>{a=((a+90)%180+180)%180-90;return a};                 // to [-90, 90)
+const adiff=(a,b)=>{const d=Math.abs(wrap(a-b));return d};
+function revealed(){const r=R();return S.mode==="rate"||r.status!==undefined}
+function getImg(it,k){const key=it.id+k;if(!imgs[key]){const im=new Image();im.onload=draw;im.src=k==="i"?it.img:it.ovl;imgs[key]=im}return imgs[key]}
+function lineThrough(cx,cy,deg,len,col,w){          // axis (d_row,d_col)=(cos,sin): screen dx=sin, dy=cos
+  const p=deg*Math.PI/180,dx=Math.sin(p),dy=Math.cos(p);ctx.beginPath();ctx.moveTo(cx-dx*len,cy-dy*len);ctx.lineTo(cx+dx*len,cy+dy*len);
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap="round";ctx.stroke()}
+function draw(){
+  const it=ITEMS[S.i],r=R(),k=W/CROP*S.zoom,c=W/2;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,W);ctx.save();
+  ctx.filter=`contrast(${$("con").value}%) brightness(${$("bri").value}%)`;
+  const im=getImg(it,"i");if(im.complete)ctx.drawImage(im,c-CROP/2*k,c-CROP/2*k,CROP*k,CROP*k);ctx.restore();
+  if(S.ovl){const o=getImg(it,"o");if(o.complete)ctx.drawImage(o,c-CROP/2*k,c-CROP/2*k,CROP*k,CROP*k)}
+  if(S.ring){ctx.setLineDash([10,10]);ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(c,c,RING*k,0,7);ctx.stroke();ctx.setLineDash([])}
+  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(c,c,6,0,7);ctx.stroke();            // soma marker
+  const L=c*1.4;
+  if(r.user!==undefined&&r.user!==null)lineThrough(c,c,r.user,L,getCss("--you"),5);
+  if(!revealed()&&hover!==null)lineThrough(c,c,hover,L,"rgba(80,220,120,.55)",3);
+  if(revealed())lineThrough(c,c,it.est,L,getCss("--est"),5);
+  const bar=50/UM*k;ctx.fillStyle="#fff";ctx.fillRect(24,W-34,bar,6);ctx.font="26px system-ui";ctx.fillText("50 µm",24,W-44);
+  ui()}
+function getCss(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||"#0f0"}
+function angleTo(ev){const b=cv.getBoundingClientRect(),x=(ev.clientX-b.left)*W/b.width-W/2,y=(ev.clientY-b.top)*W/b.width-W/2;
+  if(Math.hypot(x,y)<14)return null;return wrap(Math.atan2(x,y)*180/Math.PI)}
+cv.addEventListener("mousemove",e=>{hover=angleTo(e);if(!revealed())draw()});
+cv.addEventListener("mouseleave",()=>{hover=null;draw()});
+cv.addEventListener("click",e=>{if(revealed())return;const a=angleTo(e);if(a===null)return;const r=R();r.user=a;r.status="axis";stamp(r);save();draw()});
+function stamp(r){if(r.t0!==null&&r.ms===0)r.ms=Date.now()-r.t0}
+function decide(st){if(revealed()&&S.mode==="blind")return;const r=R();r.status=st;r.user=null;stamp(r);save();draw()}
+function setRating(v){const r=R();if(!revealed())return;r.rating=v;save();draw()}
+function toggleCause(c){const r=R();if(!revealed())return;r.causes=r.causes||[];const j=r.causes.indexOf(c);j<0?r.causes.push(c):r.causes.splice(j,1);save();draw()}
+function go(d){const n=S.i+d;if(n<0||n>=ITEMS.length)return;S.i=n;const r=R();if(r.t0===null)r.t0=Date.now();$("note").value=r.note||"";save();draw()}
+function nextTodo(){for(let k=1;k<=ITEMS.length;k++){const j=(S.i+k)%ITEMS.length;const r=S.res[ITEMS[j].id];if(!r||r.rating===undefined&&r.status!=="skip"){S.i=j;const q=R();if(q.t0===null)q.t0=Date.now();$("note").value=q.note||"";save();draw();return}}}
+function err(r,it){return r.status==="axis"&&r.user!==null&&r.user!==undefined?adiff(r.user,it.est):null}
+function ui(){
+  const it=ITEMS[S.i],r=R(),rv=revealed();
+  $("prog").textContent=`${it.id} · ${S.i+1} / ${ITEMS.length}`;
+  $("help").innerHTML=S.mode==="blind"&&!rv?"Look at the arbor of the neuron at the centre ring. <b>Click along its main axis</b> (or press N / U). The estimate stays hidden until you decide."
+    :"Compare the red estimate with the arbor. Rate it <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>, tag what went wrong, then <kbd>Enter</kbd> for the next unrated neuron.";
+  $("decide").style.display=S.mode==="blind"?"":"none";
+  document.querySelectorAll("#decide button").forEach(b=>b.disabled=rv&&S.mode==="blind"&&b.id!=="bReset");
+  $("bNone").classList.toggle("on",r.status==="none");$("bSkip").classList.toggle("on",r.status==="skip");
+  $("rate").style.opacity=rv?1:.35;
+  ["r1","r2","r3"].forEach((id,j)=>$(id).classList.toggle("on",r.rating===j+1));
+  document.querySelectorAll("#causes button").forEach(b=>b.classList.toggle("on",(r.causes||[]).includes(b.dataset.c)));
+  const e=err(r,it);$("msg").innerHTML=rv&&e!==null?`Your axis differs from the estimate by <b>${e.toFixed(0)}°</b>.`:rv&&r.status==="none"?"You marked no dominant axis.":"";
+  $("bOvl").classList.toggle("on",S.ovl);$("bRing").classList.toggle("on",S.ring);
+  document.querySelectorAll('input[name=mode]').forEach(x=>x.checked=x.value===S.mode);
+  const t=$("ticks");if(t.children.length!==ITEMS.length){t.innerHTML="";ITEMS.forEach((x,j)=>{const d=document.createElement("i");d.title=x.id;d.onclick=()=>{S.i=j;const q=R();if(q.t0===null)q.t0=Date.now();$("note").value=q.note||"";save();draw()};t.appendChild(d)})}
+  [...t.children].forEach((d,j)=>{const q=S.res[ITEMS[j].id]||{};d.className=(q.rating!==undefined?"d":q.status==="skip"?"s":"")+(j===S.i?" cur":"")});
+  summary()}
+function summary(){
+  let n=0,sk=0,es=[];for(const it of ITEMS){const q=S.res[it.id];if(!q)continue;if(q.rating!==undefined)n++;if(q.status==="skip")sk++;const e=err(q,it);if(e!==null)es.push(e)}
+  es.sort((a,b)=>a-b);const med=es.length?es[Math.floor(es.length/2)]:null,w20=es.length?es.filter(x=>x<=20).length/es.length:null;
+  $("sum").innerHTML=`${n} rated, ${sk} skipped, ${ITEMS.length-n-sk} to do. `+(es.length?`Your drawn axes (n=${es.length}): median difference from the estimate ${med.toFixed(0)}°, ${(100*w20).toFixed(0)}% within 20°.`:"")}
+function exportJSON(){
+  const out=ITEMS.map(it=>{const q=S.res[it.id]||{};return{id:it.id,est_deg:it.est,user_deg:q.status==="axis"?q.user:null,status:q.status||null,err_deg:err(q,it),rating:q.rating??null,causes:q.causes||[],note:q.note||"",seconds:q.ms?Math.round(q.ms/1000):null,mode:S.mode}});
+  const blob=new Blob([JSON.stringify({dataset:DATASET,exported:new Date().toISOString(),items:out},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`axis_review_scores_${DATASET}_${new Date().toISOString().slice(0,16).replace(/[:T]/g,"")}.json`;a.click()}
+function importJSON(f){const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(j.dataset!==DATASET){alert("This file belongs to another sample ("+j.dataset+").");return}
+  for(const x of j.items){if(x.status===null&&x.rating===null)continue;S.res[x.id]={t0:null,ms:(x.seconds||0)*1000,status:x.status||undefined,user:x.user_deg,rating:x.rating??undefined,causes:x.causes||[],note:x.note||""}}
+  save();draw()}catch(e){alert("Could not read the file.")}};rd.readAsText(f)}
+CAUSES.forEach(([c,l])=>{const b=document.createElement("button");b.dataset.c=c;b.textContent=l;b.onclick=()=>toggleCause(c);$("causes").appendChild(b)});
+$("bNone").onclick=()=>decide("none");$("bSkip").onclick=()=>decide("skip");$("bReset").onclick=()=>{const r=R();delete r.user;delete r.status;delete r.rating;r.causes=[];r.ms=0;r.t0=Date.now();save();draw()};
+["r1","r2","r3"].forEach((id,j)=>$(id).onclick=()=>setRating(j+1));
+$("bPrev").onclick=()=>go(-1);$("bNext").onclick=()=>nextTodo();
+$("bOvl").onclick=()=>{S.ovl=!S.ovl;draw()};$("bRing").onclick=()=>{S.ring=!S.ring;draw()};$("bZoom").onclick=()=>{S.zoom=S.zoom>=2?1:S.zoom+0.5;draw()};
+$("con").oninput=$("bri").oninput=draw;
+$("note").oninput=()=>{R().note=$("note").value;save()};
+$("bExport").onclick=exportJSON;$("bImport").onclick=()=>$("file").click();$("file").onchange=e=>{if(e.target.files[0])importJSON(e.target.files[0])};
+document.querySelectorAll("input[name=mode]").forEach(x=>x.onchange=()=>{S.mode=x.value;save();draw()});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;const k=e.key.toLowerCase();
+  if(k==="n")decide("none");else if(k==="u")decide("skip");else if(k==="z")$("bReset").click();
+  else if(k==="1"||k==="2"||k==="3")setRating(+k);else if(k==="l")$("bOvl").click();else if(k==="w")$("bRing").click();else if(k==="+"||k==="=")$("bZoom").click();
+  else if(k==="arrowleft")go(-1);else if(k==="arrowright")go(1);else if(k==="enter"||k===" "){e.preventDefault();nextTodo()}});
+load();{const r=R();if(r.t0===null)r.t0=Date.now()}$("note").value=R().note||"";draw();
+</script>
+</body>
+</html>
