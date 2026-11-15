@@ -1,0 +1,30 @@
+                n  animals  wrong   noax     err
+model role                                      
+BTZ   case     37        7  0.243  0.135  10.078
+      control  45        7  0.133  0.089   9.872
+MIA   case     38        6  0.105  0.053   9.222
+      control  37        7  0.135  0.054  10.012
+SNL   case     36        5  0.222  0.167   8.762
+      control  26        5  0.154  0.000  11.134
+all         MIA wrong case 0.088 (n=6) ctrl 0.117 (n=7) diff -0.028 p=0.595
+all         MIA noax  case 0.037 (n=6) ctrl 0.060 (n=7) diff -0.023 p=0.706
+all         SNL wrong case 0.233 (n=5) ctrl 0.144 (n=5) diff +0.089 p=0.325
+all         SNL noax  case 0.160 (n=5) ctrl 0.000 (n=5) diff +0.160 p=0.048
+all         BTZ wrong case 0.267 (n=7) ctrl 0.104 (n=7) diff +0.163 p=0.160
+all         BTZ noax  case 0.172 (n=7) ctrl 0.067 (n=7) diff +0.104 p=0.364
+cortex      MIA wrong case 0.129 (n=5) ctrl 0.155 (n=7) diff -0.026 p=0.848
+cortex      MIA noax  case 0.029 (n=5) ctrl 0.036 (n=7) diff -0.007 p=1.000
+cortex      SNL wrong case 0.237 (n=4) ctrl 0.233 (n=5) diff +0.004 p=1.000
+cortex      SNL noax  case 0.113 (n=4) ctrl 0.000 (n=5) diff +0.113 p=0.167
+cortex      BTZ wrong case 0.362 (n=7) ctrl 0.100 (n=7) diff +0.262 p=0.184
+cortex      BTZ noax  case 0.143 (n=7) ctrl 0.093 (n=7) diff +0.050 p=0.731
+hippocampus MIA wrong case 0.042 (n=6) ctrl 0.042 (n=6) diff +0.000 p=1.000
+hippocampus MIA noax  case 0.042 (n=6) ctrl 0.042 (n=6) diff +0.000 p=1.000
+hippocampus SNL wrong case 0.230 (n=5) ctrl 0.040 (n=5) diff +0.190 p=0.087
+hippocampus SNL noax  case 0.190 (n=5) ctrl 0.000 (n=5) diff +0.190 p=0.048
+hippocampus BTZ wrong case 0.125 (n=6) ctrl 0.124 (n=7) diff +0.001 p=1.000
+hippocampus BTZ noax  case 0.125 (n=6) ctrl 0.029 (n=7) diff +0.096 p=0.315
+neurons per animal: median 6.0
+median err deg MIA: case 16.2 ctrl 15.3 diff +0.9 p=0.927
+median err deg SNL: case 11.1 ctrl 19.6 diff -8.5 p=0.365
+median err deg BTZ: case 9.8 ctrl 10.5 diff -0.6 p=0.868
