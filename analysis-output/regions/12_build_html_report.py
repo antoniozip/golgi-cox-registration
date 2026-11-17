@@ -1,11 +1,12 @@
 """Render the results report to one self-contained HTML file (figures embedded as base64).
-Run:  uvx --with markdown python analysis-output/regions/12_build_html_report.py"""
-import base64, re
+Run:  uvx --with markdown python analysis-output/regions/12_build_html_report.py [REPORT.md]
+(default: the 2026-11-04 round-1 report)."""
+import base64, re, sys
 from pathlib import Path
 import markdown
 
 HERE = Path(__file__).parent
-SRC = HERE / "2026-11-04--neurite-orientation--r01--region-layer-hemisphere-analysis.md"
+SRC = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE / "2026-11-04--neurite-orientation--r01--region-layer-hemisphere-analysis.md"
 OUT = SRC.with_suffix(".html")
 CSS = """
 :root{--bg:#fff;--fg:#1c2128;--muted:#59636e;--line:#d0d7de;--accent:#0b5cad;--code:#f3f5f7;--th:#eef1f4}
@@ -25,7 +26,8 @@ text = SRC.read_text()
 m = re.match(r"---\n(.*?)\n---\n", text, re.S)
 front = dict(l.split(": ", 1) for l in m.group(1).splitlines() if re.match(r"^\w+: ", l)) if m else {}
 body = text[m.end():] if m else text
-title = re.search(r"^# (.+)$", body, re.M).group(1)
+mt = re.search(r"^# (.+)$", body, re.M)
+title = mt.group(1) if mt else SRC.stem
 html = markdown.markdown(body, extensions=["tables", "fenced_code"])
 def embed(mo):
     data = base64.b64encode((HERE / mo.group(1)).read_bytes()).decode()
