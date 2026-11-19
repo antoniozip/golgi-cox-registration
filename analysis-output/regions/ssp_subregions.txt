@@ -1,0 +1,49 @@
+theta per somatosensory subregion (thickness 1200-2600 um, not near a boundary; pooled over models and arms; medians over neurons)
+region  neurons  kept_share  animals  sections  median_theta  animal_median_q25  animal_median_q75  share_below_30  median_coherence  median_L1  median_L2/3  median_L4  median_L5  median_L6
+SSp-hl    46434        0.34       37       327         27.72              24.25              33.38            0.52              0.21      42.73        20.69      20.00      22.77      55.27
+SSp-fl   123904        0.40       37       519         25.72              23.35              29.74            0.55              0.22      48.93        22.85      19.34      22.49      51.89
+ SSp-f   191865        0.47       37       476         28.99              26.46              32.59            0.51              0.21      52.68        21.55      21.39      28.16      47.75
+SSp-dz    24563        0.25       37       558         28.97              25.89              32.94            0.51              0.21      55.04        24.08      23.07      25.77      48.35
+   SSs   143508        0.42       37       647         31.78              28.22              35.51            0.48              0.21      51.98        21.34      21.51      28.01      55.08
+SSp-bf   125537        0.40       36       282         35.05              31.42              38.73            0.45              0.21      51.06        23.58      24.86      34.73      58.62
+SSp-tr    25923        0.31       34       134         41.85              36.62              51.37            0.39              0.20      55.06        20.41      25.41      36.47      63.28
+
+Within animals: subregion minus SSp-hl, animal medians (>= 20 neurons per animal, region and band); higher = animals where the subregion is less radial; exact sign test
+band region  animals  median_diff  higher  sign_p
+L2/3 SSp-fl       36        1.356      24   0.065
+L2/3  SSp-f       36        1.497      20   0.618
+L2/3 SSp-dz       35        5.631      24   0.041
+L2/3    SSs       35        0.476      21   0.311
+L2/3 SSp-bf       35        4.789      27   0.002
+L2/3 SSp-tr       20        1.439      15   0.041
+  L4 SSp-fl       37       -1.131      15   0.324
+  L4  SSp-f       37        3.060      24   0.099
+  L4 SSp-dz       37        3.530      24   0.099
+  L4    SSs       37        0.862      25   0.047
+  L4 SSp-bf       36        6.257      28   0.001
+  L4 SSp-tr       27        3.936      21   0.006
+  L5 SSp-fl       37        0.313      20   0.743
+  L5  SSp-f       37        6.539      29   0.001
+  L5 SSp-dz       37        2.883      26   0.020
+  L5    SSs       37        4.049      28   0.003
+  L5 SSp-bf       36       11.984      35   0.000
+  L5 SSp-tr       34       11.904      32   0.000
+  L6 SSp-fl       37       -2.315      13   0.099
+  L6  SSp-f       37       -8.239       7   0.000
+  L6 SSp-dz       37       -5.211       6   0.000
+  L6    SSs       37       -2.842      17   0.743
+  L6 SSp-bf       36        4.469      21   0.405
+  L6 SSp-tr       34        3.394      26   0.003
+
+Blind review coverage of the somatosensory subregions (all 240 items):
+  SSp-hl   60 items
+  SSp-fl    0 items
+  SSp-f     0 items
+  SSp-dz    0 items
+  SSs       0 items
+  SSp-bf    0 items
+  SSp-tr    0 items
+SSp-hl, drawn axes n=52: median axial difference 14.55 deg
+  coherence 0.0-0.3 (recomputed on review labels): n=34, median difference 18.4 deg
+  coherence 0.3-0.5 (recomputed on review labels): n=12, median difference 9.1 deg
+  coherence 0.5-1.0 (recomputed on review labels): n= 6, median difference 4.0 deg

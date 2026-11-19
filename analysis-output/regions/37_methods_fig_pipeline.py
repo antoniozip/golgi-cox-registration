@@ -30,7 +30,7 @@ STEPS = [
      "thickness check keeps 62 % of\ncortical neurons", "M4"),
     ("6  Statistics", "Mean θ per animal and cell (≥ 20 neurons). Exact permutation test, "
      "case vs control; left − right only as case − control. BH within model × family.",
-     "MIA 6/7 · SNL 5/5 · BTZ 7/7 animals; 1,207 tests", "M6"),
+     "MIA 6/7 · SNL 5/5 · BTZ 7/7 animals; 1,426 tests", "M6"),
 ]
 BOX_W, BOX_H, GAP_X, GAP_Y = 2.15, 1.72, 0.37, 0.5
 FILL, BAND = "#f3f5f7", "#e3e8ee"

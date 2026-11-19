@@ -20,6 +20,8 @@ source_artifacts:
   - analysis-output/regions/mixed_model.csv
   - analysis-output/regions/axis_review_summary.txt
   - analysis-output/regions/axis_review_by_group.txt
+  - analysis-output/regions/ssp_subregions.txt
+  - analysis-output/regions/ssp_subregion_tests.csv
   - analysis-output/inventory/archive_inventory.csv
   - analysis-output/waves/wave1_registration_gate.csv
   - analysis-output/waves/wave2_registration_gate.csv
@@ -41,7 +43,7 @@ This is the consolidated account of the methods and the current results of round
 
 - **Question.** Does the direction of Golgi-Cox-stained neuronal arbors, measured relative to the pial surface, differ between injured or treated rats and their controls, in somatosensory, prefrontal and cingulate cortex, by cortical layer and by hemisphere?
 - **Data.** 1,160 whole-brain coronal sections from 39 animals in four models, each section registered to the Waxholm Space (WHS) rat atlas and segmented into individual neurons: about 1.9 million cortical neurons in the analysed regions after the thickness check, and 103,000 hippocampal neurons. Inference uses 5–7 animals per arm in MIA, SNL and BTZ. CCI (1 animal per arm) is descriptive only, and SNI was discarded.
-- **Highest-confidence result: no group difference.** None of the 1,207 case-versus-control tests survives correction for multiple comparisons. This covers four target regions, six further regions, the hippocampus, neuron densities, layers and hemispheres. The pre-specified primary endpoint is null:
+- **Highest-confidence result: no group difference.** None of the 1,426 case-versus-control tests survives correction for multiple comparisons. This covers four target regions, six further regions, each somatosensory subregion by layer and hemisphere, the hippocampus, neuron densities, layers and hemispheres. The pre-specified primary endpoint is null:
   - **What it measures:** SSp-hl layers 5+6, left minus right, case minus control.
   - **MIA:** −1.9°, p 0.64.
   - **SNL:** −4.2°, p 0.15.
@@ -210,7 +212,7 @@ An animal enters a test cell with at least 20 such neurons in that cell (per sid
   - bootstrap 95 % confidence interval over animals (3,000 resamples, `default_rng(0)`);
   - standardised difference g with the pooled SD.
 - **Hemisphere effects** are always the case-minus-control difference of (left − right), never a case-only left-right test. Both arms share a left-right offset (§4.6), which would bias a case-only test.
-- **Multiplicity:** Benjamini-Hochberg (BH) within model × test family; 1,207 tests in all (§5).
+- **Multiplicity:** Benjamini-Hochberg (BH) within model × test family; 1,426 tests in all (§5).
 - **Primary endpoint.** It was fixed after the exploratory looks, so it is confirmatory only for new animals:
   - *Measure:* per animal, mean `orient_dev_deg` of SSp-hl neurons at relative depth 0.50–1.0 (the L5+L6 proxy), left hemisphere minus right.
   - *Test:* case versus control, MIA and SNL separately, α 0.025 each.
@@ -260,9 +262,9 @@ An animal enters a test cell with at least 20 such neurons in that cell (per sid
 
 ### 4.2 No case-versus-control difference survives correction
 
-1,207 tests in seven families gave 13 raw p < 0.05. At the correction level used throughout (BH over a model's tests in a family), all have adjusted p ≥ 0.12. Two narrower corrections give lower values: MIA ACA left − right is 0.038 when corrected only across the six depth bands of ACA (0.17 over all hemisphere tests of the model), and SNL hippocampal left − right sits in a family of one test per model (0.46 over the model's 29 tests).
+1,426 tests in eight families gave 17 raw p < 0.05. At the correction level used throughout (BH over a model's tests in a family), all have adjusted p ≥ 0.12. Two narrower corrections give lower values: MIA ACA left − right is 0.038 when corrected only across the six depth bands of ACA (0.17 over all hemisphere tests of the model), and SNL hippocampal left − right sits in a family of one test per model (0.46 over the model's 29 tests).
 
-- **Cortical thickness:** does not differ by arm (p 0.25–0.91).
+- **Cortical thickness:** does not differ by arm (p 0.25–0.91 in SSp-hl and PL). In the other somatosensory subregions one of 15 tests has raw p < 0.05 (MIA SSp-dz, adjusted 0.15; §4.12).
 - **Neuron density:** does not differ by arm either (§4.8).
 
 ### 4.3 Primary endpoint: null in both models
@@ -290,7 +292,7 @@ An animal enters a test cell with at least 20 such neurons in that cell (per sid
 - **Fragility:**
   - keeps p < 0.05 in only 8 of 13 leave-one-animal-out runs;
   - BH-adjusted 0.16 within its own sensitivity table;
-  - the same sign but smaller in M1 and M2 (+2.8°, +3.0°, n.s.);
+  - the same sign but smaller in M1 and M2 (+2.8°, +3.0°, n.s.) and in the other six somatosensory parcels (+1.1° to +3.8°, p ≥ 0.24; §4.12). All these regions come from the same 13 animals, so the agreement in sign is not independent replication;
   - absent in BTZ (−0.45°), opposite in SNL (−2.0°).
 
 ### 4.5 Tentative: an ACA left-right pattern carried by the control arms
@@ -364,6 +366,79 @@ It is a hypothesis about the controls, not an injury effect.
 - **Cause tags (any rating):** "radial, no axis" 37 (an arbor without one dominant direction), "label misses processes" 24, merged neurons 9, fibre or streak 8, truncated arbor 6.
 - **Medial cortex:** 26 % of ratings are Wrong, the highest share, so the ACA result rests on the weakest estimates.
 - **By arm:** the share rated Wrong and the median error do not differ between arms in any model (smallest p 0.16 for Wrong ratings). The single nominal result, "no dominant axis" in SNL hippocampus (p 0.048 in about 21 uncorrected comparisons), is not interpreted.
+- **Somatosensory coverage:** of the seven somatosensory parcels, only SSp-hl was sampled. The axial difference in the other six is not measured (§4.11).
+
+### 4.11 Somatosensory subregions: the same depth profile, with a less radial L5 in the barrel field and trunk
+
+θ in each of the seven WHS somatosensory parcels: the median over neurons after the thickness check, pooled over models and arms. This describes the anatomy and the measurement, not a group effect (0° radial, 45° random, 90° tangential). The last column compares L5 with SSp-hl within each animal: the median of the per-animal differences, and the number of animals in which the subregion is less radial.
+
+| Subregion (WHS label) | Neurons | Animals | Median θ | L1 | L2/3 | L4 | L5 | L6 | L5 minus SSp-hl, within animals |
+|---|---|---|---|---|---|---|---|---|---|
+| SSp-hl (hindlimb) | 46,434 | 37 | 27.7° | 42.7 | 20.7 | 20.0 | 22.8 | 55.3 | – |
+| SSp-fl (forelimb) | 123,904 | 37 | 25.7° | 48.9 | 22.9 | 19.3 | 22.5 | 51.9 | +0.3° (20 of 37) |
+| SSp-f (face) | 191,865 | 37 | 29.0° | 52.7 | 21.6 | 21.4 | 28.2 | 47.8 | +6.5° (29 of 37) |
+| SSp-dz (dysgranular zone) | 24,563 | 37 | 29.0° | 55.0 | 24.1 | 23.1 | 25.8 | 48.4 | +2.9° (26 of 37) |
+| SSs (secondary) | 143,508 | 37 | 31.8° | 52.0 | 21.3 | 21.5 | 28.0 | 55.1 | +4.0° (28 of 37) |
+| SSp-bf (barrel field) | 125,537 | 36 | 35.1° | 51.1 | 23.6 | 24.9 | 34.7 | 58.6 | +12.0° (35 of 36) |
+| SSp-tr (trunk) | 25,923 | 34 | 41.9° | 55.1 | 20.4 | 25.4 | 36.5 | 63.3 | +11.9° (32 of 34) |
+
+- **Same depth profile everywhere:** L2/3 and L4 are radial in all seven parcels (19–25°); L1 and L6 are at or beyond random (43–63°).
+- **L5 is where the parcels differ:**
+  - about 22° in the hindlimb and forelimb areas, 26–28° in SSp-f, SSp-dz and SSs, and 35–36° in the barrel field and trunk;
+  - within animals, SSp-bf L5 is less radial than SSp-hl L5 in 35 of 36 animals and SSp-tr in 32 of 34 (sign test p < 0.001 for both);
+  - L4 shows the same ordering, smaller (SSp-bf +6.3°, 28 of 36 animals).
+- **L6 goes the other way in the face and dysgranular areas:** SSp-f is 8.2° more radial than SSp-hl (30 of 37 animals) and SSp-dz 5.2° (31 of 37).
+- **Accuracy is measured only in SSp-hl:** median axial difference 14.6° (§4.10).
+  - *Indirect evidence for the other parcels:* the stored coherence of the axis estimate has the same median in all seven (0.20–0.22). Among the reviewed SSp-hl neurons, the difference falls as coherence rises: 18.4° below 0.3 (34 neurons), 9.1° at 0.3–0.5 (12) and 4.0° above 0.5 (6), with coherence recomputed on the review labels.
+  - *What this means:* nothing suggests that any parcel is measured worse than SSp-hl, but this is not a measurement.
+- **Anatomy or artefact: untested.** Two artefacts could raise L5 θ:
+  - the strong curvature of lateral cortex, which makes the pia direction less exact at L5 depth (barrel field);
+  - a narrow parcel with many neurons near its edges (trunk).
+- **Consequence for the group tests:** the "SSp (all)" family pools six parcels whose L5 θ differs by up to 12°. Animals with a different mix of parcels therefore differ for anatomical reasons, which adds noise to that family. The SSp-hl endpoint is not affected.
+
+### 4.12 Somatosensory subregions: no case-versus-control difference
+
+Each subregion was tested with the design used for SSs, M1 and M2 (script 15, §4.7):
+- θ and the share of radial neurons (θ < 30°), both hemispheres: below L1, in each layer band and in L5+L6;
+- left − right, case − control: below L1 and in L5+L6;
+- cortical thickness (animal median).
+
+SSp-fl, SSp-f, SSp-dz, SSp-bf and SSp-tr form a new family, with BH within model × family. SSp-hl and SSs were rerun with the same code as a check. They reproduce the published values exactly: the SSp-hl L5+L6 left − right is −1.88° (p 0.636) in MIA and −4.20° (p 0.151) in SNL.
+
+| New family | Tests | Raw p < 0.05 | Smallest raw p | Smallest adjusted p |
+|---|---|---|---|---|
+| Both hemispheres, by layer, two measures | 174 | 2 | 0.020 | 0.88 |
+| Left − right, case − control | 30 | 1 | 0.016 | 0.16 |
+| Cortical thickness | 15 | 1 | 0.034 | 0.15 |
+| **Total** | **219** | **4** | | |
+
+Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L4 in SNL, and L2/3 in BTZ, have fewer than 3 animals in one arm.
+
+**L5+L6, case − control (°, exact p).** θ is the both-hemisphere readout; L − R is the primary-endpoint contrast. SSp-hl and SSs are reference rows (tested before).
+
+| Subregion | MIA θ | MIA L − R | SNL θ | SNL L − R | BTZ θ | BTZ L − R |
+|---|---|---|---|---|---|---|
+| SSp-hl (ref.) | +5.2 (0.030) | −1.9 (0.64) | −2.0 (0.52) | −4.2 (0.15) | −0.5 (0.86) | +1.4 (0.79) |
+| SSs (ref.) | +1.2 (0.61) | −1.8 (0.59) | +1.2 (0.29) | +3.0 (0.24) | −0.1 (0.96) | −0.7 (0.74) |
+| SSp-fl | +1.2 (0.69) | −2.3 (0.53) | −0.3 (0.96) | −3.9 (0.42) | −1.8 (0.54) | +1.1 (0.65) |
+| SSp-f | +1.4 (0.62) | +0.7 (0.79) | −2.5 (0.43) | +0.4 (0.90) | −2.3 (0.19) | −2.9 (0.12) |
+| SSp-dz | +3.8 (0.25) | +1.3 (0.72) | −1.8 (0.49) | +1.6 (0.78) | −0.2 (0.94) | +1.0 (0.77) |
+| SSp-bf | +1.1 (0.72) | −2.4 (0.47) | −3.3 (0.056) | −3.9 (0.12) | +0.5 (0.85) | −1.4 (0.66) |
+| SSp-tr | +2.0 (0.53) | −4.0 (0.53) | −1.6 (0.77) | −4.0 (0.50) | +3.1 (0.46) | +3.0 (0.41) |
+
+- **Nothing survives correction:** 4 of 219 tests have raw p < 0.05, fewer than the 11 expected by chance; the smallest adjusted p is 0.15.
+- **The four nominal results do not form a pattern:**
+  - *SNL SSp-bf, left − right below L1:* −4.2° (5 vs 4 animals, p 0.016, adjusted 0.16). In L5+L6 alone it is −3.9° (p 0.12).
+  - *BTZ SSp-f L6:* cases are 4.4° more radial (p 0.020) with more radial neurons (p 0.030); adjusted 0.88 for both. No other layer or subregion in BTZ shows it.
+  - *MIA SSp-dz thickness:* +350 µm (p 0.034, adjusted 0.15), with SSp-fl +419 µm (p 0.058). Both intervals are wide (bootstrap 28–764 µm for SSp-dz).
+- **MIA deep layers (§4.4):** the L5+L6 difference is positive in all seven somatosensory parcels, but outside SSp-hl it is smaller (+1.1° to +3.8°) and p ≥ 0.24 throughout. The parcels share the same 13 animals, so this is one observation seen seven times, not seven replications.
+- **SNL left − right:**
+  - *where it is negative:* SSp-hl, SSp-fl, SSp-bf and SSp-tr (−3.9° to −4.2°);
+  - *where it is near zero or positive:* SSp-f, SSp-dz and SSs;
+  - *significance:* none of them is significant.
+- **Power:** the 95 % intervals are typically 10–12° wide (median; range 6–21°), so they cannot resolve the 4–6° effects of interest, so the subregions add no power over SSp-hl. SSp-tr has the fewest animals; with 3 vs 3 animals (SNL left − right) the smallest attainable p is 0.10.
+- **First round:** the earlier whole-region tests of these five subregions (absolute depth ≤ 2 mm, `region_tests.csv`) were also null (p ≥ 0.16).
+- **Figure 4** shows the L5+L6 results with their intervals.
 
 ## 5. Statistical Validation
 
@@ -378,9 +453,10 @@ It is a hypothesis about the controls, not an injury effect.
 | SSs, M1, M2 and first-pass hippocampus | 219 | 2 | 0.009 | 0.12 |
 | Hippocampus, full coverage | 87 | 2 | 0.016 | 0.016 in a one-test family (0.46 model-wide); otherwise ≥ 0.23 |
 | Neuron numbers and densities | 236 | 2 | 0.016 | 0.15 |
-| **Total** | **1,207** | **13** | | |
+| Somatosensory subregions by layer, left-right and thickness (§4.12) | 219 | 4 | 0.016 | 0.15 |
+| **Total** | **1,426** | **17** | | |
 
-- **Hit rate:** 13 of 1,207 (1.1 %) is below the 5 % expected under no effect. The tests share animals and are strongly correlated, so this is not a formal calibration and BH within families is approximate. Still, there is no excess of hits.
+- **Hit rate:** 17 of 1,426 (1.2 %) is below the 5 % expected under no effect. The tests share animals and are strongly correlated, so this is not a formal calibration and BH within families is approximate. Still, there is no excess of hits.
 - **Smallest attainable p:** 0.0079 at 5 vs 5 animals and 0.0022 at 6 vs 6.
 
 **Robustness of the results that matter** (effect in degrees, p):
@@ -430,6 +506,17 @@ It is a hypothesis about the controls, not an injury effect.
 - **Supported:** no MIA conclusion depends on those two animals.
 - **Implication:** the role question is not the bottleneck; sample size is.
 
+### Figure 4: somatosensory subregions, case − control (`figures/fig4_ssp_subregion_tests.png`)
+![Somatosensory subregions: case minus control in L5+L6, both hemispheres and left minus right](figures/fig4_ssp_subregion_tests.png)
+
+- **Why it is shown:** it places each somatosensory subregion beside SSp-hl and SSs, the two parcels tested before (grey band), for the two readouts of the primary analysis: L5+L6 θ in both hemispheres (top) and the L5+L6 left − right contrast (bottom).
+- **What to notice:**
+  - only one point is filled (raw p < 0.05): SSp-hl in MIA, the deep-layer trend of §4.4;
+  - in MIA all seven top-row points lie right of zero, by smaller amounts outside SSp-hl;
+  - SNL SSp-bf has bootstrap intervals that just exclude zero in both rows, while its exact p values are 0.056 and 0.12. With 4–5 animals per arm the percentile bootstrap is too narrow, and the exact test is the one to read.
+- **Supported:** no somatosensory subregion shows a case-versus-control difference at 5–7 animals per arm.
+- **Implication:** SSp-hl stays the primary region. No other subregion offers a stronger signal to switch to.
+
 ## 7. Failure Cases / Negative Results / Limitations
 
 - **Power.** 5–7 animals per arm.
@@ -457,7 +544,7 @@ It is a hypothesis about the controls, not an injury effect.
   - It is balanced between arms but not matched.
   - Where the PL and ILA slopes on AP are steep, they are poorly determined.
 - **Missing sections.** About 29 % of available sections are not yet in the analysis: held or duplicate slides, plus 78 failures. Coverage is 58–78 % in the MIA, SNL and BTZ folders.
-- **Selection and multiplicity.** The primary endpoint was chosen after exploration, and 1,207 correlated tests were run. Any single small p is expected by chance.
+- **Selection and multiplicity.** The primary endpoint was chosen after exploration, and 1,426 correlated tests were run. Any single small p is expected by chance.
 - **Pseudo-replication:**
   - *Main analysis:* avoided by animal means, which weight animals, not neurons.
   - *Section clustering:* modelled only as a check, and only for the first-round cells.
@@ -469,6 +556,7 @@ It is a hypothesis about the controls, not an injury effect.
   - The arbor-axis estimate follows the arbor drawn by eye (median 9.8°).
   - Neuron numbers and region coverage do not differ by arm, so they do not confound the orientation results.
   - The null result does not depend on the test (permutation or mixed model), on AP, on single animals or on doubtful sections.
+  - It holds in every somatosensory subregion taken separately (§4.12).
 - **Weakened:**
   - the expectation that a modest group effect on arbor orientation would be visible with 5–7 animals per arm;
   - within-animal layer contrasts;
@@ -480,7 +568,8 @@ It is a hypothesis about the controls, not an injury effect.
   - (b) what the ACA control-arm offset reflects: the control procedure, the cohort, or chance;
   - (c) the cause of the left-right offset in PL;
   - (d) why hippocampal arbors are not layer-perpendicular: the detections or the arbors themselves, now that the estimator is unlikely to be the cause;
-  - (e) whether the ten unchecked sections have displaced midlines.
+  - (e) whether the ten unchecked sections have displaced midlines;
+  - (f) whether the less radial L5 in the barrel field and trunk (§4.11) is anatomy or an artefact of the reference or the estimator.
 
 ## 9. Next Actions
 
@@ -497,7 +586,8 @@ It is a hypothesis about the controls, not an injury effect.
   1. the ACA contrast against cutting batch and the control procedure (needs batch records and, ideally, uninjured animals from the same cohorts);
   2. the ten sections whose midline is more than 1 mm from the tissue centre (`midline_check.txt`);
   3. more hippocampal traces, ideally by someone who can identify the layers, with an independent repeat to measure reliability;
-  4. a second rater on the arbor-axis review page, same items, for inter-rater agreement.
+  4. a second rater on the arbor-axis review page, same items, for inter-rater agreement;
+  5. a review batch of about 40 neurons each from SSp-bf, SSp-tr and SSs on the same page (`29_`), to measure the axial difference outside SSp-hl and tell whether their less radial L5 is anatomy or measurement (§4.11).
 - **Optional:** improve the estimator in SSp-hl, the region with the largest error, where arbors without a dominant axis and labels that miss processes are the main failure causes.
 - **Not possible with this archive:** checking layer bands against cytoarchitecture, and counting NeuN- or Nissl-stained neurons.
 - **Promote to a durable result:** "No detectable case-versus-control difference in arbor orientation in SSp, PL, ILA, ACA, SSs, M1, M2 or the hippocampus, nor in stained-neuron density, at 5–7 animals per arm. Detectable effects are about 8–11° in the hemisphere contrast and 18–30 % in cortical density." Nothing is ready for manuscript-facing claims of an effect.
@@ -529,6 +619,8 @@ It is a hypothesis about the controls, not an injury effect.
 | Layer tracing, midline, detection shapes | `22_`–`26_` | `layer_trace/`, `layer_trace_evaluation*.txt`, `midline_check.txt`, `detection_shapes.txt` |
 | AP, leave-one-out, mixed models | `27_`, `28_`, `30_mixed_model.py` | `ap_adjusted_tests.csv`, `leave_one_out.csv`, `mixed_model.csv` (`uv run --with statsmodels`) |
 | Blind axis review | `29_` (page), `30_axis_review_summary.py`, `31_` | `axis_review/`, `axis_review_summary.txt`, `axis_review_by_group.txt` |
+| Somatosensory subregions | `39_ssp_subregions.py` | `ssp_subregions.txt`, `ssp_subregions.csv`, `ssp_subregions_within_animal.csv` |
+| Somatosensory subregions, case vs control | `40_ssp_subregion_tests.py` | `ssp_subregion_tests.csv`, `ssp_subregion_tests.txt`, `figures/fig4_ssp_subregion_tests` (PNG, PDF, SVG) |
 | Methods figures M1–M6 | `32_`–`37_methods_fig_*.py`, `methods_fig_common.py` (33 reads one CZI crop and caches it in `/tmp/methods_fig_cache/` for 34) | `figures/methods/m1–m6` (PNG, PDF, and SVG with editable text); plan `plan/2026-11-17-methods-figures-plan.md` |
 | HTML | `12_build_html_report.py [report.md]` | self-contained HTML next to the report |
 

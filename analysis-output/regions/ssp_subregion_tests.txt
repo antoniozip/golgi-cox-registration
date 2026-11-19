@@ -1,0 +1,95 @@
+== new tests per family (raw p < 0.05, smallest raw and BH p) ==
+                                        tests  raw_lt05  min_p  min_bh
+family                                                                
+SSp subregions: both hemispheres          174         2  0.020   0.879
+SSp subregions: left-right (case-ctrl)     30         1  0.016   0.159
+SSp subregions: thickness                  15         1  0.034   0.146
+
+== new tests with raw p < 0.10 ==
+model region       band         metric  n_case  n_ctrl  mean_case  mean_ctrl     diff    ci_lo   ci_hi      g     p  p_bh
+  MIA SSp-fl        all       thick_um       6       7   2483.746   2064.729  419.018   38.649 867.380  1.079 0.058 0.146
+  MIA SSp-dz        all       thick_um       6       7   2490.158   2139.826  350.332   27.734 763.673  0.992 0.034 0.146
+  MIA SSp-tr         L4 orient_dev_deg       5       5     32.211     40.381   -8.170  -13.779  -1.721 -1.510 0.063 0.940
+  MIA SSp-tr         L4      frac_orth       5       5      0.569      0.442    0.127    0.027   0.225  1.379 0.095 0.940
+  SNL SSp-bf   below L1 orient_dev_deg       5       4     -4.278     -0.128   -4.150   -5.968  -2.171 -2.313 0.016 0.159
+  SNL SSp-bf         L5      frac_orth       5       5      0.502      0.440    0.062    0.004   0.117  1.205 0.079 1.000
+  SNL SSp-bf deep L5+L6 orient_dev_deg       5       5     41.399     44.708   -3.309   -6.703  -0.602 -1.190 0.056 1.000
+  SNL SSp-bf deep L5+L6      frac_orth       5       5      0.399      0.354    0.044    0.008   0.082  1.341 0.056 1.000
+  BTZ  SSp-f         L6 orient_dev_deg       7       7     42.898     47.310   -4.412   -7.032  -1.500 -1.531 0.020 0.879
+  BTZ  SSp-f         L6      frac_orth       7       7      0.341      0.267    0.074    0.019   0.122  1.408 0.030 0.879
+  BTZ  SSp-f        all       thick_um       7       7   1961.529   2104.034 -142.505 -352.426  -3.715 -0.748 0.089 0.443
+  BTZ SSp-dz         L4 orient_dev_deg       7       7     32.446     25.902    6.545    0.631  12.195  1.087 0.066 0.992
+  BTZ SSp-dz         L4      frac_orth       7       7      0.548      0.653   -0.104   -0.205   0.002 -0.980 0.092 0.992
+  BTZ SSp-tr   below L1 orient_dev_deg       5       7     -0.765     -5.574    4.809    0.652   9.153  1.246 0.056 0.556
+
+== theta, deep L5+L6, both hemispheres, all regions (SSp-hl and SSs = reference rows) ==
+model region       band         metric  n_case  n_ctrl  mean_case  mean_ctrl   diff  ci_lo  ci_hi      g     p  p_bh
+  MIA SSp-hl deep L5+L6 orient_dev_deg       6       7     41.201     36.050  5.151  1.580  8.902  1.396 0.030   NaN
+  MIA    SSs deep L5+L6 orient_dev_deg       6       7     40.660     39.422  1.238 -2.555  5.551  0.307 0.605   NaN
+  MIA SSp-fl deep L5+L6 orient_dev_deg       6       7     36.383     35.217  1.166 -2.982  5.977  0.276 0.689 0.940
+  MIA  SSp-f deep L5+L6 orient_dev_deg       6       7     39.430     38.047  1.382 -3.427  5.725  0.290 0.617 0.940
+  MIA SSp-dz deep L5+L6 orient_dev_deg       6       7     38.747     34.964  3.783 -1.900  9.514  0.675 0.245 0.940
+  MIA SSp-bf deep L5+L6 orient_dev_deg       6       6     44.282     43.212  1.070 -3.910  6.071  0.212 0.721 0.940
+  MIA SSp-tr deep L5+L6 orient_dev_deg       5       6     49.174     47.145  2.030 -3.016  7.265  0.404 0.528 0.940
+  SNL SSp-hl deep L5+L6 orient_dev_deg       5       5     35.722     37.763 -2.041 -7.416  3.066 -0.413 0.524   NaN
+  SNL    SSs deep L5+L6 orient_dev_deg       5       5     40.779     39.547  1.232 -0.693  3.130  0.704 0.294   NaN
+  SNL SSp-fl deep L5+L6 orient_dev_deg       5       5     33.774     34.029 -0.255 -5.422  5.483 -0.050 0.960 1.000
+  SNL  SSp-f deep L5+L6 orient_dev_deg       5       5     35.397     37.925 -2.528 -7.574  2.534 -0.547 0.429 1.000
+  SNL SSp-dz deep L5+L6 orient_dev_deg       5       5     35.536     37.300 -1.764 -6.061  2.318 -0.459 0.492 1.000
+  SNL SSp-bf deep L5+L6 orient_dev_deg       5       5     41.399     44.708 -3.309 -6.703 -0.602 -1.190 0.056 1.000
+  SNL SSp-tr deep L5+L6 orient_dev_deg       5       5     42.645     44.250 -1.604 -9.299  5.364 -0.242 0.770 1.000
+  BTZ SSp-hl deep L5+L6 orient_dev_deg       7       7     36.192     36.644 -0.453 -4.818  3.896 -0.102 0.857   NaN
+  BTZ    SSs deep L5+L6 orient_dev_deg       7       7     39.121     39.239 -0.117 -4.260  4.132 -0.028 0.959   NaN
+  BTZ SSp-fl deep L5+L6 orient_dev_deg       7       7     33.179     34.951 -1.772 -6.719  3.230 -0.340 0.543 0.992
+  BTZ  SSp-f deep L5+L6 orient_dev_deg       7       7     36.735     39.049 -2.313 -5.264  0.650 -0.744 0.189 0.992
+  BTZ SSp-dz deep L5+L6 orient_dev_deg       7       7     37.347     37.534 -0.187 -4.451  4.196 -0.041 0.943 0.992
+  BTZ SSp-bf deep L5+L6 orient_dev_deg       7       7     43.255     42.736  0.519 -4.933  5.365  0.101 0.854 0.992
+  BTZ SSp-tr deep L5+L6 orient_dev_deg       6       7     47.560     44.508  3.052 -4.471  9.809  0.423 0.464 0.992
+
+== theta left - right, deep L5+L6 (case - control), all regions (SSp-hl and SSs = reference rows) ==
+model region       band         metric  n_case  n_ctrl  mean_case  mean_ctrl   diff   ci_lo  ci_hi      g     p  p_bh
+  MIA SSp-hl deep L5+L6 orient_dev_deg       6       7     -1.308      0.577 -1.884  -8.809  4.600 -0.269 0.636   NaN
+  MIA    SSs deep L5+L6 orient_dev_deg       6       7     -1.349      0.498 -1.847  -8.075  4.028 -0.299 0.591   NaN
+  MIA SSp-fl deep L5+L6 orient_dev_deg       6       7     -0.768      1.502 -2.271  -8.510  3.751 -0.354 0.533 0.775
+  MIA  SSp-f deep L5+L6 orient_dev_deg       6       7     -1.197     -1.865  0.668  -3.532  5.149  0.153 0.794 0.794
+  MIA SSp-dz deep L5+L6 orient_dev_deg       6       7     -3.413     -4.738  1.325  -5.069  7.159  0.224 0.720 0.794
+  MIA SSp-bf deep L5+L6 orient_dev_deg       6       6     -2.555     -0.148 -2.407  -8.396  3.160 -0.433 0.465 0.775
+  MIA SSp-tr deep L5+L6 orient_dev_deg       5       5     -2.796      1.235 -4.031 -14.856  5.632 -0.436 0.532 0.775
+  SNL SSp-hl deep L5+L6 orient_dev_deg       5       5     -6.065     -1.865 -4.200  -8.082  0.732 -1.054 0.151   NaN
+  SNL    SSs deep L5+L6 orient_dev_deg       5       5     -0.264     -3.255  2.991  -0.833  6.955  0.831 0.238   NaN
+  SNL SSp-fl deep L5+L6 orient_dev_deg       5       5     -3.293      0.576 -3.869 -11.936  4.122 -0.529 0.421 0.625
+  SNL  SSp-f deep L5+L6 orient_dev_deg       5       5     -1.148     -1.563  0.415  -4.917  5.057  0.093 0.897 0.897
+  SNL SSp-dz deep L5+L6 orient_dev_deg       5       5     -2.404     -4.031  1.627  -3.688  8.535  0.292 0.778 0.864
+  SNL SSp-bf deep L5+L6 orient_dev_deg       5       4     -4.427     -0.510 -3.917  -7.191 -0.248 -1.248 0.119 0.595
+  SNL SSp-tr deep L5+L6 orient_dev_deg       3       3     -3.581      0.438 -4.019 -10.799  3.687 -0.752 0.500 0.625
+  BTZ SSp-hl deep L5+L6 orient_dev_deg       7       7     -0.950     -2.378  1.427  -6.207  9.857  0.170 0.787   NaN
+  BTZ    SSs deep L5+L6 orient_dev_deg       7       7     -0.158      0.551 -0.710  -4.401  3.242 -0.176 0.742   NaN
+  BTZ SSp-fl deep L5+L6 orient_dev_deg       7       7      0.147     -0.994  1.142  -3.567  5.229  0.248 0.647 0.770
+  BTZ  SSp-f deep L5+L6 orient_dev_deg       7       7     -2.662      0.216 -2.878  -5.798  0.448 -0.884 0.123 0.615
+  BTZ SSp-dz deep L5+L6 orient_dev_deg       7       7     -2.793     -3.780  0.987  -5.354  7.110  0.151 0.770 0.770
+  BTZ SSp-bf deep L5+L6 orient_dev_deg       7       7      0.712      2.107 -1.395  -6.454  4.766 -0.241 0.660 0.770
+  BTZ SSp-tr deep L5+L6 orient_dev_deg       5       7      1.106     -1.901  3.007  -2.978  8.870  0.498 0.413 0.770
+
+== thickness (um), all regions (SSp-hl and SSs = reference rows) ==
+model region band   metric  n_case  n_ctrl  mean_case  mean_ctrl     diff     ci_lo   ci_hi      g     p  p_bh
+  MIA SSp-hl  all thick_um       6       7   2187.145   2036.348  150.796   -51.301 392.707  0.695 0.248   NaN
+  MIA    SSs  all thick_um       6       7   1792.735   1680.656  112.080     0.143 235.442  0.947 0.117   NaN
+  MIA SSp-fl  all thick_um       6       7   2483.746   2064.729  419.018    38.649 867.380  1.079 0.058 0.146
+  MIA  SSp-f  all thick_um       6       7   2015.009   1936.206   78.803    -9.126 171.026  0.828 0.168 0.281
+  MIA SSp-dz  all thick_um       6       7   2490.158   2139.826  350.332    27.734 763.673  0.992 0.034 0.146
+  MIA SSp-bf  all thick_um       6       6   2212.114   2230.803  -18.689  -345.498 189.857 -0.070 0.989 0.989
+  MIA SSp-tr  all thick_um       5       6   1989.397   1904.229   85.168  -516.114 602.400  0.156 0.801 0.989
+  SNL SSp-hl  all thick_um       5       5   1961.916   1993.315  -31.398  -221.655 236.136 -0.143 0.913   NaN
+  SNL    SSs  all thick_um       5       5   1835.461   1801.125   34.336  -152.918 203.283  0.209 0.611   NaN
+  SNL SSp-fl  all thick_um       5       5   1991.992   2009.666  -17.674  -347.793 259.931 -0.064 0.817 0.937
+  SNL  SSp-f  all thick_um       5       5   1983.682   1960.723   22.958  -106.214 162.640  0.189 0.730 0.937
+  SNL SSp-dz  all thick_um       5       5   2067.847   2163.063  -95.216  -220.644  -4.077 -0.967 0.127 0.635
+  SNL SSp-bf  all thick_um       5       5   2046.758   2594.839 -548.082 -1334.207  24.019 -0.886 0.310 0.774
+  SNL SSp-tr  all thick_um       5       5   1769.156   1778.490   -9.333  -192.596 153.300 -0.059 0.937 0.937
+  BTZ SSp-hl  all thick_um       7       7   2324.784   2090.066  234.719  -170.497 674.974  0.528 0.360   NaN
+  BTZ    SSs  all thick_um       7       7   1855.416   1761.969   93.447   -41.678 296.632  0.498 0.529   NaN
+  BTZ SSp-fl  all thick_um       7       7   2221.945   2287.902  -65.957  -414.305 301.717 -0.176 0.756 0.945
+  BTZ  SSp-f  all thick_um       7       7   1961.529   2104.034 -142.505  -352.426  -3.715 -0.748 0.089 0.443
+  BTZ SSp-dz  all thick_um       7       7   2380.065   2383.120   -3.055  -493.481 440.636 -0.006 0.991 0.991
+  BTZ SSp-bf  all thick_um       7       7   2603.199   2387.424  215.774  -470.271 870.079  0.304 0.540 0.945
+  BTZ SSp-tr  all thick_um       6       7   2374.103   2196.649  177.454  -520.456 883.202  0.249 0.668 0.945
