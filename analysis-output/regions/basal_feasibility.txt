@@ -1,0 +1,31 @@
+neurons 5933 from 37 sections / animals; models {'BTZ': 2402, 'MIA': 2085, 'SNL': 1446}
+stems per neuron: median 4; 0 stems 5%, 1 stem 7%, >= 3 stems 78%
+soma diameter > 30 um (likely merged blobs or non-neuronal): 21%
+with >= 2 stems: 5233; widest stem distinct (>= 1.3 x next): 28%; widths apical median 3.1 um, next 2.8 um
+
+Validation, direction of a stem relative to the pia (0 toward, 180 away); share within 30 deg of the pia:
+band       n   widest  distinct  heaviest  both agree  longest  random other |  pyramidal-size somata: n  heaviest  mass>=1.5x
+L2/3    1109      34%       28%       27%         35%      20%           17% |                       732       28%         37%
+L4       927      32%       23%       24%         30%      17%           13% |                       609       24%         28%
+L5      2211      29%       24%       24%         30%      18%           16% |                      1472       24%         27%
+L6       986      25%       23%       19%         24%      20%           16% |                       678       21%         23%
+(both agree: widest and heaviest are the same stem, 59% of neurons; mass >= 1.5 x next stem in 22%)
+(chance for a random direction: 17 %)
+
+Basal readouts (4974 neurons with >= 20 basal skeleton pixels within 100 um):
+band       n  dev_all  dev_basal  basal dir  resultant  r(all,basal)
+L2/3    1037     26.2       28.9        111       0.61          0.71
+L4       889     26.0       27.6        113       0.58          0.69
+L5      2107     32.5       33.3        106       0.58          0.75
+L6       941     51.3       50.2         98       0.56          0.74
+
+Stained pixels (darkness > 0.35) in the 3-15 um ring around the soma that belong to the neuron's label: median 36% (IQR 18%-58%)
+
+Half-arbor readout, no apical identification (4829 neurons with >= 20 skeleton px in each half):
+band       n  dev_all  dev_upper  dev_lower  r(all,lower)  r(upper,lower)
+L2/3     996     25.5       27.6       28.3          0.71            0.32
+L4       864     25.7       28.3       28.1          0.59            0.21
+L5      2050     32.4       33.2       34.0          0.72            0.34
+L6       919     51.5       49.5       50.5          0.72            0.36
+
+L5+L6 neurons with a basal readout per animal in this sample: median 79 (sample of 210 SSp-hl neurons from one section per animal)
