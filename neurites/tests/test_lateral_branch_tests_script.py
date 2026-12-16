@@ -49,7 +49,9 @@ def _archive(n_animals=3, n=40, untraced=0):
                 "animal": f"{role}{a}", "role": role, "model": "MIA", "parcel_id": 423, "rel_depth": 0.6,
                 "dx_um": np.where(k % 2, 100.0, -100.0), "L_total": np.where(t, 300.0, 0.0), "n_branches": t * 10,
                 "n_lateral": t * 4, "L_lateral": t * 120.0, "f_lateral": np.where(t, 0.4, np.nan),
-                "theta_smaller": np.where(t, 40.0 + a, np.nan)}))
+                "theta_smaller": np.where(t, 40.0 + a, np.nan),
+                # an untraced neuron can still carry an angle from a one-pixel stub
+                "theta_all": np.where(t, 30.0 + a, 90.0)}))
     return pd.concat(rows, ignore_index=True)
 
 
@@ -68,3 +70,16 @@ def test_run_leaves_cells_with_too_few_neurons_or_animals_untested(S):
     few_neurons, few_animals = S.run(_archive(n=15)), S.run(_archive(n_animals=2))
     assert np.isnan(_cell(few_neurons, "f_lateral").p) and np.isnan(_cell(few_animals, "f_lateral").p)
     assert np.isfinite(_cell(S.run(_archive()), "theta_smaller").p)
+
+
+def test_whole_arbor_axis_is_its_own_family_on_traced_neurons(S):
+    Z = S.run(_archive(untraced=10))
+    q = Z[(Z.family == "whole arbor") & (Z.model == "MIA")]
+    assert len(q) == 4 and set(q.metric) == {"theta_all"}              # 2 bands x both hemispheres / left - right
+    assert q[q["mode"] == "both hemispheres"].mean_case.tolist() == [31.0, 31.0]
+
+
+def test_group_values_are_means_and_sds_of_animal_means(S):
+    g = S.group_values(_archive(untraced=10)).set_index(["model", "band", "role"]).loc[("MIA", "deep L5+L6", "case")]
+    assert g["animals"] == 3 and g["n_lateral"] == 4.0 and g["L_lateral"] == 120.0
+    assert g["theta_all"] == 31.0 and g["theta_all_sd"] == 1.0         # animal means 30, 31, 32

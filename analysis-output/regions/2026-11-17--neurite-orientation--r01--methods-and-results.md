@@ -53,7 +53,7 @@ This is the consolidated account of the methods and the current results of round
   - **MIA:** −1.9°, p 0.64.
   - **SNL:** −4.2°, p 0.15.
   - **Robustness:** the result holds under a mixed model, adjustment for anterior-posterior level and exclusion of doubtful sections.
-- **Branch-level directionality (SSp-hl, §4.13).** The smaller arborizations show no lateral preference on average: below L1 they point 35–40° from the pia normal, against 45° for random directions. No case-versus-control difference survives correction (smallest adjusted p 0.087, MIA deep layers, the same direction as θ).
+- **Branch-level directionality (SSp-hl, §4.13).** The smaller arborizations show no lateral preference on average: below L1 they point 35–40° from the pia normal, against 45° for random directions. No case-versus-control difference survives correction in any of the four measures: smaller-arbor direction, number and length of lateral branches, whole-arbor direction (smallest adjusted p 0.070, MIA deep layers, the same direction as θ).
 - **What the design can see.** Only hemisphere differences of about 8° (SNL) to 11° (MIA) are detectable with 80 % power. The effects of interest are 4–6°.
 - **The measurement works but is noisy.** In a blind review of 240 neurons the arbor-axis estimate lay a median 9.8° from an axis drawn by eye (14.6° in SSp-hl), with no detectable difference between arms. This noise lowers power but cannot create a group difference.
 - **Two tentative patterns, neither an injury effect so far:**
@@ -458,18 +458,43 @@ Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L
 - per neuron: number of branches, number of lateral branches (branches under 10 µm count toward length only), lateral length, lateral share of length, angle of all branches, angle of the smaller (non-trunk) branches;
 - random directions give 44 % lateral. The primary readouts are the lateral share of length and the angle of the smaller arbors. Region and design match §4.4: SSp-hl, below L1 and deep L5+L6, both hemispheres and left − right, animal = unit, at least 20 neurons per animal.
 
+![Branch-level method: branches of one neuron and the 50° rule](figures/methods/m4b_lateral_branches.png)
+
+**Figure M4b. Branch-level measure.** (a) One neuron: its label (orange), the skeleton kept (black) and the pruned spurs (red). (b) Its branches, coloured by angle to the pia normal; the thicker line is the trunk. (c) Branches of 11 neurons in the crop of Figures M3 and M4. (d) Colour key and the 50° rule. (e) Lateral share of skeleton length in 36,353 SSp-hl neurons with at least three branches; orange, those with under 600 µm of skeleton.
+
 **Data.** 46,434 SSp-hl neurons from 327 sections. The animal counts match §4.4 (MIA 6 vs 7, SNL 5 vs 5, BTZ 7 vs 7). The branch-based axis agrees with the stored θ within 10° for 64 % of neurons in the pilot, and within 4° (median) when the skeleton exceeds 600 µm. Neurons with under 200 µm of skeleton agree poorly, and 5 % have no skeleton in the window.
+
+**Values of the four measures** (mean ± SD of animal means, both hemispheres, neurons with a traced skeleton; number of animals in brackets). Lateral means at least 50° from the pia normal; counts use branches of at least 10 µm:
+
+| Model | Layers | Group | (a) Smaller-arbor angle (°) | (b) Lateral branches, of all branches | (c) Lateral length (µm) | (d) Whole-arbor angle (°) |
+|---|---|---|---|---|---|---|
+| MIA | below L1 | control (7) | 36.1 ± 2.6 | 10.5 ± 0.9 of 25.4 ± 2.0 | 311 ± 27 | 35.5 ± 3.1 |
+| MIA | below L1 | case (6) | 39.5 ± 2.0 | 11.0 ± 1.6 of 25.4 ± 3.7 | 325 ± 48 | 38.8 ± 2.1 |
+| MIA | L5+L6 | control (7) | 37.5 ± 2.8 | 11.5 ± 0.9 of 27.5 ± 2.2 | 344 ± 25 | 37.1 ± 3.2 |
+| MIA | L5+L6 | case (6) | 42.6 ± 3.1 | 12.0 ± 1.9 of 26.5 ± 4.3 | 355 ± 56 | 42.2 ± 3.6 |
+| SNL | below L1 | control (5) | 37.4 ± 3.9 | 12.1 ± 1.2 of 29.0 ± 1.5 | 356 ± 34 | 37.2 ± 4.2 |
+| SNL | below L1 | case (5) | 35.5 ± 3.8 | 10.9 ± 1.7 of 27.0 ± 4.3 | 324 ± 51 | 35.3 ± 4.0 |
+| SNL | L5+L6 | control (5) | 39.1 ± 3.8 | 13.3 ± 0.8 of 31.0 ± 0.9 | 392 ± 22 | 39.0 ± 4.5 |
+| SNL | L5+L6 | case (5) | 36.7 ± 4.2 | 11.5 ± 1.7 of 28.0 ± 4.5 | 347 ± 50 | 36.5 ± 4.2 |
+| BTZ | below L1 | control (7) | 35.6 ± 2.8 | 10.4 ± 1.7 of 25.4 ± 4.3 | 308 ± 48 | 35.3 ± 2.9 |
+| BTZ | below L1 | case (7) | 35.2 ± 4.1 | 10.8 ± 1.2 of 26.7 ± 2.9 | 326 ± 36 | 34.8 ± 3.9 |
+| BTZ | L5+L6 | control (7) | 38.3 ± 4.1 | 12.3 ± 1.1 of 29.1 ± 3.2 | 368 ± 31 | 38.1 ± 4.0 |
+| BTZ | L5+L6 | case (7) | 37.9 ± 4.3 | 11.9 ± 1.4 of 28.4 ± 3.1 | 362 ± 39 | 37.7 ± 3.9 |
+
+Counts and lengths compare groups measured in the same way; they are not anatomical values (see Limits).
 
 | Family | Tests | Raw p < 0.05 | Smallest raw p | Smallest adjusted p |
 |---|---|---|---|---|
 | Primary (lateral share, smaller-arbor angle) | 24 | 3 | 0.011 | 0.087 |
 | Secondary (branches, lateral branches, lateral length), traced neurons | 36 | 0 | 0.051 | 0.25 |
 | Small arbors only (under 600 µm of skeleton), post hoc | 24 | 0 | 0.069 | 0.32 |
+| Whole-arbor angle, traced neurons, post hoc | 12 | 1 | 0.017 | 0.070 |
 
 **Findings.**
 - **No lateral preference on average.** Below L1 the mean lateral share of length is 0.40–0.43 in every arm, just under the 0.44 expected for random directions. In deep L5+L6 it is 0.41–0.45; the MIA cases (0.453) are the only arm above 0.44, and 9 of 37 animals are. The smaller arbors point 35–43° from the pia normal, slightly more radial than random (45°).
 - **Nothing survives correction.** All three primary hits are MIA, both hemispheres: deep L5+L6 smaller-arbor angle +5.1° (p 0.011), below-L1 smaller-arbor angle +3.4° (p 0.029) and deep L5+L6 lateral share +0.033 (p 0.033); the smallest adjusted p is 0.087. SNL and BTZ show nothing (p ≥ 0.18). No primary left − right test is near significance (p ≥ 0.18).
 - **Same direction as §4.4.** In MIA the smaller arbors are more lateral, by about the same amount as the whole-neuron θ. This is one observation read two ways, not independent confirmation: across the 13 MIA-model animals the smaller-arbor angle and the stored θ correlate at r = 0.96, and with θ as a covariate the case effect falls from +5.1° to +1.3° and from +0.033 to +0.006.
+- **Whole-arbor angle.** The axis of all branches together gives the same picture: MIA deep L5+L6 +5.1° (95 % CI 1.8 to 8.6, p 0.017, adjusted 0.070) and below L1 +3.3° (p 0.057, adjusted 0.11). SNL and BTZ show nothing (p ≥ 0.32), nor does any left − right test. This family was added after the first results were known, and it measures almost the same thing as θ (§4.4), so it is not new evidence.
 - **Secondary and small-arbor families.** Neither has a raw hit. The secondary family uses only neurons with a traced skeleton, because a failed trace does not mean zero branches. This rule was set after the first run: with the 5 % untraced neurons counted as zero there were four raw hits (MIA left − right, SNL both hemispheres; smallest p 0.023, adjusted 0.15), so those hits depended on failed traces. The small-arbor family was added after the pilot showed merged labels, so it is not pre-specified.
 
 **Sensitivity** (MIA deep L5+L6 primary tests). The smaller-arbor angle does not depend on the lateral threshold, so its first three rows are the same test. The lateral share keeps its sign but weakens at 60° (p 0.093). Script 45 recomputes every row:
@@ -506,7 +531,7 @@ Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L
 | Neuron numbers and densities | 236 | 2 | 0.016 | 0.15 |
 | Somatosensory subregions by layer, left-right and thickness (§4.12) | 219 | 4 | 0.016 | 0.15 |
 | **Total** | **1,426** | **17** | | |
-| Branch-level directionality in SSp-hl (§4.13, separate family, not in the total) | 84 | 3 | 0.011 | 0.087 |
+| Branch-level directionality in SSp-hl (§4.13, separate family, not in the total) | 96 | 4 | 0.011 | 0.070 |
 
 - **Hit rate:** 17 of 1,426 (1.2 %) is below the 5 % expected under no effect. The tests share animals and are strongly correlated, so this is not a formal calibration and BH within families is approximate. Still, there is no excess of hits.
 - **Smallest attainable p:** 0.0079 at 5 vs 5 animals and 0.0022 at 6 vs 6.
@@ -578,9 +603,9 @@ Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L
   - every left − right interval includes zero;
   - SNL and BTZ show no separation, and SNL cases lie slightly below controls;
   - 73 of 74 animal means of the smaller-arbor angle lie below 45°; for the lateral share, 9 of 37 animals exceed 0.44 in deep L5+L6, 4 of them MIA cases.
-- **Supported:** no branch-level difference survives correction (smallest adjusted p 0.087).
+- **Supported:** neither primary readout differs after correction (smallest adjusted p 0.087).
 - **Implication:** the branch readouts add no evidence beyond θ; the MIA trend is the same weak signal, and arbor length does not account for it.
-- **Companion figure:** `figures/methods/m4b_lateral_branches.png` explains the method (one neuron, its branches, the 50° rule), as M4 does for θ.
+- **Companion figure:** Figure M4b (§4.13) explains the method (one neuron, its branches, the 50° rule), as M4 does for θ.
 
 ## 7. Failure Cases / Negative Results / Limitations
 

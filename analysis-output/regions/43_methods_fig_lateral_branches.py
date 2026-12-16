@@ -164,6 +164,9 @@ def panel_label_skeleton(ax, t: dict) -> None:
 def draw_branches(ax, t: dict, ms: float, trunk_ms: float | None = None) -> None:
     o = (t["vh"] - t["radius"]) if "vh" in t else (t["x"] - t["radius"], t["y"] - t["radius"])
     ox, oy = (o, o) if "vh" in t else o
+    if trunk_ms is not None:                                # dark edge: branches near 45 deg are pale
+        for b in t["br"]:
+            ax.plot(b.xs + ox, b.ys + oy, ".", ms=(trunk_ms if b.on_trunk else ms) + 1.5, color="#4a5560", mew=0)
     for b in t["br"]:
         dev = _axial_deg(b.axis_rad, t["pia_axis"])
         big = trunk_ms is not None and b.on_trunk
@@ -236,13 +239,14 @@ def share_hist(ax) -> None:
     small = R[R.L_total < 600]
     ax.hist(R.f_lateral, bins=bins, color="#9aa4af", lw=0)
     ax.hist(small.f_lateral, bins=bins, color=col(75), lw=0)
-    ax.axvline(0.44, color=C.INK, lw=0.9, ls="--")
-    ax.text(0.455, ax.get_ylim()[1] * 0.97, "random: 0.44", fontsize=6.3, va="top")
+    ax.axvline(0.44, ymax=0.84, color=C.INK, lw=0.9, ls="--")
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.3)                  # room for the labels above the bars
+    ax.text(0.455, ax.get_ylim()[1] * 0.80, "random: 0.44", fontsize=6.3, va="top")
     ax.set_xlabel("lateral share of skeleton length")
     ax.set_ylabel("neurons")
     ax.set_title(f"{len(R):,} SSp-hl neurons", loc="center", fontsize=8)
-    ax.text(0.98, 0.78, "all (≥ 3 branches)", color="#59636e", transform=ax.transAxes, ha="right", fontsize=6.5)
-    ax.text(0.98, 0.70, f"< 600 µm skeleton: {len(small):,}", color=col(75), transform=ax.transAxes, ha="right",
+    ax.text(0.98, 0.95, "all (≥ 3 branches)", color="#59636e", transform=ax.transAxes, ha="right", fontsize=6.5)
+    ax.text(0.98, 0.88, f"< 600 µm skeleton: {len(small):,}", color=col(75), transform=ax.transAxes, ha="right",
             fontsize=6.5)
 
 

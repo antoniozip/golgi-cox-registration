@@ -4,12 +4,13 @@ Animal = unit (>= 20 neurons per animal and cell), exact two-sided permutation (
 95 % CI, BH within model x family (neurites.group_stats.bh_adjust); MIA, SNL, BTZ only. Left - right is always
 tested as case - control of (L - R) (side L if dx_um < 0; |dx_um| > 50).
 Bands: below L1 (relative depth 0.10-1.01) and deep L5+L6 (0.50-1.01). Families per model; primary, secondary and
-exploratory are pre-specified (plan/2026-12-15-lateral-branch-analysis-design.md), small arbors is post hoc (added after
-the pilot showed merged labels):
+exploratory are pre-specified (plan/2026-12-15-lateral-branch-analysis-design.md); small arbors (added after the pilot
+showed merged labels) and whole arbor (added after the first results) are post hoc:
   primary      SSp-hl, lateral share of length and theta of the smaller arbors, both hemispheres and left - right
   secondary    SSp-hl, number of branches, number of lateral branches and lateral length; traced neurons only
                (L_total > 0: a neuron without a skeleton is a failed trace, not a neuron with zero branches)
   small arbors SSp-hl, the primary readouts on neurons with < 600 um of skeleton (labels of several cells merge above that)
+  whole arbor  SSp-hl, theta of all branches together; traced neurons only
   exploratory  the other regions, primary readouts
 Reads lateral_branches.csv (script 41). Run from neurites/:
     uv run python ../analysis-output/regions/42_lateral_branch_tests.py [--csv lateral_branches.csv]
@@ -32,6 +33,8 @@ MODELS = ["MIA", "SNL", "BTZ"]
 BANDS = {"below L1": (0.10, 1.01), "deep L5+L6": (0.50, 1.01)}
 MINN, MID, SMALL_UM = 20, 50, 600.0
 PRIMARY_METRICS = ["f_lateral", "theta_smaller"]
+WHOLE_METRICS = ["theta_all"]
+TRACED_ONLY = {"secondary", "whole arbor"}
 STATS = ["mean_case", "mean_ctrl", "diff", "ci_lo", "ci_hi", "g", "p"]
 SECONDARY_METRICS = ["n_branches", "n_lateral", "L_lateral"]
 
@@ -63,6 +66,7 @@ def run(R: pd.DataFrame, keep_untraced: bool = False) -> pd.DataFrame:
     jobs = [("primary", [PRIMARY_REGION], PRIMARY_METRICS, None),
             ("secondary", [PRIMARY_REGION], SECONDARY_METRICS, None),
             ("small arbors", [PRIMARY_REGION], PRIMARY_METRICS, SMALL_UM),
+            ("whole arbor", [PRIMARY_REGION], WHOLE_METRICS, None),
             ("exploratory", [r for r in R.region.dropna().unique() if r != PRIMARY_REGION], PRIMARY_METRICS, None)]
     rows = []
     for family, regions, metrics, max_len in jobs:
@@ -71,7 +75,7 @@ def run(R: pd.DataFrame, keep_untraced: bool = False) -> pd.DataFrame:
                 d = R[(R.model == model) & (R.region == region)]
                 if max_len is not None:
                     d = d[d.L_total < max_len]
-                if family == "secondary" and not keep_untraced:
+                if family in TRACED_ONLY and not (keep_untraced and family == "secondary"):
                     d = d[d.L_total > 0]
                 for band, (lo, hi) in BANDS.items():
                     db = d[(d.rel_depth >= lo) & (d.rel_depth < hi)]
@@ -87,6 +91,22 @@ def run(R: pd.DataFrame, keep_untraced: bool = False) -> pd.DataFrame:
         if ok.any():
             Z.loc[ok[ok].index, "p_bh"] = bh_adjust(Z.loc[ok[ok].index, "p"].to_numpy())
     return Z
+
+
+def group_values(R: pd.DataFrame) -> pd.DataFrame:
+    """Mean and SD over animals of each readout (both hemispheres, traced neurons), per model, band and arm."""
+    d = R[(R.parcel_id == 423) & (R.L_total > 0) & R.model.isin(MODELS)]
+    rows = []
+    for model in MODELS:
+        for band, (lo, hi) in BANDS.items():
+            db = d[(d.model == model) & (d.rel_depth >= lo) & (d.rel_depth < hi)]
+            for role in ("control", "case"):
+                row = {"model": model, "band": band, "role": role}
+                for c in ("theta_smaller", "n_branches", "n_lateral", "L_lateral", "f_lateral", "theta_all"):
+                    v = animal_means(db[db.role == role], c).v
+                    row |= {"animals": len(v), c: v.mean(), f"{c}_sd": v.std(ddof=1)}
+                rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def summary(Z: pd.DataFrame, R: pd.DataFrame) -> str:
@@ -107,6 +127,8 @@ def summary(Z: pd.DataFrame, R: pd.DataFrame) -> str:
     share = {(m, r): animal_means(g, "f_lateral").v.mean() for (m, r), g in d.groupby(["model", "role"])}
     out += ["== lateral share of length (random directions: 0.44), SSp-hl, mean of animal means ==",
             pd.Series(share).round(3).to_string()]
+    out += ["", "== SSp-hl readouts, mean and SD of animal means, both hemispheres, traced neurons ==",
+            group_values(R).round(3).to_string(index=False)]
     return "\n".join(out)
 
 
