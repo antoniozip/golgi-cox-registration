@@ -1,0 +1,75 @@
+== primary family of script 42 under each variation ==
+                                    tests  raw_lt05  min_p  min_bh
+variation                                                         
+reference (50 deg, spur 8, 100 um)     24         3  0.011   0.087
+lateral >= 45 deg                      24         3  0.011   0.089
+lateral >= 60 deg                      24         2  0.011   0.089
+spur 4 um                              24         3  0.011   0.089
+spur 12 um                             24         3  0.010   0.084
+sample, 100 um                         24         1  0.033   0.254
+sample, 250 um                         24         1  0.026   0.210
+
+== MIA, both hemispheres ==
+                         variation model       band        metric  n_case  n_ctrl  mean_case  mean_ctrl  diff  ci_lo  ci_hi     p  p_bh
+reference (50 deg, spur 8, 100 um)   MIA   below L1     f_lateral       6       7      0.430      0.408 0.022  0.002  0.041 0.065 0.129
+                 lateral >= 45 deg   MIA   below L1     f_lateral       6       7      0.476      0.454 0.022  0.001  0.042 0.088 0.176
+                 lateral >= 60 deg   MIA   below L1     f_lateral       6       7      0.329      0.316 0.014 -0.003  0.031 0.163 0.260
+                         spur 4 um   MIA   below L1     f_lateral       6       7      0.433      0.415 0.018 -0.001  0.038 0.110 0.220
+                        spur 12 um   MIA   below L1     f_lateral       6       7      0.427      0.405 0.022  0.003  0.041 0.061 0.121
+                    sample, 100 um   MIA   below L1     f_lateral       6       7      0.425      0.413 0.012 -0.010  0.031 0.301 0.603
+                    sample, 250 um   MIA   below L1     f_lateral       6       7      0.424      0.415 0.010 -0.013  0.029 0.401 0.802
+reference (50 deg, spur 8, 100 um)   MIA   below L1 theta_smaller       6       7     39.529     36.150 3.379  1.038  5.761 0.029 0.087
+                 lateral >= 45 deg   MIA   below L1 theta_smaller       6       7     39.529     36.150 3.379  1.038  5.761 0.029 0.117
+                 lateral >= 60 deg   MIA   below L1 theta_smaller       6       7     39.529     36.150 3.379  1.038  5.761 0.029 0.117
+                         spur 4 um   MIA   below L1 theta_smaller       6       7     39.426     36.395 3.031  0.941  5.224 0.034 0.112
+                        spur 12 um   MIA   below L1 theta_smaller       6       7     39.325     36.116 3.209  1.042  5.451 0.029 0.106
+                    sample, 100 um   MIA   below L1 theta_smaller       6       7     39.413     36.762 2.650  0.503  4.982 0.064 0.254
+                    sample, 250 um   MIA   below L1 theta_smaller       6       7     39.461     36.759 2.702  0.460  5.035 0.073 0.291
+reference (50 deg, spur 8, 100 um)   MIA deep L5+L6     f_lateral       6       7      0.453      0.420 0.033  0.008  0.058 0.033 0.087
+                 lateral >= 45 deg   MIA deep L5+L6     f_lateral       6       7      0.500      0.467 0.032  0.006  0.058 0.045 0.121
+                 lateral >= 60 deg   MIA deep L5+L6     f_lateral       6       7      0.349      0.326 0.024  0.001  0.047 0.093 0.249
+                         spur 4 um   MIA deep L5+L6     f_lateral       6       7      0.455      0.426 0.029  0.006  0.054 0.042 0.112
+                        spur 12 um   MIA deep L5+L6     f_lateral       6       7      0.451      0.419 0.032  0.007  0.058 0.040 0.106
+                    sample, 100 um   MIA deep L5+L6     f_lateral       6       7      0.445      0.422 0.023 -0.002  0.046 0.112 0.300
+                    sample, 250 um   MIA deep L5+L6     f_lateral       6       7      0.444      0.423 0.021 -0.006  0.045 0.150 0.401
+reference (50 deg, spur 8, 100 um)   MIA deep L5+L6 theta_smaller       6       7     42.571     37.468 5.103  2.125  8.166 0.011 0.087
+                 lateral >= 45 deg   MIA deep L5+L6 theta_smaller       6       7     42.571     37.468 5.103  2.125  8.166 0.011 0.089
+                 lateral >= 60 deg   MIA deep L5+L6 theta_smaller       6       7     42.571     37.468 5.103  2.125  8.166 0.011 0.089
+                         spur 4 um   MIA deep L5+L6 theta_smaller       6       7     42.580     37.756 4.825  1.971  7.765 0.011 0.089
+                        spur 12 um   MIA deep L5+L6 theta_smaller       6       7     42.362     37.479 4.883  2.131  7.832 0.010 0.084
+                    sample, 100 um   MIA deep L5+L6 theta_smaller       6       7     42.403     38.089 4.314  1.022  7.429 0.033 0.254
+                    sample, 250 um   MIA deep L5+L6 theta_smaller       6       7     42.557     37.880 4.677  1.273  7.915 0.026 0.210
+
+== animal-level adjustment, both hemispheres ==
+model       band       readout    covariate    raw  p_raw  adjusted  p_resid
+  MIA   below L1     f_lateral      L_total  0.022  0.065     0.022    0.063
+  MIA   below L1     f_lateral theta_stored  0.022  0.065     0.007    0.507
+  MIA   below L1 theta_smaller      L_total  3.397  0.030     3.375    0.030
+  MIA   below L1 theta_smaller theta_stored  3.397  0.030     0.993    0.161
+  MIA deep L5+L6     f_lateral      L_total  0.033  0.033     0.033    0.033
+  MIA deep L5+L6     f_lateral theta_stored  0.033  0.033     0.006    0.650
+  MIA deep L5+L6 theta_smaller      L_total  5.127  0.011     4.840    0.012
+  MIA deep L5+L6 theta_smaller theta_stored  5.127  0.011     1.286    0.235
+  SNL   below L1     f_lateral      L_total -0.016  0.317    -0.016    0.349
+  SNL   below L1     f_lateral theta_stored -0.016  0.317    -0.006    0.413
+  SNL   below L1 theta_smaller      L_total -1.963  0.476    -1.981    0.484
+  SNL   below L1 theta_smaller theta_stored -1.963  0.476    -0.231    0.667
+  SNL deep L5+L6     f_lateral      L_total -0.023  0.183    -0.030    0.151
+  SNL deep L5+L6     f_lateral theta_stored -0.023  0.183    -0.011    0.119
+  SNL deep L5+L6 theta_smaller      L_total -2.403  0.373    -3.460    0.262
+  SNL deep L5+L6 theta_smaller theta_stored -2.403  0.373    -0.448    0.413
+  BTZ   below L1     f_lateral      L_total -0.001  0.949    -0.001    0.911
+  BTZ   below L1     f_lateral theta_stored -0.001  0.949     0.001    0.882
+  BTZ   below L1 theta_smaller      L_total -0.380  0.841     0.377    0.835
+  BTZ   below L1 theta_smaller theta_stored -0.380  0.841    -0.008    0.981
+  BTZ deep L5+L6     f_lateral      L_total -0.002  0.804    -0.003    0.780
+  BTZ deep L5+L6     f_lateral theta_stored -0.002  0.804    -0.001    0.847
+  BTZ deep L5+L6 theta_smaller      L_total -0.402  0.853    -0.563    0.749
+  BTZ deep L5+L6 theta_smaller theta_stored -0.402  0.853    -0.054    0.910
+
+== same 11100 neurons at 100 and 250 um: medians and Spearman r ==
+L_total: 588.27 -> 660.14, r = 0.98
+n_branches: 20.00 -> 22.50, r = 0.98
+n_lateral: 8.00 -> 9.00, r = 0.98
+f_lateral: 0.40 -> 0.40, r = 0.97
+theta_smaller: 30.73 -> 30.94, r = 0.93

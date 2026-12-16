@@ -1,0 +1,24 @@
+Lateral-branch pilot (Task 4 of plan/2026-12-15-lateral-branch-analysis-plan.md)
+2,590 SSp-hl neurons from 37 sections (script 38 sections, <= 70 per section, thickness check, not near a boundary).
+100 um radius, soma disk + 3 um excluded, lateral = axial angle to the pia axis >= 50 deg.
+
+Whole-arbor axis of the branch graph (theta_all) against the stored orient_dev_deg: mean |difference| 11.0 deg,
+median 5.4 deg; within 10 deg for 64 %, within 20 deg for 80 %. By skeleton length in the window:
+  0 um (no skeleton, n=139)  median |diff| 20.7 | < 200 um (n=750) 11.1 | 200-600 (n=548) 5.4 | 600-1000 (n=414) 4.1 | > 1000 (n=739) 3.5
+(differences come from the excluded soma disk, from labels overwritten in the composite QA image, and from short skeletons)
+
+Spur pruning sensitivity (same neurons):
+  spur  median branches  mean branches  median lateral  median length (um)  median lateral share
+   4        19             25.0            7              557                 0.42
+   8        17             22.7            6              489                 0.41
+  12        14             19.9            5              428                 0.40
+  ratio spur 4 / spur 12: median branches 1.36, median lateral branches 1.40, mean branches 1.26  (gate: 2.0)
+  Spearman across neurons, spur 4 vs 12: branches 0.79, lateral branches 0.77, lateral share 0.71, smaller-arbor angle 0.68,
+  skeleton length 0.80
+
+Distribution at spur 8 um: median 17 branches, 6 lateral, 489 um skeleton, lateral share 0.41 (random directions: 0.44);
+29 % of neurons have > 1000 um of skeleton in the 100 um window (median 49 branches).
+
+Gallery (40 neurons, scratchpad pilot_gallery_s8.png): small neurons (< 600 um) are split plausibly; labels with > 1000 um are
+lattices of crossing neurites from several cells where counts are not anatomically meaningful; 5 % have no skeleton.
+Run time: 0.85 CPU-s per neuron. Archive neurons passing the filters: 850,829 in 1,069 sections (SSp-hl 46,434).

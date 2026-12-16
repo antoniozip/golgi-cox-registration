@@ -22,11 +22,16 @@ source_artifacts:
   - analysis-output/regions/axis_review_by_group.txt
   - analysis-output/regions/ssp_subregions.txt
   - analysis-output/regions/ssp_subregion_tests.csv
+  - analysis-output/regions/lateral_branches.csv
+  - analysis-output/regions/lateral_branch_tests.csv
+  - analysis-output/regions/lateral_branch_sensitivity.txt
+  - analysis-output/regions/lateral_branch_checks.txt
   - analysis-output/inventory/archive_inventory.csv
   - analysis-output/waves/wave1_registration_gate.csv
   - analysis-output/waves/wave2_registration_gate.csv
   - analysis-output/waves/wave34_registration_gate.csv
 linked_experiments:
+  - plan/2026-12-15-lateral-branch-analysis-design.md
   - plan/2026-10-12-neurite-directionality-design.md
   - plan/2026-10-17-full-archive-coverage-plan.md
   - plan/2026-11-04-statistical-analysis-overview.md
@@ -37,7 +42,7 @@ linked_results:
 
 # Neurite Orientation / Round 1 / Methods and Results / 2026-11-17
 
-This is the consolidated account of the methods and the current results of round 1. It replaces the round-1 report of 2026-11-04 as the document to read; that report stays the detailed log of every check, in the order the checks were made, and is cited here as "log §n". No new analysis was run for this report; every number comes from the tables and outputs listed in the frontmatter. Not Obsidian-bound (no `.claude/project-memory/registry.yaml`), so no write-back was attempted.
+This is the consolidated account of the methods and the current results of round 1. It replaces the round-1 report of 2026-11-04 as the document to read; that report stays the detailed log of every check, in the order the checks were made, and is cited here as "log §n". Except for the somatosensory subregions (§4.11, §4.12) and the branch-level analysis (§4.13), which were added later, no new analysis was run for it; every number comes from the tables and outputs listed in the frontmatter. Not Obsidian-bound (no `.claude/project-memory/registry.yaml`), so no write-back was attempted.
 
 ## 1. Executive Summary
 
@@ -48,6 +53,7 @@ This is the consolidated account of the methods and the current results of round
   - **MIA:** −1.9°, p 0.64.
   - **SNL:** −4.2°, p 0.15.
   - **Robustness:** the result holds under a mixed model, adjustment for anterior-posterior level and exclusion of doubtful sections.
+- **Branch-level directionality (SSp-hl, §4.13).** The smaller arborizations show no lateral preference on average: below L1 they point 35–40° from the pia normal, against 45° for random directions. No case-versus-control difference survives correction (smallest adjusted p 0.087, MIA deep layers, the same direction as θ).
 - **What the design can see.** Only hemisphere differences of about 8° (SNL) to 11° (MIA) are detectable with 80 % power. The effects of interest are 4–6°.
 - **The measurement works but is noisy.** In a blind review of 240 neurons the arbor-axis estimate lay a median 9.8° from an axis drawn by eye (14.6° in SSp-hl), with no detectable difference between arms. This noise lowers power but cannot create a group difference.
 - **Two tentative patterns, neither an injury effect so far:**
@@ -440,6 +446,51 @@ Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L
 - **First round:** the earlier whole-region tests of these five subregions (absolute depth ≤ 2 mm, `region_tests.csv`) were also null (p ≥ 0.16).
 - **Figure 4** shows the L5+L6 results with their intervals.
 
+### 4.13 Branch-level directionality in SSp-hl: no case-versus-control difference
+
+**Question.** The whole-neuron axis θ describes the main arbor. Do the smaller arborizations arise preferentially in lateral directions (at least 50° from the pia normal), and do cases differ from controls?
+
+**Method** (script 41, `neurites/branches.py`; design and plan in `plan/2026-12-15-lateral-branch-analysis-*.md`):
+- the neuron's own label inside the 100 µm disk is skeletonised, the soma disk is removed, and only skeleton connected to the soma ring is kept;
+- terminal spurs under 8 µm are pruned (4 and 12 µm as sensitivity) and the skeleton is split at junctions into branches;
+- lengths leave out the junction pixels, so heavily branched neurons are somewhat underestimated;
+- the trunk is the longest path from the soma; every branch, trunk included, gets an axial angle to the pia normal;
+- per neuron: number of branches, number of lateral branches (branches under 10 µm count toward length only), lateral length, lateral share of length, angle of all branches, angle of the smaller (non-trunk) branches;
+- random directions give 44 % lateral. The primary readouts are the lateral share of length and the angle of the smaller arbors. Region and design match §4.4: SSp-hl, below L1 and deep L5+L6, both hemispheres and left − right, animal = unit, at least 20 neurons per animal.
+
+**Data.** 46,434 SSp-hl neurons from 327 sections. The animal counts match §4.4 (MIA 6 vs 7, SNL 5 vs 5, BTZ 7 vs 7). The branch-based axis agrees with the stored θ within 10° for 64 % of neurons in the pilot, and within 4° (median) when the skeleton exceeds 600 µm. Neurons with under 200 µm of skeleton agree poorly, and 5 % have no skeleton in the window.
+
+| Family | Tests | Raw p < 0.05 | Smallest raw p | Smallest adjusted p |
+|---|---|---|---|---|
+| Primary (lateral share, smaller-arbor angle) | 24 | 3 | 0.011 | 0.087 |
+| Secondary (branches, lateral branches, lateral length), traced neurons | 36 | 0 | 0.051 | 0.25 |
+| Small arbors only (under 600 µm of skeleton), post hoc | 24 | 0 | 0.069 | 0.32 |
+
+**Findings.**
+- **No lateral preference on average.** Below L1 the mean lateral share of length is 0.40–0.43 in every arm, just under the 0.44 expected for random directions. In deep L5+L6 it is 0.41–0.45; the MIA cases (0.453) are the only arm above 0.44, and 9 of 37 animals are. The smaller arbors point 35–43° from the pia normal, slightly more radial than random (45°).
+- **Nothing survives correction.** All three primary hits are MIA, both hemispheres: deep L5+L6 smaller-arbor angle +5.1° (p 0.011), below-L1 smaller-arbor angle +3.4° (p 0.029) and deep L5+L6 lateral share +0.033 (p 0.033); the smallest adjusted p is 0.087. SNL and BTZ show nothing (p ≥ 0.18). No primary left − right test is near significance (p ≥ 0.18).
+- **Same direction as §4.4.** In MIA the smaller arbors are more lateral, by about the same amount as the whole-neuron θ. This is one observation read two ways, not independent confirmation: across the 13 MIA-model animals the smaller-arbor angle and the stored θ correlate at r = 0.96, and with θ as a covariate the case effect falls from +5.1° to +1.3° and from +0.033 to +0.006.
+- **Secondary and small-arbor families.** Neither has a raw hit. The secondary family uses only neurons with a traced skeleton, because a failed trace does not mean zero branches. This rule was set after the first run: with the 5 % untraced neurons counted as zero there were four raw hits (MIA left − right, SNL both hemispheres; smallest p 0.023, adjusted 0.15), so those hits depended on failed traces. The small-arbor family was added after the pilot showed merged labels, so it is not pre-specified.
+
+**Sensitivity** (MIA deep L5+L6 primary tests). The smaller-arbor angle does not depend on the lateral threshold, so its first three rows are the same test. The lateral share keeps its sign but weakens at 60° (p 0.093). Script 45 recomputes every row:
+
+| Variation | Smaller-arbor angle (p, adjusted) | Lateral share (p, adjusted) |
+|---|---|---|
+| Reference (50°, spur 8 µm) | +5.1° (0.011, 0.087) | +0.033 (0.033, 0.087) |
+| Lateral from 45° | +5.1° (0.011, 0.089) | +0.032 (0.045, 0.12) |
+| Lateral from 60° | +5.1° (0.011, 0.089) | +0.024 (0.093, 0.25) |
+| Spur 4 µm | +4.8° (0.011, 0.089) | +0.029 (0.042, 0.11) |
+| Spur 12 µm | +4.9° (0.010, 0.084) | +0.032 (0.040, 0.11) |
+| Sample of 300 neurons per animal, 100 µm | +4.3° (0.033, 0.25) | +0.023 (0.11, 0.30) |
+| Same sample, 250 µm | +4.7° (0.026, 0.21) | +0.021 (0.15, 0.40) |
+
+- **Radius:** a 250 µm window was run on 11,100 neurons (300 from each of the 37 animals). It gives the same picture as 100 µm on the same neurons (lateral share r = 0.97, smaller-arbor angle r = 0.93). The higher p values in both sample rows come from using fewer neurons, not from the radius. The window adds only 12 % to the median skeleton length (588 to 660 µm), because neurites are assigned to the nearest soma: in a check of 264 neurons the label reached a median of 105 µm from the soma (90th percentile 193 µm), and none lay within 250 µm of a tile edge. Segmentation, not the window, therefore limits how far arbors are followed, and more distal branches remain untested.
+- **Arbor length:** mean skeleton length does not differ detectably in MIA (case 784 µm, control 817 µm, p 0.60). With it as an animal-level covariate the effects are +4.8° (p 0.012) and +0.033 (p 0.033).
+- **Whole-neuron θ:** with θ as the covariate nothing is left in MIA: +1.3° (p 0.24) and +0.006 (p 0.65). These p values come from residuals and are conservative when θ itself differs between arms.
+- **Not done:** regions other than SSp-hl, which are not archived.
+
+**Limits.** Large labels are lattices of crossing neurites from several cells, so branch counts and lengths are not reliable for big neurons; the small-arbor family exists for this reason. About a third of the neurons have under 200 µm of skeleton, and 5 % have none and are left out. In 20 % of the 45,158 neurons below L1 the label image carries another neuron's label at the soma centre. These neurons are poorly traced (median skeleton 51 µm against 752 µm), but their share is similar in all arms (18–21 %), and without them the MIA result is the same (deep smaller-arbor angle +5.9°, p 0.009, adjusted 0.075; deep lateral share +0.030, p 0.041). The pia axis is rebuilt from the stored axis and θ, with the sign from the distance-to-pia gradient; on 15 random sections (1,659 neurons) it lies a median of 0.2° from that gradient, and over 10° away in 0.2 %. Refitting the direction over 400 µm of the same distance map (36 random sections, 5,114 neurons) moves it by more than 20° in 1.3 % or fewer of neurons in each layer below L1. In L1 the 46 µm grid is too coarse for neurons next to the pia, and L1 is excluded from every test here. Pruning is repeated, so it can shorten a real dendrite covered in short spurs: in 640 random neurons 1.7 % lost more than 10 µm of reach. Script 46 recomputes these checks and the label reach above.
+
 ## 5. Statistical Validation
 
 **Test families** (exact permutation on animal means; BH within model × family):
@@ -455,6 +506,7 @@ Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L
 | Neuron numbers and densities | 236 | 2 | 0.016 | 0.15 |
 | Somatosensory subregions by layer, left-right and thickness (§4.12) | 219 | 4 | 0.016 | 0.15 |
 | **Total** | **1,426** | **17** | | |
+| Branch-level directionality in SSp-hl (§4.13, separate family, not in the total) | 84 | 3 | 0.011 | 0.087 |
 
 - **Hit rate:** 17 of 1,426 (1.2 %) is below the 5 % expected under no effect. The tests share animals and are strongly correlated, so this is not a formal calibration and BH within families is approximate. Still, there is no excess of hits.
 - **Smallest attainable p:** 0.0079 at 5 vs 5 animals and 0.0022 at 6 vs 6.
@@ -517,6 +569,19 @@ Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L
 - **Supported:** no somatosensory subregion shows a case-versus-control difference at 5–7 animals per arm.
 - **Implication:** SSp-hl stays the primary region. No other subregion offers a stronger signal to switch to.
 
+### Figure 5: branch-level readouts in SSp-hl (`figures/fig5_lateral_branches.png`)
+![Lateral share of length and smaller-arbor angle by model and arm in SSp-hl](figures/fig5_lateral_branches.png)
+
+- **Why it is shown:** it gives the animal-level data behind §4.13 for the two primary readouts, below L1 and in deep L5+L6, with the random-direction reference (0.44 and 45°), and the case − control differences with bootstrap 95 % intervals for both hemispheres and left − right.
+- **What to notice:**
+  - in MIA the case mean lies above the control mean in both bands and both readouts, with overlapping ranges;
+  - every left − right interval includes zero;
+  - SNL and BTZ show no separation, and SNL cases lie slightly below controls;
+  - 73 of 74 animal means of the smaller-arbor angle lie below 45°; for the lateral share, 9 of 37 animals exceed 0.44 in deep L5+L6, 4 of them MIA cases.
+- **Supported:** no branch-level difference survives correction (smallest adjusted p 0.087).
+- **Implication:** the branch readouts add no evidence beyond θ; the MIA trend is the same weak signal, and arbor length does not account for it.
+- **Companion figure:** `figures/methods/m4b_lateral_branches.png` explains the method (one neuron, its branches, the 50° rule), as M4 does for θ.
+
 ## 7. Failure Cases / Negative Results / Limitations
 
 - **Power.** 5–7 animals per arm.
@@ -545,6 +610,11 @@ Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L
   - Where the PL and ILA slopes on AP are steep, they are poorly determined.
 - **Missing sections.** About 29 % of available sections are not yet in the analysis: held or duplicate slides, plus 78 failures. Coverage is 58–78 % in the MIA, SNL and BTZ folders.
 - **Selection and multiplicity.** The primary endpoint was chosen after exploration, and 1,426 correlated tests were run. Any single small p is expected by chance.
+- **Branch-level analysis (§4.13).**
+  - *Scope:* SSp-hl only, and only as far as the segmented label reaches (median about 105 µm from the soma), so distal sprouting cannot be excluded.
+  - *Counts and lengths:* not anatomical values. Large labels mix crossing neurites of several cells, about a third of the neurons have under 200 µm of skeleton, and 5 % have none; in 20 % another neuron's label covers the soma centre.
+  - *Independence:* the branch readouts follow the whole-neuron θ closely (r = 0.96 across MIA-model animals), so they do not count as separate evidence.
+  - *Review:* the branch tracing was checked by eye on 40 pilot neurons, not scored blind.
 - **Pseudo-replication:**
   - *Main analysis:* avoided by animal means, which weight animals, not neurons.
   - *Section clustering:* modelled only as a check, and only for the first-round cells.
@@ -622,6 +692,7 @@ Six of the 180 planned both-hemisphere tests could not be run: SSp-tr L2/3 and L
 | Somatosensory subregions | `39_ssp_subregions.py` | `ssp_subregions.txt`, `ssp_subregions.csv`, `ssp_subregions_within_animal.csv` |
 | Somatosensory subregions, case vs control | `40_ssp_subregion_tests.py` | `ssp_subregion_tests.csv`, `ssp_subregion_tests.txt`, `figures/fig4_ssp_subregion_tests` (PNG, PDF, SVG) |
 | Methods figures M1–M6 | `32_`–`37_methods_fig_*.py`, `methods_fig_common.py` (33 reads one CZI crop and caches it in `/tmp/methods_fig_cache/` for 34) | `figures/methods/m1–m6` (PNG, PDF, and SVG with editable text); plan `plan/2026-11-17-methods-figures-plan.md` |
+| Branch-level directionality | `41_lateral_branches.py`, `42_lateral_branch_tests.py`, `43_methods_fig_lateral_branches.py`, `44_fig5_lateral_branches.py`, `45_lateral_branch_sensitivity.py`, `46_lateral_branch_checks.py`; `neurites/src/neurites/branches.py`, `permtest.py` | `lateral_branches.csv` (46,434 neurons), `lateral_branches_spur4/12.csv` and `lateral_branches_r250_sample.csv` (not in git; rebuilt with `41 --archive --spur 4 --out …` or `--spur 12`, and `45 --extract`), `lateral_branch_tests.csv/.txt`, `lateral_branch_sensitivity.csv/.txt`, `lateral_branch_checks.txt`, `lateral_branches_pilot.*`, `figures/fig5_lateral_branches`, `figures/methods/m4b_lateral_branches` (PNG, PDF, SVG) |
 | HTML | `12_build_html_report.py [report.md]` | self-contained HTML next to the report |
 
 - **Caches.** The caches in `/tmp` are lost on reboot; scripts 1, 4, 6, 14 and 17 rebuild them (about 25–40 minutes each). Environment hooks for sensitivity re-runs are documented in the log §10.

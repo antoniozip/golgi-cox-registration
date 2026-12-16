@@ -1,0 +1,41 @@
+== 1 own label at the soma centre (below L1) ==
+45158 neurons, 20.1 % without it: another neuron's label in 99.0 %, background in 1.0 %
+            n  median_L_total  no_skeleton
+intact                                    
+False    9061          50.569        0.122
+True    36097         752.317        0.035
+intact share, mean of animal means:
+model  role   
+BTZ    case       0.821
+       control    0.799
+MIA    case       0.802
+       control    0.792
+SNL    case       0.816
+       control    0.801
+intact neurons only, primary: 24 tests, 3 raw p < 0.05, smallest p 0.009, smallest adjusted p 0.075
+      band        metric  diff     p  p_bh
+  below L1     f_lateral 0.017 0.119 0.239
+  below L1 theta_smaller 3.637 0.029 0.109
+deep L5+L6     f_lateral 0.030 0.041 0.109
+deep L5+L6 theta_smaller 5.863 0.009 0.075
+
+== 2 untraced neurons in the secondary family ==
+left out (script 42): secondary: 36 tests, 0 raw p < 0.05, smallest p 0.051, smallest adjusted p 0.249
+counted as zero: secondary: 36 tests, 4 raw p < 0.05, smallest p 0.023, smallest adjusted p 0.147
+
+== 3 pia axis ==
+against the local gradient: 1659 neurons, median 0.21 deg, 0.24 % over 10 deg
+against a plane fit within 400 um: 5114 neurons
+          n  median  over_20deg
+layer                          
+L1       96  5.9433      0.0208
+L2/3    478  2.2248      0.0105
+L4      638  1.0039      0.0000
+L5     2739  1.1538      0.0047
+L6     1163  0.6096      0.0129
+
+== 4 repeated pruning against none ==
+640 neurons: 1.7 % lose > 10 um of reach, 1.4 % lose > 25 um
+
+== 5 label reach from the soma ==
+264 neurons: median 105 um, 90th percentile 193 um; soma < 250 um from a tile edge: 0.0 %
