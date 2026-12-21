@@ -26,12 +26,16 @@ source_artifacts:
   - analysis-output/regions/lateral_branch_tests.csv
   - analysis-output/regions/lateral_branch_sensitivity.txt
   - analysis-output/regions/lateral_branch_checks.txt
+  - analysis-output/regions/lateral_branches_cortex_tests.csv
+  - analysis-output/regions/lateral_branches_cortex_animals.csv
+  - analysis-output/regions/lateral_branches_cortex_checks.txt
   - analysis-output/inventory/archive_inventory.csv
   - analysis-output/waves/wave1_registration_gate.csv
   - analysis-output/waves/wave2_registration_gate.csv
   - analysis-output/waves/wave34_registration_gate.csv
 linked_experiments:
   - plan/2026-12-15-lateral-branch-analysis-design.md
+  - plan/2026-12-16-lateral-branches-other-cortex-plan.md
   - plan/2026-10-12-neurite-directionality-design.md
   - plan/2026-10-17-full-archive-coverage-plan.md
   - plan/2026-11-04-statistical-analysis-overview.md
@@ -42,7 +46,7 @@ linked_results:
 
 # Neurite Orientation / Round 1 / Methods and Results / 2026-11-17
 
-This is the consolidated account of the methods and the current results of round 1. It replaces the round-1 report of 2026-11-04 as the document to read; that report stays the detailed log of every check, in the order the checks were made, and is cited here as "log §n". Except for the somatosensory subregions (§4.11, §4.12) and the branch-level analysis (§4.13), which were added later, no new analysis was run for it; every number comes from the tables and outputs listed in the frontmatter. Not Obsidian-bound (no `.claude/project-memory/registry.yaml`), so no write-back was attempted.
+This is the consolidated account of the methods and the current results of round 1. It replaces the round-1 report of 2026-11-04 as the document to read; that report stays the detailed log of every check, in the order the checks were made, and is cited here as "log §n". Except for the somatosensory subregions (§4.11, §4.12) and the branch-level analysis (§4.13, §4.14), which were added later, no new analysis was run for it; every number comes from the tables and outputs listed in the frontmatter. Not Obsidian-bound (no `.claude/project-memory/registry.yaml`), so no write-back was attempted.
 
 ## 1. Executive Summary
 
@@ -54,6 +58,7 @@ This is the consolidated account of the methods and the current results of round
   - **SNL:** −4.2°, p 0.15.
   - **Robustness:** the result holds under a mixed model, adjustment for anterior-posterior level and exclusion of doubtful sections.
 - **Branch-level directionality (SSp-hl, §4.13).** The smaller arborizations show no lateral preference on average: below L1 they point 35–40° from the pia normal, against 45° for random directions. No case-versus-control difference survives correction in any of the four measures: smaller-arbor direction, number and length of lateral branches, whole-arbor direction (smallest adjusted p 0.070, MIA deep layers, the same direction as θ).
+- **Branch-level directionality, rest of the cortex (§4.14).** The same four measures in 25 more areas (373,032 neurons) show no difference that survives correction either: 45 of 1,368 tests have raw p < 0.05, fewer than chance, and the smallest adjusted p is 0.52. In ventral and ventrolateral orbital cortex the pia reference is wrong, so those two areas cannot be read.
 - **What the design can see.** Only hemisphere differences of about 8° (SNL) to 11° (MIA) are detectable with 80 % power. The effects of interest are 4–6°.
 - **The measurement works but is noisy.** In a blind review of 240 neurons the arbor-axis estimate lay a median 9.8° from an axis drawn by eye (14.6° in SSp-hl), with no detectable difference between arms. This noise lowers power but cannot create a group difference.
 - **Two tentative patterns, neither an injury effect so far:**
@@ -512,9 +517,115 @@ Counts and lengths compare groups measured in the same way; they are not anatomi
 - **Radius:** a 250 µm window was run on 11,100 neurons (300 from each of the 37 animals). It gives the same picture as 100 µm on the same neurons (lateral share r = 0.97, smaller-arbor angle r = 0.93). The higher p values in both sample rows come from using fewer neurons, not from the radius. The window adds only 12 % to the median skeleton length (588 to 660 µm), because neurites are assigned to the nearest soma: in a check of 264 neurons the label reached a median of 105 µm from the soma (90th percentile 193 µm), and none lay within 250 µm of a tile edge. Segmentation, not the window, therefore limits how far arbors are followed, and more distal branches remain untested.
 - **Arbor length:** mean skeleton length does not differ detectably in MIA (case 784 µm, control 817 µm, p 0.60). With it as an animal-level covariate the effects are +4.8° (p 0.012) and +0.033 (p 0.033).
 - **Whole-neuron θ:** with θ as the covariate nothing is left in MIA: +1.3° (p 0.24) and +0.006 (p 0.65). These p values come from residuals and are conservative when θ itself differs between arms.
-- **Not done:** regions other than SSp-hl, which are not archived.
+- **Other regions:** §4.14.
 
 **Limits.** Large labels are lattices of crossing neurites from several cells, so branch counts and lengths are not reliable for big neurons; the small-arbor family exists for this reason. About a third of the neurons have under 200 µm of skeleton, and 5 % have none and are left out. In 20 % of the 45,158 neurons below L1 the label image carries another neuron's label at the soma centre. These neurons are poorly traced (median skeleton 51 µm against 752 µm), but their share is similar in all arms (18–21 %), and without them the MIA result is the same (deep smaller-arbor angle +5.9°, p 0.009, adjusted 0.075; deep lateral share +0.030, p 0.041). The pia axis is rebuilt from the stored axis and θ, with the sign from the distance-to-pia gradient; on 15 random sections (1,659 neurons) it lies a median of 0.2° from that gradient, and over 10° away in 0.2 %. Refitting the direction over 400 µm of the same distance map (36 random sections, 5,114 neurons) moves it by more than 20° in 1.3 % or fewer of neurons in each layer below L1. In L1 the 46 µm grid is too coarse for neurons next to the pia, and L1 is excluded from every test here. Pruning is repeated, so it can shorten a real dendrite covered in short spurs: in 640 random neurons 1.7 % lost more than 10 µm of reach. Script 46 recomputes these checks and the label reach above.
+
+### 4.14 Branch-level directionality in the rest of the cortex: no case-versus-control difference
+
+**Question.** Do the four measures of §4.13 differ between cases and controls in any other cortical area?
+
+**Method** (script 47; rules fixed before any result in `plan/2026-12-16-lateral-branches-other-cortex-plan.md`). Same extraction, bands, modes and tests as §4.13, in the 25 other areas of the pipeline's cortex mask. Auditory, perirhinal, postrhinal and entorhinal cortex have no segmented neurons. To keep the run feasible, at most 600 neurons per animal and area were drawn at random (seed 0): 373,032 neurons, 1,074 sections, 37 animals. This adds about 1° of sampling error, against 3–4° between animals in the well-sampled areas. BH runs within model × family over all areas together.
+
+**Values below L1** (mean of animal means over all models and arms, ± SD between animals where given; traced neurons). Random directions give 45° and a share of 0.44:
+
+| Area | Animals | Neurons | (a) Smaller-arbor angle (°) | (b) Lateral branches, of all | (c) Lateral length (µm) | Lateral share | (d) Whole-arbor angle (°) |
+|---|---|---|---|---|---|---|---|
+| SSp-fl | 37 | 22,200 | 33.3 ± 3.3 | 10.0 of 26.3 | 297 | 0.38 | 33.1 |
+| SSp-f | 37 | 22,200 | 35.7 ± 3.0 | 10.6 of 26.4 | 315 | 0.40 | 35.3 |
+| SSp-bf | 36 | 21,319 | 39.8 ± 3.5 | 11.2 of 26.5 | 328 | 0.42 | 39.6 |
+| SSp-tr | 34 | 16,498 | 44.2 ± 4.9 | 11.6 of 25.3 | 342 | 0.46 | 43.9 |
+| SSp-dz | 37 | 19,691 | 35.6 ± 3.5 | 9.9 of 25.6 | 295 | 0.39 | 35.2 |
+| SSs | 37 | 22,200 | 38.7 ± 3.6 | 11.6 of 27.5 | 343 | 0.42 | 38.2 |
+| M1 | 37 | 22,200 | 35.3 ± 3.5 | 9.9 of 25.1 | 296 | 0.40 | 34.9 |
+| M2 | 37 | 22,194 | 36.9 ± 3.5 | 8.9 of 22.4 | 263 | 0.40 | 36.7 |
+| PL | 32 | 18,334 | 32.8 ± 3.9 | 9.2 of 24.3 | 278 | 0.37 | 32.3 |
+| ILA | 18 | 1,436 | 45.4 ± 12.5 | 9.6 of 20.7 | 293 | 0.45 | 45.2 |
+| Cg1 | 37 | 20,968 | 39.7 ± 4.2 | 8.4 of 20.8 | 254 | 0.40 | 39.5 |
+| Cg2 | 36 | 16,058 | 32.0 ± 5.7 | 7.8 of 21.8 | 241 | 0.37 | 31.5 |
+| RSC dysgranular | 36 | 8,794 | 41.5 ± 4.4 | 6.8 of 16.5 | 207 | 0.41 | 41.3 |
+| RSC granular † | 23 | 2,150 | 49.9 ± 9.3 | 6.3 of 12.2 | 200 | 0.54 | 50.2 |
+| insular granular | 37 | 21,725 | 35.2 ± 4.0 | 10.6 of 27.2 | 313 | 0.39 | 34.8 |
+| insular dysgranular | 37 | 20,476 | 34.2 ± 3.7 | 10.0 of 26.5 | 294 | 0.38 | 33.9 |
+| insular agranular dorsal | 35 | 11,814 | 34.2 ± 6.4 | 9.6 of 25.5 | 283 | 0.38 | 33.9 |
+| insular agranular ventral | 32 | 6,154 | 37.0 ± 8.9 | 11.7 of 30.0 | 348 | 0.40 | 36.9 |
+| insular agranular posterior † | 37 | 7,975 | 41.7 ± 5.7 | 12.5 of 28.8 | 367 | 0.43 | 41.5 |
+| orbital medial † | 27 | 3,119 | 43.0 ± 8.0 | 9.4 of 21.4 | 273 | 0.44 | 43.2 |
+| orbital ventral ‡ | 30 | 16,539 | 57.0 ± 3.9 | 14.0 of 26.4 | 412 | 0.52 | 57.5 |
+| orbital ventrolateral †‡ | 30 | 5,440 | 56.8 ± 4.7 | 15.6 of 29.3 | 459 | 0.52 | 57.5 |
+| orbital lateral | 30 | 15,126 | 40.5 ± 4.7 | 12.0 of 29.5 | 350 | 0.42 | 40.5 |
+| orbital dorsolateral | 30 | 16,468 | 34.4 ± 6.7 | 8.9 of 23.7 | 259 | 0.37 | 33.7 |
+| frontal association | 24 | 11,954 | 32.1 ± 5.5 | 10.5 of 27.8 | 311 | 0.38 | 31.4 |
+
+† Most neurons fail the thickness filter (9–35 % pass), so those measured may not represent the area. ‡ Wrong pia reference: the angles and lateral measures are not valid (see below).
+
+| Family | Tests | Raw p < 0.05 | Smallest raw p | Smallest adjusted p | Untestable |
+|---|---|---|---|---|---|
+| Main (lateral share, smaller-arbor angle) | 546 | 17 | 0.016 | 0.79 | 54 |
+| Further (lateral branches, lateral length, whole-arbor angle) | 822 | 28 | 0.008 | 0.52 | 78 |
+
+![Case minus control in every cortical area](figures/fig6_cortex_branches.png)
+
+**Figure 6. Case − control in every cortical area**, below L1, both hemispheres: smaller-arbor angle (a–c) and lateral share (d–f), with bootstrap 95 % intervals. Filled, raw p < 0.05; pale, areas marked † or ‡. SSp-hl (§4.13) is on top for reference.
+
+**Findings.**
+- **Nothing survives correction.** 45 of 1,368 tests (3.3 %) have raw p < 0.05, fewer than the 5 % expected with no effect, and the smallest adjusted p is 0.52.
+- **No common direction.** The median case − control difference in the smaller-arbor angle over the areas is +0.4 to +0.6° in each model.
+- **The MIA trend of SSp-hl and PL (§4.4) does not extend over the cortex.** In MIA PL the lateral share is higher in cases (+0.038, p 0.018, adjusted 0.79). PL was already part of that trend, so this is not new evidence.
+- **The smallest p values** are SNL, 5 vs 5 animals: fewer and shorter lateral branches in deep Cg2, and a left − right difference in SSp-fl. Both sit at the smallest p this design can give (0.0079), so a single area at 5 vs 5 could not survive this correction whatever its effect.
+- **Same anatomy as SSp-hl.** In most areas the smaller arbors point 32–42° from the pia normal, slightly more radial than random. Over animals they follow the stored θ (r = 0.87–0.99), so they add little to it.
+
+**Ventral and ventrolateral orbital cortex: wrong reference** (script 48, post hoc). Their mean angle of 57° looks more tangential than random, but it is an artefact. In 91 % and 87 % of their neurons the pia normal is near horizontal, toward the medial wall, whereas these areas face the ventral surface. Measured from the image vertical, the arbors lie at 31°. No angle or lateral measure should be read in these two areas. Leaving out all areas marked † or ‡ changes nothing: 15 of 462 main and 25 of 696 further tests have raw p < 0.05, and the smallest adjusted p is 0.46. In the other areas that curve at the frontal pole or the midline the reference was not checked in detail.
+
+**All tests with raw p < 0.05** (difference with bootstrap 95 % interval):
+
+| Family | Model (animals) | Area | Layers | Mode | Measure | Case − control | p | Adjusted p |
+|---|---|---|---|---|---|---|---|---|
+| main | BTZ (5 vs 5) | insular agranular ventral | below L1 | left − right | smaller-arbor angle | -9.6° (-13.5 to -5.5) | 0.016 | 0.97 |
+| main | BTZ (5 vs 5) | insular agranular ventral | L5+L6 | left − right | smaller-arbor angle | -10.5° (-14.8 to -5.9) | 0.016 | 0.97 |
+| main | MIA (5 vs 7) | PL | below L1 | both hemispheres | lateral share | +0.038 (+0.011 to +0.068) | 0.018 | 0.79 |
+| main | BTZ (6 vs 6) | PL | below L1 | both hemispheres | smaller-arbor angle | -3.6° (-5.6 to -1.3) | 0.022 | 0.97 |
+| main | BTZ (7 vs 6) | RSC dysgranular | below L1 | left − right | lateral share | -0.081 (-0.152 to -0.022) | 0.026 | 0.97 |
+| main | MIA (6 vs 4) | RSC dysgranular | below L1 | left − right | lateral share | -0.102 (-0.175 to -0.027) | 0.029 | 0.79 |
+| main | SNL (4 vs 3) | orbital lateral | below L1 | left − right | smaller-arbor angle | +9.4° (+4.8 to +14.4) | 0.029 | 0.97 |
+| main | SNL (4 vs 3) | orbital lateral | L5+L6 | left − right | smaller-arbor angle | +9.4° (+4.8 to +14.4) | 0.029 | 0.97 |
+| main | SNL (4 vs 4) | frontal association | below L1 | left − right | lateral share | +0.064 (+0.014 to +0.134) | 0.029 | 0.97 |
+| main | SNL (5 vs 5) | SSp-dz | below L1 | left − right | smaller-arbor angle | -7.1° (-12.4 to -2.0) | 0.032 | 0.97 |
+| main | MIA (5 vs 7) | orbital ventral ‡ | L5+L6 | left − right | smaller-arbor angle | -5.3° (-9.5 to -1.0) | 0.037 | 0.79 |
+| main | BTZ (5 vs 6) | insular agranular dorsal | L5+L6 | left − right | smaller-arbor angle | -10.9° (-21.2 to -2.5) | 0.039 | 0.97 |
+| main | MIA (6 vs 7) | Cg1 | below L1 | left − right | lateral share | -0.062 (-0.111 to -0.019) | 0.039 | 0.79 |
+| main | SNL (5 vs 4) | SSp-bf | below L1 | left − right | smaller-arbor angle | -4.4° (-6.9 to -1.8) | 0.040 | 0.97 |
+| main | MIA (5 vs 7) | orbital ventral ‡ | below L1 | left − right | smaller-arbor angle | -5.3° (-9.4 to -1.0) | 0.040 | 0.79 |
+| main | BTZ (6 vs 5) | orbital dorsolateral | below L1 | left − right | smaller-arbor angle | -8.9° (-15.2 to -2.1) | 0.041 | 0.97 |
+| main | MIA (6 vs 6) | SSp-bf | below L1 | both hemispheres | lateral share | +0.027 (+0.005 to +0.050) | 0.050 | 0.79 |
+| further | SNL (5 vs 5) | Cg2 | L5+L6 | both hemispheres | lateral branches | -3.3 (-4.6 to -1.9) | 0.008 | 0.52 |
+| further | SNL (5 vs 5) | Cg2 | L5+L6 | both hemispheres | lateral length | -88 µm (-122 to -51) | 0.008 | 0.52 |
+| further | SNL (5 vs 5) | SSp-fl | below L1 | left − right | lateral branches | +1.4 (+0.8 to +1.9) | 0.008 | 0.52 |
+| further | SNL (5 vs 5) | SSp-fl | below L1 | left − right | lateral length | +34 µm (+20 to +48) | 0.008 | 0.52 |
+| further | BTZ (6 vs 5) | orbital dorsolateral | below L1 | both hemispheres | lateral length | +64 µm (+24 to +110) | 0.017 | 1.00 |
+| further | BTZ (6 vs 5) | orbital dorsolateral | below L1 | both hemispheres | lateral branches | +2.2 (+0.8 to +3.7) | 0.022 | 1.00 |
+| further | BTZ (6 vs 5) | orbital dorsolateral | L5+L6 | both hemispheres | lateral branches | +2.1 (+0.7 to +3.7) | 0.024 | 1.00 |
+| further | BTZ (5 vs 5) | insular agranular ventral | below L1 | left − right | whole-arbor angle | -8.2° (-11.8 to -4.0) | 0.024 | 1.00 |
+| further | BTZ (5 vs 5) | insular agranular ventral | L5+L6 | left − right | whole-arbor angle | -9.0° (-13.0 to -4.5) | 0.024 | 1.00 |
+| further | SNL (5 vs 4) | SSp-bf | below L1 | left − right | whole-arbor angle | -5.2° (-7.7 to -2.4) | 0.024 | 0.75 |
+| further | BTZ (7 vs 6) | RSC dysgranular | below L1 | left − right | whole-arbor angle | -13.7° (-24.5 to -4.4) | 0.024 | 1.00 |
+| further | BTZ (6 vs 5) | orbital dorsolateral | L5+L6 | both hemispheres | lateral length | +61 µm (+19 to +110) | 0.026 | 1.00 |
+| further | SNL (4 vs 3) | orbital lateral | below L1 | left − right | whole-arbor angle | +9.3° (+5.5 to +13.7) | 0.029 | 0.75 |
+| further | SNL (4 vs 3) | orbital lateral | L5+L6 | left − right | whole-arbor angle | +9.3° (+5.5 to +13.7) | 0.029 | 0.75 |
+| further | SNL (4 vs 4) | frontal association | below L1 | both hemispheres | lateral length | +48 µm (+17 to +101) | 0.029 | 0.75 |
+| further | SNL (4 vs 3) | insular agranular dorsal | L5+L6 | left − right | lateral branches | -2.7 (-4.4 to -1.0) | 0.029 | 0.75 |
+| further | SNL (4 vs 3) | insular agranular dorsal | L5+L6 | left − right | lateral length | -80 µm (-129 to -34) | 0.029 | 0.75 |
+| further | SNL (5 vs 5) | Cg2 | below L1 | both hemispheres | lateral length | -53 µm (-90 to -18) | 0.032 | 0.75 |
+| further | MIA (5 vs 7) | orbital ventral ‡ | L5+L6 | left − right | whole-arbor angle | -5.9° (-10.4 to -1.1) | 0.033 | 0.88 |
+| further | BTZ (7 vs 6) | RSC dysgranular | below L1 | left − right | lateral branches | -4.8 (-8.6 to -1.2) | 0.033 | 1.00 |
+| further | MIA (5 vs 7) | orbital ventral ‡ | below L1 | left − right | whole-arbor angle | -6.1° (-10.6 to -1.2) | 0.035 | 0.88 |
+| further | MIA (4 vs 6) | orbital medial † | below L1 | both hemispheres | whole-arbor angle | +10.1° (+3.3 to +16.1) | 0.038 | 0.88 |
+| further | BTZ (7 vs 6) | RSC dysgranular | below L1 | left − right | lateral length | -137 µm (-255 to -31) | 0.043 | 1.00 |
+| further | MIA (6 vs 7) | M2 | below L1 | both hemispheres | lateral branches | -0.9 (-1.5 to -0.2) | 0.043 | 0.88 |
+| further | MIA (5 vs 7) | PL | below L1 | both hemispheres | whole-arbor angle | +5.3° (+0.6 to +10.1) | 0.043 | 0.88 |
+| further | BTZ (6 vs 5) | orbital dorsolateral | below L1 | left − right | whole-arbor angle | -8.0° (-14.1 to -1.8) | 0.048 | 1.00 |
+| further | BTZ (6 vs 5) | orbital dorsolateral | L5+L6 | left − right | lateral branches | -3.1 (-5.6 to -0.7) | 0.048 | 1.00 |
+| further | SNL (5 vs 5) | Cg2 | below L1 | both hemispheres | lateral branches | -2.0 (-3.3 to -0.5) | 0.048 | 1.00 |
 
 ## 5. Statistical Validation
 
@@ -532,6 +643,7 @@ Counts and lengths compare groups measured in the same way; they are not anatomi
 | Somatosensory subregions by layer, left-right and thickness (§4.12) | 219 | 4 | 0.016 | 0.15 |
 | **Total** | **1,426** | **17** | | |
 | Branch-level directionality in SSp-hl (§4.13, separate family, not in the total) | 96 | 4 | 0.011 | 0.070 |
+| Branch-level directionality in 25 other cortical areas (§4.14, separate families, not in the total) | 1,368 | 45 | 0.008 | 0.52 |
 
 - **Hit rate:** 17 of 1,426 (1.2 %) is below the 5 % expected under no effect. The tests share animals and are strongly correlated, so this is not a formal calibration and BH within families is approximate. Still, there is no excess of hits.
 - **Smallest attainable p:** 0.0079 at 5 vs 5 animals and 0.0022 at 6 vs 6.
@@ -635,8 +747,10 @@ Counts and lengths compare groups measured in the same way; they are not anatomi
   - Where the PL and ILA slopes on AP are steep, they are poorly determined.
 - **Missing sections.** About 29 % of available sections are not yet in the analysis: held or duplicate slides, plus 78 failures. Coverage is 58–78 % in the MIA, SNL and BTZ folders.
 - **Selection and multiplicity.** The primary endpoint was chosen after exploration, and 1,426 correlated tests were run. Any single small p is expected by chance.
-- **Branch-level analysis (§4.13).**
-  - *Scope:* SSp-hl only, and only as far as the segmented label reaches (median about 105 µm from the soma), so distal sprouting cannot be excluded.
+- **Branch-level analysis (§4.13, §4.14).**
+  - *Other areas:* a sample of at most 600 neurons per animal and area; granular retrosplenial, posterior agranular insular, medial orbital and ventrolateral orbital cortex keep only 9–35 % of their neurons after the thickness filter. Correction over 25 areas leaves little power for any single one.
+  - *Pia reference:* wrong in ventral and ventrolateral orbital cortex (§4.14), and not checked in detail in the other areas at the frontal pole.
+  - *Scope:* only as far as the segmented label reaches (median about 105 µm from the soma), so distal sprouting cannot be excluded.
   - *Counts and lengths:* not anatomical values. Large labels mix crossing neurites of several cells, about a third of the neurons have under 200 µm of skeleton, and 5 % have none; in 20 % another neuron's label covers the soma centre.
   - *Independence:* the branch readouts follow the whole-neuron θ closely (r = 0.96 across MIA-model animals), so they do not count as separate evidence.
   - *Review:* the branch tracing was checked by eye on 40 pilot neurons, not scored blind.
@@ -651,7 +765,7 @@ Counts and lengths compare groups measured in the same way; they are not anatomi
   - The arbor-axis estimate follows the arbor drawn by eye (median 9.8°).
   - Neuron numbers and region coverage do not differ by arm, so they do not confound the orientation results.
   - The null result does not depend on the test (permutation or mixed model), on AP, on single animals or on doubtful sections.
-  - It holds in every somatosensory subregion taken separately (§4.12).
+  - It holds in every somatosensory subregion taken separately (§4.12), and for the branch-level measures across the rest of the cortex (§4.14).
 - **Weakened:**
   - the expectation that a modest group effect on arbor orientation would be visible with 5–7 animals per arm;
   - within-animal layer contrasts;
@@ -718,6 +832,7 @@ Counts and lengths compare groups measured in the same way; they are not anatomi
 | Somatosensory subregions, case vs control | `40_ssp_subregion_tests.py` | `ssp_subregion_tests.csv`, `ssp_subregion_tests.txt`, `figures/fig4_ssp_subregion_tests` (PNG, PDF, SVG) |
 | Methods figures M1–M6 | `32_`–`37_methods_fig_*.py`, `methods_fig_common.py` (33 reads one CZI crop and caches it in `/tmp/methods_fig_cache/` for 34) | `figures/methods/m1–m6` (PNG, PDF, and SVG with editable text); plan `plan/2026-11-17-methods-figures-plan.md` |
 | Branch-level directionality | `41_lateral_branches.py`, `42_lateral_branch_tests.py`, `43_methods_fig_lateral_branches.py`, `44_fig5_lateral_branches.py`, `45_lateral_branch_sensitivity.py`, `46_lateral_branch_checks.py`; `neurites/src/neurites/branches.py`, `permtest.py` | `lateral_branches.csv` (46,434 neurons), `lateral_branches_spur4/12.csv` and `lateral_branches_r250_sample.csv` (not in git; rebuilt with `41 --archive --spur 4 --out …` or `--spur 12`, and `45 --extract`), `lateral_branch_tests.csv/.txt`, `lateral_branch_sensitivity.csv/.txt`, `lateral_branch_checks.txt`, `lateral_branches_pilot.*`, `figures/fig5_lateral_branches`, `figures/methods/m4b_lateral_branches` (PNG, PDF, SVG) |
+| Branch-level directionality, other cortical areas | `47_lateral_branches_cortex.py`, `48_cortex_branch_checks.py`, `49_fig6_cortex_branches.py`; depth table for the areas script 6 leaves out: `6_` with `HEMI_IDS` (command in script 47) | `lateral_branches_cortex.csv.gz` (373,032 neurons), `lateral_branches_cortex_tests.csv`, `lateral_branches_cortex_animals.csv`, `lateral_branches_cortex.txt`, `lateral_branches_cortex_checks.txt`, `figures/fig6_cortex_branches` (PNG, PDF, SVG) |
 | HTML | `12_build_html_report.py [report.md]` | self-contained HTML next to the report |
 
 - **Caches.** The caches in `/tmp` are lost on reboot; scripts 1, 4, 6, 14 and 17 rebuild them (about 25–40 minutes each). Environment hooks for sensitivity re-runs are documented in the log §10.

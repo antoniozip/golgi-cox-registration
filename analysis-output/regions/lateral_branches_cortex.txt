@@ -1,0 +1,88 @@
+373032 neurons, 1074 sections, 37 animals, 25 areas
+
+== families (BH within model x family, all areas) ==
+               tests  raw_lt05   min_p  min_bh  untestable
+family  model                                             
+further BTZ      276        11  0.0173  0.9997          24
+        MIA      285         5  0.0328  0.8782          15
+        SNL      261        12  0.0079  0.5179          39
+main    BTZ      183         6  0.0159  0.9720          17
+        MIA      189         6  0.0177  0.7943          11
+        SNL      174         5  0.0286  0.9700          26
+
+== tests with raw p < 0.05 ==
+ family model                    region       band        metric             mode  n_case  n_ctrl  mean_case  mean_ctrl     diff    ci_lo   ci_hi     p  p_bh
+further   SNL                       Cg2 deep L5+L6     n_lateral both hemispheres       5       5      7.679     10.971   -3.293   -4.576  -1.906 0.008 0.518
+further   SNL                       Cg2 deep L5+L6     L_lateral both hemispheres       5       5    247.114    335.097  -87.983 -121.501 -50.876 0.008 0.518
+further   SNL                    SSp-fl   below L1     n_lateral     left - right       5       5      0.475     -0.898    1.373    0.790   1.877 0.008 0.518
+further   SNL                    SSp-fl   below L1     L_lateral     left - right       5       5     18.504    -15.539   34.044   20.157  48.194 0.008 0.518
+   main   BTZ insular agranular ventral deep L5+L6 theta_smaller     left - right       5       5     -5.668      4.836  -10.504  -14.779  -5.890 0.016 0.972
+   main   BTZ insular agranular ventral   below L1 theta_smaller     left - right       5       5     -5.238      4.313   -9.551  -13.539  -5.475 0.016 0.972
+further   BTZ      orbital dorsolateral   below L1     L_lateral both hemispheres       6       5    318.383    254.383   64.000   23.806 110.192 0.017 1.000
+   main   MIA                        PL   below L1     f_lateral both hemispheres       5       7      0.397      0.359    0.038    0.011   0.068 0.018 0.794
+   main   BTZ                        PL   below L1 theta_smaller both hemispheres       6       6     29.895     33.466   -3.571   -5.578  -1.342 0.022 0.972
+further   BTZ      orbital dorsolateral   below L1     n_lateral both hemispheres       6       5     10.891      8.733    2.158    0.785   3.696 0.022 1.000
+further   BTZ insular agranular ventral deep L5+L6     theta_all     left - right       5       5     -4.902      4.100   -9.002  -12.970  -4.536 0.024 1.000
+further   BTZ insular agranular ventral   below L1     theta_all     left - right       5       5     -4.742      3.483   -8.225  -11.768  -3.994 0.024 1.000
+further   BTZ      orbital dorsolateral deep L5+L6     n_lateral both hemispheres       6       5     11.367      9.283    2.084    0.672   3.731 0.024 1.000
+further   SNL                    SSp-bf   below L1     theta_all     left - right       5       4     -4.472      0.710   -5.183   -7.697  -2.357 0.024 0.746
+further   BTZ           RSC dysgranular   below L1     theta_all     left - right       7       6     -7.935      5.781  -13.716  -24.523  -4.427 0.024 1.000
+further   BTZ      orbital dorsolateral deep L5+L6     L_lateral both hemispheres       6       5    332.265    271.157   61.108   18.654 110.076 0.026 1.000
+   main   BTZ           RSC dysgranular   below L1     f_lateral     left - right       7       6     -0.061      0.020   -0.081   -0.152  -0.022 0.026 0.972
+further   SNL           orbital lateral deep L5+L6     theta_all     left - right       4       3      3.284     -6.035    9.319    5.470  13.696 0.029 0.746
+further   SNL           orbital lateral   below L1     theta_all     left - right       4       3      3.284     -6.035    9.319    5.470  13.696 0.029 0.746
+   main   SNL       frontal association   below L1     f_lateral     left - right       4       4      0.054     -0.010    0.064    0.014   0.134 0.029 0.970
+   main   SNL           orbital lateral   below L1 theta_smaller     left - right       4       3      3.176     -6.221    9.397    4.801  14.376 0.029 0.970
+   main   SNL           orbital lateral deep L5+L6 theta_smaller     left - right       4       3      3.176     -6.221    9.397    4.801  14.376 0.029 0.970
+further   SNL  insular agranular dorsal deep L5+L6     n_lateral     left - right       4       3      0.113      2.764   -2.651   -4.352  -1.036 0.029 0.746
+further   SNL  insular agranular dorsal deep L5+L6     L_lateral     left - right       4       3      5.332     85.589  -80.257 -128.796 -33.762 0.029 0.746
+   main   MIA           RSC dysgranular   below L1     f_lateral     left - right       6       4     -0.043      0.060   -0.102   -0.175  -0.027 0.029 0.794
+further   SNL       frontal association   below L1     L_lateral both hemispheres       4       4    339.045    290.835   48.210   16.701 100.888 0.029 0.746
+   main   SNL                    SSp-dz   below L1 theta_smaller     left - right       5       5     -5.704      1.402   -7.106  -12.438  -2.015 0.032 0.970
+further   SNL                       Cg2   below L1     L_lateral both hemispheres       5       5    226.612    279.943  -53.332  -89.738 -17.576 0.032 0.753
+further   MIA           orbital ventral deep L5+L6     theta_all     left - right       5       7     -2.071      3.860   -5.931  -10.397  -1.087 0.033 0.878
+further   BTZ           RSC dysgranular   below L1     n_lateral     left - right       7       6     -2.426      2.332   -4.758   -8.650  -1.191 0.033 1.000
+further   MIA           orbital ventral   below L1     theta_all     left - right       5       7     -2.002      4.055   -6.057  -10.592  -1.176 0.035 0.878
+   main   MIA           orbital ventral deep L5+L6 theta_smaller     left - right       5       7     -1.784      3.550   -5.334   -9.451  -1.038 0.037 0.794
+further   MIA            orbital medial   below L1     theta_all both hemispheres       4       6     49.249     39.194   10.055    3.279  16.097 0.038 0.878
+   main   BTZ  insular agranular dorsal deep L5+L6 theta_smaller     left - right       5       6     -5.904      5.007  -10.910  -21.169  -2.508 0.039 0.972
+   main   MIA                       Cg1   below L1     f_lateral     left - right       6       7     -0.034      0.028   -0.062   -0.111  -0.019 0.039 0.794
+   main   SNL                    SSp-bf   below L1 theta_smaller     left - right       5       4     -3.903      0.531   -4.434   -6.885  -1.782 0.040 0.970
+   main   MIA           orbital ventral   below L1 theta_smaller     left - right       5       7     -1.691      3.581   -5.271   -9.367  -0.966 0.040 0.794
+   main   BTZ      orbital dorsolateral   below L1 theta_smaller     left - right       6       5     -4.261      4.633   -8.894  -15.230  -2.127 0.041 0.972
+further   MIA                        M2   below L1     n_lateral both hemispheres       6       7      7.959      8.818   -0.859   -1.479  -0.200 0.043 0.878
+further   BTZ           RSC dysgranular   below L1     L_lateral     left - right       7       6    -59.539     77.225 -136.765 -255.031 -31.087 0.043 1.000
+further   MIA                        PL   below L1     theta_all both hemispheres       5       7     35.748     30.482    5.266    0.616  10.113 0.043 0.878
+further   SNL                       Cg2   below L1     n_lateral both hemispheres       5       5      7.218      9.177   -1.959   -3.346  -0.531 0.048 1.000
+further   BTZ      orbital dorsolateral deep L5+L6     n_lateral     left - right       6       5     -1.854      1.282   -3.137   -5.632  -0.679 0.048 1.000
+further   BTZ      orbital dorsolateral   below L1     theta_all     left - right       6       5     -3.751      4.293   -8.044  -14.087  -1.840 0.048 1.000
+   main   MIA                    SSp-bf   below L1     f_lateral both hemispheres       6       6      0.437      0.410    0.027    0.005   0.050 0.050 0.794
+
+== areas below L1: mean of animal means, all models and arms (random: 45 deg, 0.44) ==
+                             theta_smaller  f_lateral  n_branches  n_lateral  L_lateral  theta_all  theta_stored  sd_theta_smaller  animals  neurons  r_theta  untraced
+region                                                                                                                                                                 
+SSp-fl                               33.35       0.38       26.27       9.98     296.98      33.10         31.68              3.28       37    22200     0.96      0.06
+SSp-f                                35.70       0.40       26.42      10.58     314.95      35.28         34.13              2.99       37    22200     0.97      0.06
+SSp-bf                               39.83       0.42       26.51      11.15     328.34      39.62         38.84              3.50       36    21319     0.98      0.05
+SSp-tr                               44.25       0.46       25.33      11.56     341.86      43.88         43.20              4.91       34    16498     0.96      0.05
+SSp-dz                               35.59       0.39       25.59       9.94     295.03      35.22         33.94              3.46       37    19691     0.96      0.06
+SSs                                  38.69       0.42       27.53      11.60     342.72      38.24         37.37              3.57       37    22200     0.97      0.05
+M1                                   35.27       0.40       25.05       9.94     295.85      34.91         33.40              3.46       37    22200     0.95      0.06
+M2                                   36.94       0.40       22.36       8.88     262.94      36.67         35.66              3.45       37    22194     0.96      0.07
+PL                                   32.77       0.37       24.28       9.22     278.44      32.28         30.84              3.89       32    18334     0.97      0.05
+ILA                                  45.39       0.45       20.67       9.64     292.98      45.22         45.88             12.53       18     1436     0.96      0.06
+Cg1                                  39.69       0.40       20.83       8.39     254.33      39.48         38.50              4.20       37    20968     0.98      0.08
+Cg2                                  31.98       0.37       21.76       7.82     241.31      31.49         29.51              5.74       36    16058     0.97      0.08
+RSC dysgranular                      41.47       0.41       16.46       6.84     206.63      41.27         41.20              4.35       36     8794     0.87      0.11
+RSC granular                         49.89       0.54       12.16       6.31     200.24      50.20         52.95              9.29       23     2150     0.92      0.12
+insular granular                     35.15       0.39       27.17      10.62     313.37      34.77         33.39              3.97       37    21725     0.98      0.05
+insular dysgranular                  34.19       0.38       26.45      10.03     294.20      33.87         32.71              3.68       37    20476     0.98      0.05
+insular agranular dorsal             34.25       0.38       25.47       9.61     282.95      33.88         32.87              6.41       35    11814     0.98      0.05
+insular agranular ventral            36.98       0.40       29.99      11.67     347.63      36.93         36.00              8.86       32     6154     0.99      0.04
+insular agranular posterior          41.75       0.43       28.82      12.46     367.46      41.48         40.72              5.72       37     7975     0.97      0.05
+orbital medial                       43.02       0.44       21.38       9.38     272.92      43.16         42.40              7.96       27     3119     0.95      0.07
+orbital ventral                      56.98       0.52       26.42      14.03     412.47      57.46         59.21              3.87       30    16539     0.98      0.04
+orbital ventrolateral                56.81       0.52       29.34      15.58     458.79      57.53         59.35              4.74       30     5440     0.95      0.03
+orbital lateral                      40.51       0.42       29.55      12.00     350.43      40.47         40.30              4.73       30    15126     0.99      0.05
+orbital dorsolateral                 34.40       0.37       23.67       8.87     259.35      33.73         32.45              6.67       30    16468     0.99      0.05
+frontal association                  32.12       0.38       27.79      10.48     311.48      31.41         29.79              5.45       24    11954     0.99      0.05
