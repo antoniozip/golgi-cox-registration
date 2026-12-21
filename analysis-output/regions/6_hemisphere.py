@@ -22,7 +22,7 @@ from pathlib import Path
 
 MODELS = tuple(os.environ.get("HEMI_MODELS", "MIA,SNL,BTZ").split(","))      # e.g. HEMI_MODELS=CCI
 OUT_PKL = os.environ.get("HEMI_OUT", "/tmp/rel_depth_hemi.pkl")
-IDS = {405, 413, 411, 10, 423, 417, 420, 425, 429, 418, 422}
+IDS = {int(i) for i in os.environ.get("HEMI_IDS", "405,413,411,10,423,417,420,425,429,418,422").split(",")}
 CFG = load_config()
 RECS = json.load(open(REPO_ROOT / CFG.io.out_dir / "scene_map.json"))
 COLS = ["parcel_id", "scene_y", "scene_x", "depth_um", "rel_angle_deg", "orient_dev_deg",
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     files = sorted((REPO_ROOT / "v4" / "neurites").glob("*_neurons.csv"))
     if len(sys.argv) > 1:
         files = [f for f in files if sys.argv[1] in f.name][:int(sys.argv[2]) if len(sys.argv) > 2 else None]
-    with Pool(6) as p:
+    with Pool(int(os.environ.get("HEMI_POOL", "6"))) as p:
         out = [r for r in p.imap_unordered(one, map(str, files), chunksize=4) if r is not None]
     R = pd.concat(out, ignore_index=True)
     R.to_pickle(OUT_PKL)

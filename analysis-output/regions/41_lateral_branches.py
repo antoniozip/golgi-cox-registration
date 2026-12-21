@@ -128,18 +128,18 @@ def process_section(sec: str, rows: pd.DataFrame, spur_um: float = 8.0, radius_u
     return pd.DataFrame(out)
 
 
-def population(models=MODELS) -> dict[str, pd.DataFrame]:
+def population(models=MODELS, pkl: str | Path = PKL, ids: set[int] = IDS) -> dict[str, pd.DataFrame]:
     """Neurons that pass the analysis filters, by section: neurons.csv rows plus the pickle's depth columns."""
     T = load_conditions(REPO_ROOT / "config" / "animals.yaml")
-    R = pd.read_pickle(PKL)
+    R = pd.read_pickle(pkl)
     R["animal"] = R.section.str.split("_").str[0]
     R = R[R.animal.map(lambda a: T[a]["model"]).isin(models)]
     out = {}
     for sec, g in R.groupby("section"):
         d = pd.read_csv(NEUR / f"{sec}_neurons.csv")
-        d = d[d.parcel_id.isin(IDS)].reset_index(drop=True)
+        d = d[d.parcel_id.isin(ids)].reset_index(drop=True)
         if len(d) != len(g) or not (d.parcel_id.to_numpy() == g.parcel_id.to_numpy()).all():
-            raise ValueError(f"{sec}: neurons.csv rows do not line up with {PKL}")
+            raise ValueError(f"{sec}: neurons.csv rows do not line up with {pkl}")
         d["thick_um"], d["rel_depth"], d["dx_um"] = g.thick_um.to_numpy(), g.rel_depth.to_numpy(), g.dx_um.to_numpy()
         keep = (d.thick_um.between(*THICK) & ~g.near_boundary.astype(bool).to_numpy() & d.orient_dev_deg.notna()
                 & d.orient_axis_deg.notna())
